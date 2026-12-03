@@ -1,3 +1,5 @@
+import { Pane } from '@/components/Pane';
+import { t } from '@/i18n';
 import { ReactFlowProvider } from '@xyflow/react';
 import { CircuitCanvas } from '@/components/circuits/CircuitCanvas';
 import { CircuitInspector, CircuitPalette, CircuitResults } from '@/components/circuits/CircuitPanels';
@@ -6,12 +8,16 @@ export default function CircuitsPage() {
   return (
     <ReactFlowProvider>
       <div className="flex h-full min-h-0 gap-2">
-        <CircuitPalette />
+        <Pane id="circ-left" side="left" label={t('Components')} size={224} min={170} max={400}>
+          <CircuitPalette />
+        </Pane>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <CircuitCanvas />
           <CircuitResults />
         </div>
-        <CircuitInspector />
+        <Pane id="circ-right" side="right" label={t('Inspector')} size={288} min={220} max={480}>
+          <CircuitInspector />
+        </Pane>
       </div>
     </ReactFlowProvider>
   );

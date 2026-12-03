@@ -1,3 +1,4 @@
+import { Pane } from '@/components/Pane';
 import { ReactFlowProvider } from '@xyflow/react';
 import { FlipHorizontal2, Pin, Trash2 } from 'lucide-react';
 import { useMemo, useState, type DragEvent } from 'react';
@@ -577,12 +578,16 @@ export default function SimulatorPage() {
 function Simulator() {
   return (
     <div className="flex h-full min-h-0 gap-2">
-      <Palette />
+      <Pane id="ctl-left" side="left" label={t('Blocks')} size={224} min={170} max={480}>
+        <Palette />
+      </Pane>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <SimCanvas />
         <Results />
       </div>
-      <Inspector />
+      <Pane id="ctl-right" side="right" label={t('Inspector')} size={288} min={170} max={480}>
+        <Inspector />
+      </Pane>
     </div>
   );
 }

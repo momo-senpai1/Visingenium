@@ -2,9 +2,11 @@
 import { DE_HEAT } from './de-heat';
 import { DE_MECH } from './de-mechanics';
 import { DE_PILOT } from './de-pilot';
+import { DE_MODULES } from './de-modules';
 
 export const DE: Record<string, string> = {
   // Engineering Mechanics 1–3 explainers (entries below win on duplicates)
+  ...DE_MODULES, // first, so existing translations win
   ...DE_MECH,
   ...DE_HEAT,
   // navigation & shell

@@ -9,6 +9,8 @@ import { BalanceResults } from '@/components/balance/BalanceResults';
 import { FlowCanvas } from '@/components/FlowCanvas';
 import { Inspector } from '@/components/Inspector';
 import { Palette } from '@/components/Palette';
+import { Pane } from '@/components/Pane';
+import { t } from '@/i18n';
 import { useBalance } from '@/store/balanceStore';
 
 export default function FlowsheetPage() {
@@ -23,22 +25,34 @@ function Flowsheet() {
   const mode = useBalance((s) => s.mode);
   return mode === 'task' ? (
     <main className="relative flex min-h-0 flex-1 gap-2">
-      <BalancePalette />
+      <Pane id="task-left" side="left" label={t('Equipment')} size={240} min={180} max={420}>
+        <BalancePalette />
+      </Pane>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <BalanceCanvas />
-        <BalanceResults />
+        <Pane id="task-bottom" side="bottom" label={t('Results')} size={320} min={160} max={640}>
+          <BalanceResults />
+        </Pane>
       </div>
-      <BalanceInspector />
+      <Pane id="task-right" side="right" label={t('Inspector')} size={288} min={220} max={480}>
+        <BalanceInspector />
+      </Pane>
     </main>
   ) : (
     <main className="relative flex min-h-0 flex-1 gap-2">
-      <Palette />
+      <Pane id="sim-left" side="left" label={t('Equipment')} size={240} min={180} max={420}>
+        <Palette />
+      </Pane>
       {/* canvas on top, the column analysis docks underneath when a column is selected */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         <FlowCanvas />
-        <AnalysisDock />
+        <Pane id="sim-bottom" side="bottom" label={t('Analysis')} size={340} min={160} max={640}>
+          <AnalysisDock />
+        </Pane>
       </div>
-      <Inspector />
+      <Pane id="sim-right" side="right" label={t('Inspector')} size={288} min={220} max={480}>
+        <Inspector />
+      </Pane>
     </main>
   );
 }
