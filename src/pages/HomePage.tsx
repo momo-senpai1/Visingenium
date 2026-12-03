@@ -3,8 +3,9 @@ import { AnimatedCanvas } from '@/components/bg/AnimatedCanvas';
 import type { SceneId } from '@/components/bg/scenes';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
-import { navigate, type Section } from '@/lib/route';
-import { NAV } from '@/components/AppHeader';
+import { navigate, type Route, type Section } from '@/lib/route';
+import { NAV, type NavItem } from '@/components/AppHeader';
+import { ChevronDown } from 'lucide-react';
 import { ModuleList } from '@/components/ModuleList';
 
 interface Area {
@@ -14,11 +15,14 @@ interface Area {
   lead: string;
   icon: JSX.Element;
   accent: string;
+  /** the topics shown before the card is opened */
+  featured: Route[];
 }
 
 const AREAS: Area[] = [
   {
     title: 'Thermal Separation',
+    featured: ['flowsheet', 'mccabe-thiele', 'extraction', 'absorption'],
     id: 'thermal',
     scene: 'separation',
     lead: 'Distillation, extraction, absorption, evaporation, crystallization and drying with real phase equilibria, flowsheets and balance tasks.',
@@ -32,6 +36,7 @@ const AREAS: Area[] = [
   },
   {
     title: 'Heat & Mass Transfer',
+    featured: ['conduction', 'convection', 'radiation', 'exchanger'],
     id: 'heat',
     scene: 'heat',
     lead: 'Conduction through walls, pipes and fins, transient heating, convection, radiation, heat exchangers and diffusion, with temperature and concentration profiles.',
@@ -45,6 +50,7 @@ const AREAS: Area[] = [
   },
   {
     title: 'Electrical Circuits',
+    featured: ['circuits', 'ee-ohm', 'ee-phasor', 'ee-transistor'],
     id: 'circuits',
     scene: 'circuits',
     lead: 'Electrical engineering from the ground up: animated explainers from Ohm’s law to the induction motor, and a circuit simulator that computes every node voltage and branch current.',
@@ -52,10 +58,11 @@ const AREAS: Area[] = [
     icon: <path d="M2 12h4l2-5 3 10 3-10 3 10 2-5h3" />,
   },
   {
-    title: 'Mechanics',
+    title: 'Technical Mechanics',
+    featured: ['beam', 'truss', 'mech-stress', 'mech-vibration'],
     id: 'mechanics',
     scene: 'mechanics',
-    lead: 'Engineering Mechanics 1–3: statics, strength of materials and dynamics — every topic as an interactive simulation with diagrams and the full solution path.',
+    lead: 'Statics, strength of materials and dynamics: every topic as an interactive simulation with diagrams and the full solution path.',
     accent: 'var(--sig-heat)',
     icon: (
       <>
@@ -67,6 +74,7 @@ const AREAS: Area[] = [
   },
   {
     title: 'Control Engineering',
+    featured: ['control-sim', 'control', 'bode', 'fourier'],
     id: 'control',
     scene: 'control',
     lead: 'Controllers and plants as blocks: block diagram reduction step by step, step response, Bode and Nyquist, stability, filter design and Fourier analysis.',
@@ -80,6 +88,7 @@ const AREAS: Area[] = [
   },
   {
     title: 'Thermodynamics',
+    featured: ['cycles', 'steam', 'realgas', 'humidair'],
     id: 'thermo',
     scene: 'thermo',
     lead: 'Thermodynamics I and II: cycles in T,s and p,v diagrams with draggable state points, water and steam, real gases, mixtures and humid air.',
@@ -94,6 +103,7 @@ const AREAS: Area[] = [
   },
   {
     title: 'Fluid Mechanics',
+    featured: ['pipe'],
     id: 'fluid',
     scene: 'fluid',
     lead: 'Pipe flow and Bernoulli lab: diameter, roughness and flow rate adjustable, Reynolds number and the switch between laminar and turbulent profile live, pressure loss and cavitation at constrictions.',
@@ -107,6 +117,7 @@ const AREAS: Area[] = [
   },
   {
     title: 'Tools',
+    featured: ['pilot-plant', 'formulas', 'units'],
     id: 'tools',
     scene: 'smoke',
     lead: 'The formulas behind the simulators in one searchable collection, and a unit converter for the quantities of the engineering lectures.',
@@ -216,27 +227,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div id="areas" className="grid scroll-mt-4 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {AREAS.map((a, idx) => (
-          <Reveal key={a.title} delay={(idx % 3) * 90} className="flex">
-            <section className="glass flex w-full flex-col overflow-hidden">
-              <div className="relative h-36 border-b border-white/[0.06] bg-plant-950">
-                <AnimatedCanvas scene={a.scene} fps={24} resolution={0.85} pointer="self" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plant-900/70 via-transparent to-transparent" />
-              </div>
-              <div className="flex flex-1 flex-col p-5 pt-4">
-                <div className="mb-2 flex items-center gap-2.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.1] bg-plant-950/70 backdrop-blur">
-                    <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-[1.5]" style={{ stroke: `rgb(${a.accent})` }} aria-hidden>
-                      {a.icon}
-                    </svg>
-                  </span>
-                  <h2 className="text-lg font-semibold text-plant-100">{t(a.title)}</h2>
-                </div>
-                <p className="mb-4 text-[12px] leading-relaxed text-plant-400">{t(a.lead)}</p>
-                <ModuleList items={NAV[a.id]} />
-              </div>
-            </section>
+      <div id="areas" className="grid scroll-mt-4 gap-3">
+        {AREAS.map((a) => (
+          <Reveal key={a.title} className="flex">
+            <AreaCard a={a} />
           </Reveal>
         ))}
       </div>
@@ -261,5 +255,49 @@ export default function HomePage() {
         </footer>
       </Reveal>
     </div>
+  );
+}
+
+/** Subject card: animation on the left, text and main topics on the right; a click opens every topic. */
+function AreaCard({ a }: { a: Area }) {
+  const [open, setOpen] = useState(false);
+  const all = NAV[a.id].flatMap((n) => ('items' in n ? n.items : [n]));
+  const featured = a.featured.map((r) => all.find((m) => m.route === r)).filter((m): m is NavItem => !!m);
+  const more = all.length > featured.length;
+  return (
+    <section
+      onClick={(e) => more && !(e.target as HTMLElement).closest('button, a') && setOpen((o) => !o)}
+      className={cn('glass flex w-full flex-col overflow-hidden md:flex-row', more && 'cursor-pointer')}
+    >
+      <div className="relative shrink-0 border-b border-white/[0.06] bg-plant-950 md:w-[38%] md:border-b-0 md:border-r">
+        <div className="relative h-40 md:sticky md:top-0 md:h-72">
+          <AnimatedCanvas scene={a.scene} fps={24} resolution={0.85} pointer="self" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plant-900/60 via-transparent to-transparent md:bg-gradient-to-l" />
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col p-5 pt-4">
+        <div className="mb-2 flex items-center gap-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/[0.1] bg-plant-950/70 backdrop-blur">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-[1.5]" style={{ stroke: `rgb(${a.accent})` }} aria-hidden>
+              {a.icon}
+            </svg>
+          </span>
+          <h2 className="text-lg font-semibold text-plant-100">{t(a.title)}</h2>
+        </div>
+        <p className="mb-4 text-[12px] leading-relaxed text-plant-400">{t(a.lead)}</p>
+        <ModuleList items={open ? NAV[a.id] : featured} />
+        {more && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            className="mt-3 flex items-center gap-1.5 self-start rounded px-1 py-1 text-[12px] text-signal-liquid hover:underline"
+          >
+            {open ? t('Show fewer topics') : t('Show all {n} topics', { n: all.length })}
+            <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+          </button>
+        )}
+      </div>
+    </section>
   );
 }

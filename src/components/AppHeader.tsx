@@ -68,7 +68,7 @@ export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
   ],
   mechanics: [
     {
-      label: 'TM 1 · Statics',
+      label: 'Statics',
       items: [
         { route: 'mech-forces', label: 'Force systems' },
         { route: 'beam', label: 'Beam' },
@@ -79,7 +79,7 @@ export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
       ],
     },
     {
-      label: 'TM 2 · Strength of materials',
+      label: 'Strength of materials',
       items: [
         { route: 'mech-stress', label: "Stress & Mohr's circle" },
         { route: 'mech-bar', label: 'Tension & compression' },
@@ -90,7 +90,7 @@ export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
       ],
     },
     {
-      label: 'TM 3 · Dynamics',
+      label: 'Dynamics',
       items: [
         { route: 'mech-kinematics', label: 'Particle kinematics' },
         { route: 'mech-rigid', label: 'Rigid-body kinematics' },
@@ -127,7 +127,7 @@ export const SECTIONS: { id: Section; label: string; home: Route }[] = [
   { id: 'thermal', label: 'Thermal Separation', home: 'flowsheet' },
   { id: 'heat', label: 'Heat & Mass Transfer', home: 'conduction' },
   { id: 'circuits', label: 'Electrical Circuits', home: 'circuits' },
-  { id: 'mechanics', label: 'Mechanics', home: 'mech-forces' },
+  { id: 'mechanics', label: 'Technical Mechanics', home: 'mech-forces' },
   { id: 'control', label: 'Control Engineering', home: 'control-sim' },
   { id: 'thermo', label: 'Thermodynamics', home: 'cycles' },
   { id: 'fluid', label: 'Fluid Mechanics', home: 'pipe' },
