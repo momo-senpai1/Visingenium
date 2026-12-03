@@ -4,7 +4,7 @@ import type { SceneId } from '@/components/bg/scenes';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { navigate, type Route, type Section } from '@/lib/route';
-import { NAV, type NavItem } from '@/components/AppHeader';
+import { NAV, type NavGroup, type NavItem } from '@/components/AppHeader';
 import { ChevronDown } from 'lucide-react';
 import { ModuleList } from '@/components/ModuleList';
 
@@ -262,8 +262,11 @@ export default function HomePage() {
 function AreaCard({ a }: { a: Area }) {
   const [open, setOpen] = useState(false);
   const all = NAV[a.id].flatMap((n) => ('items' in n ? n.items : [n]));
-  const featured = a.featured.map((r) => all.find((m) => m.route === r)).filter((m): m is NavItem => !!m);
-  const more = all.length > featured.length;
+  // a featured topic inside a group (McCabe–Thiele in Distillation) brings its whole group
+  const featured = [
+    ...new Set(a.featured.map((r) => NAV[a.id].find((n) => ('items' in n ? n.items.some((i) => i.route === r) : n.route === r))).filter((n): n is NavItem | NavGroup => !!n)),
+  ];
+  const more = featured.length < NAV[a.id].length;
   return (
     <section
       onClick={(e) => more && !(e.target as HTMLElement).closest('button, a') && setOpen((o) => !o)}

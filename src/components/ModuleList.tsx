@@ -1,4 +1,4 @@
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, ChevronDown, Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { NavGroup, NavItem } from '@/components/AppHeader';
 import { MODULE_TEXT } from '@/content/modules';
@@ -9,6 +9,7 @@ import { t } from '@/i18n';
 /** All modules of a subject: name, short line and an ⓘ that explains on click or tap. */
 export function ModuleList({ items }: { items: (NavItem | NavGroup)[] }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [groups, setGroups] = useState<string[]>([]);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,8 +62,19 @@ export function ModuleList({ items }: { items: (NavItem | NavGroup)[] }) {
         {items.map((n) =>
           'items' in n ? (
             <li key={n.label}>
-              <h3 className="mb-1 text-[12px] font-semibold text-plant-100">{t(n.label)}</h3>
-              <ul className="ml-2 space-y-1 border-l border-white/[0.14] pl-2">{n.items.map(row)}</ul>
+              <button
+                type="button"
+                aria-expanded={groups.includes(n.label)}
+                onClick={() => setGroups((g) => (g.includes(n.label) ? g.filter((x) => x !== n.label) : [...g, n.label]))}
+                className="flex w-full items-center gap-3 rounded-md border border-white/[0.05] px-3 py-2 text-left transition-colors hover:border-white/[0.12] hover:bg-white/[0.03]"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] font-semibold text-plant-100">{t(n.label)}</span>
+                  <span className="block text-[11px] text-plant-400">{n.items.map((i) => t(i.label)).join(', ')}</span>
+                </span>
+                <ChevronDown className={cn('h-4 w-4 shrink-0 text-plant-400 transition-transform', groups.includes(n.label) && 'rotate-180 text-signal-liquid')} />
+              </button>
+              {groups.includes(n.label) && <ul className="ml-2 mt-1 space-y-1 border-l border-white/[0.14] pl-2">{n.items.map(row)}</ul>}
             </li>
           ) : (
             row(n)
