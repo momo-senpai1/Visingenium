@@ -5,8 +5,8 @@ import { t } from '@/i18n';
 
 /** Large screens: every topic of the current subject, always visible. */
 export function SideNav({ section, route }: { section: Section; route: Route }) {
-  const item = (i: NavItem) => (
-    <li key={i.route}>
+  const item = (i: NavItem, className?: string) => (
+    <li key={i.route} className={className}>
       <button
         type="button"
         onClick={() => navigate(i.route)}
@@ -19,15 +19,15 @@ export function SideNav({ section, route }: { section: Section; route: Route }) 
   );
   return (
     <nav aria-label={t('Topics')} className="glass overflow-y-auto p-2">
-      <ul className="space-y-0.5">
+      <ul className="divide-y divide-white/[0.07]">
         {NAV[section].map((n) =>
           'items' in n ? (
-            <li key={n.label}>
-              <h2 className="px-2 pb-1 pt-3 text-[11px] font-medium text-plant-400">{t(n.label)}</h2>
-              <ul className="space-y-0.5">{n.items.map(item)}</ul>
+            <li key={n.label} className="py-1">
+              <h2 className="px-2 py-1.5 text-[12px] font-semibold text-plant-100">{t(n.label)}</h2>
+              <ul className="ml-3 space-y-0.5 border-l border-white/[0.14] pl-1">{n.items.map((i) => item(i))}</ul>
             </li>
           ) : (
-            item(n)
+            item(n, 'py-1')
           ),
         )}
       </ul>

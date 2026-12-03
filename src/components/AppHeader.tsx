@@ -5,12 +5,10 @@ const FlowsheetStatus = lazy(() => import('@/components/FlowsheetStatus'));
 import { cn } from '@/lib/utils';
 import { AnimControls } from '@/components/bg/AnimControls';
 import { SiteSearch } from '@/components/SiteSearch';
-import { resetLayout } from '@/lib/layout';
 import { navigate, SECTION_OF, type Route, type Section } from '@/lib/route';
 import { useTheme } from '@/lib/theme';
 import { LANGS, t, useLang } from '@/i18n';
 
-const WORKBENCH_ROUTES: readonly Route[] = ['flowsheet', 'circuits', 'control-sim'];
 export type NavItem = { route: Route; label: string };
 export type NavGroup = { label: string; items: NavItem[] };
 export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
@@ -222,11 +220,6 @@ export function AppHeader({ route }: { route: Route }) {
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
         <SiteSearch />
-        {WORKBENCH_ROUTES.includes(route) && (
-          <button type="button" onClick={resetLayout} className="h-7 whitespace-nowrap rounded border border-white/[0.08] px-2 text-[11px] text-plant-300 hover:text-signal-liquid">
-            {t('Reset layout')}
-          </button>
-        )}
         {route === 'flowsheet' && (
           <Suspense fallback={null}>
             <FlowsheetStatus />

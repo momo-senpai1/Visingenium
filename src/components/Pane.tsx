@@ -1,6 +1,5 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
-import { useEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { RESET_LAYOUT } from '@/lib/layout';
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 
@@ -42,12 +41,6 @@ export function Pane({ id, side, label, size: initial, min, max, startHidden: hi
       }
       return next;
     });
-
-  useEffect(() => {
-    const reset = () => setState({ size: initial, hidden: startHidden });
-    window.addEventListener(RESET_LAYOUT, reset);
-    return () => window.removeEventListener(RESET_LAYOUT, reset);
-  }, [initial, startHidden]);
 
   const vertical = side === 'bottom';
   const grow = side === 'left' ? 1 : -1;

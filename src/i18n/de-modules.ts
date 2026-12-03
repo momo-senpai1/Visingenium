@@ -2,7 +2,6 @@ export const DE_MODULES: Record<string, string> = {
   'Resize {name}': '{name} in der Größe ändern',
   'Hide {name}': '{name} ausblenden',
   'Show {name}': '{name} einblenden',
-  'Reset layout': 'Ansicht zurücksetzen',
   'Topics': 'Themen',
   'Equipment': 'Apparate',
   'Results': 'Ergebnisse',

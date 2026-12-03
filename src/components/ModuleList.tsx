@@ -55,18 +55,20 @@ export function ModuleList({ items }: { items: (NavItem | NavGroup)[] }) {
     );
   };
 
-  const single = items.filter((i): i is NavItem => !('items' in i));
   return (
-    <div ref={ref} className="space-y-3">
-      {single.length > 0 && <ul className="space-y-1">{single.map(row)}</ul>}
-      {items.map((g) =>
-        'items' in g ? (
-          <div key={g.label}>
-            <h3 className="mb-1 text-[11px] font-medium text-plant-300">{t(g.label)}</h3>
-            <ul className="space-y-1">{g.items.map(row)}</ul>
-          </div>
-        ) : null,
-      )}
+    <div ref={ref}>
+      <ul className="space-y-2">
+        {items.map((n) =>
+          'items' in n ? (
+            <li key={n.label}>
+              <h3 className="mb-1 text-[12px] font-semibold text-plant-100">{t(n.label)}</h3>
+              <ul className="ml-2 space-y-1 border-l border-white/[0.14] pl-2">{n.items.map(row)}</ul>
+            </li>
+          ) : (
+            row(n)
+          ),
+        )}
+      </ul>
     </div>
   );
 }
