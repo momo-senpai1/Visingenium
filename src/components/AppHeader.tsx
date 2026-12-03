@@ -4,13 +4,16 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 const FlowsheetStatus = lazy(() => import('@/components/FlowsheetStatus'));
 import { cn } from '@/lib/utils';
 import { AnimControls } from '@/components/bg/AnimControls';
+import { SiteSearch } from '@/components/SiteSearch';
+import { resetLayout } from '@/lib/layout';
 import { navigate, SECTION_OF, type Route, type Section } from '@/lib/route';
 import { useTheme } from '@/lib/theme';
 import { LANGS, t, useLang } from '@/i18n';
 
-type NavItem = { route: Route; label: string };
-type NavGroup = { label: string; items: NavItem[] };
-const NAV: Record<Section, (NavItem | NavGroup)[]> = {
+const WORKBENCH_ROUTES: readonly Route[] = ['flowsheet', 'circuits', 'control-sim'];
+export type NavItem = { route: Route; label: string };
+export type NavGroup = { label: string; items: NavItem[] };
+export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
   thermal: [
     { route: 'flowsheet', label: 'Flowsheet' },
     {
@@ -109,6 +112,7 @@ const NAV: Record<Section, (NavItem | NavGroup)[]> = {
   ],
   thermo: [
     { route: 'cycles', label: 'Cycles (T,s / p,v)' },
+    { route: 'steam', label: 'Water and steam' },
     { route: 'realgas', label: 'Real gases' },
     { route: 'mixtures', label: 'Mixtures' },
     { route: 'humidair', label: 'Humid air (h,x)' },
@@ -167,7 +171,7 @@ function Group({ g, route }: { g: NavGroup; route: Route }) {
         {active ? `${t(g.label)} · ${t(active.label)}` : t(g.label)} ▾
       </button>
       {open && (
-        <div role="menu" className="glass absolute left-0 top-full z-50 mt-1 shadow-lg min-w-[190px] !bg-plant-900/95 p-1">
+        <div role="menu" className="glass absolute left-0 top-full z-50 mt-1 shadow-lg min-w-[190px] max-h-[70vh] overflow-y-auto !bg-plant-900/95 p-1">
           {g.items.map((i) => (
             <button
               key={i.route}
@@ -191,13 +195,13 @@ function Group({ g, route }: { g: NavGroup; route: Route }) {
 export function AppHeader({ route }: { route: Route }) {
   const section = SECTION_OF(route);
   return (
-    <header className="glass relative z-30 flex h-11 shrink-0 items-center gap-4 px-4">
-      <button type="button" onClick={() => navigate('home')} className="flex items-center gap-2.5" aria-label={t('Visingenium — home')}>
+    <header className="glass relative z-30 flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1">
+      <button type="button" onClick={() => navigate('home')} className="flex shrink-0 items-center gap-2.5" aria-label={t('Visingenium — home')}>
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-7 w-auto dark:brightness-[1.9] dark:saturate-[1.15]" draggable={false} />
         <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-plant-100">Visingenium</span>
       </button>
       {section && <SectionMenu section={section} />}
-      <nav aria-label={t('Modules')} className="flex min-w-0 items-center gap-0.5">
+      <nav aria-label={t('Modules')} className="hidden min-w-0 flex-wrap items-center gap-0.5 md:flex xl:hidden">
         {section &&
           NAV[section].map((n) =>
             'items' in n ? (
@@ -210,7 +214,19 @@ export function AppHeader({ route }: { route: Route }) {
           )}
       </nav>
 
-      <div className="ml-auto flex shrink-0 items-center gap-4">
+      {section && (
+        <div className="md:hidden">
+          <Group g={{ label: 'Topics', items: NAV[section].flatMap((n) => ('items' in n ? n.items : [n])) }} route={route} />
+        </div>
+      )}
+
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        <SiteSearch />
+        {WORKBENCH_ROUTES.includes(route) && (
+          <button type="button" onClick={resetLayout} className="h-7 whitespace-nowrap rounded border border-white/[0.08] px-2 text-[11px] text-plant-300 hover:text-signal-liquid">
+            {t('Reset layout')}
+          </button>
+        )}
         {route === 'flowsheet' && (
           <Suspense fallback={null}>
             <FlowsheetStatus />

@@ -1,9 +1,11 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
 import { AppHeader } from '@/components/AppHeader';
+import { Pane } from '@/components/Pane';
+import { SideNav } from '@/components/SideNav';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SECTION_OF, useRoute, type Route } from '@/lib/route';
 import { SubjectBackdrop } from '@/components/bg/SubjectBackdrop';
-import { useLang } from '@/i18n';
+import { t, useLang } from '@/i18n';
 
 const FlowsheetPage = lazy(() => import('@/pages/FlowsheetPage'));
 const McCabeThielePage = lazy(() => import('@/pages/McCabeThielePage'));
@@ -74,14 +76,28 @@ const MECH_PAGES: Partial<Record<Route, LazyExoticComponent<ComponentType>>> = {
   'mech-vibration': lazy(() => import('@/pages/mechanics/VibrationPage')),
 };
 
+/** pages with their own side panels: the sidebar starts closed there to leave room */
+const WORKBENCH: readonly Route[] = ['flowsheet', 'circuits', 'control-sim'];
+
 export default function App() {
   const { route, params } = useRoute();
   // re-render the whole tree when the language changes; plain t() calls read the store directly
   const lang = useLang((s) => s.lang);
+  const section = SECTION_OF(route);
+  const workbench = WORKBENCH.includes(route);
   return (
       <div key={lang} className="relative flex h-full flex-col gap-2 p-2">
         <SubjectBackdrop section={SECTION_OF(route)} />
         <AppHeader route={route} />
+        <div className="flex min-h-0 flex-1 gap-2">
+        {section && (
+          <div className="hidden xl:contents">
+            <Pane key={workbench ? 'nav-tool' : 'nav'} id={workbench ? 'nav-tool' : 'nav'} side="left" label={t('Topics')} size={200} min={150} max={340} startHidden={workbench}>
+              <SideNav section={section} route={route} />
+            </Pane>
+          </div>
+        )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <ErrorBoundary resetKey={route}>
           {route === 'flowsheet' ? (
             <Suspense fallback={<div className="glass flex-1 animate-pulse" aria-busy="true" />}>
@@ -172,6 +188,8 @@ export default function App() {
             </Suspense>
           )}
         </ErrorBoundary>
+        </div>
+        </div>
       </div>
   );
 }

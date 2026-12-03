@@ -194,3 +194,8 @@ html.light .glass {
 .mtx .katex {
   font-size: 1.12em;
 }
+
+/* a panel with nothing to show (e.g. no column selected) takes no space */
+.pane:has(> .pane-body:empty) {
+  display: none;
+}
