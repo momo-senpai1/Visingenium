@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 const FlowsheetStatus = lazy(() => import('@/components/FlowsheetStatus'));
 import { cn } from '@/lib/utils';
-import { AnimControls } from '@/components/bg/AnimControls';
+import { SiteMenu } from '@/components/SiteMenu';
 import { SiteSearch } from '@/components/SiteSearch';
 import { navigate, SECTION_OF, type Route, type Section } from '@/lib/route';
 import { useTheme } from '@/lib/theme';
@@ -225,9 +225,9 @@ export function AppHeader({ route }: { route: Route }) {
             <FlowsheetStatus />
           </Suspense>
         )}
-        <AnimControls />
         <LangSwitch />
         <ThemeToggle />
+        <SiteMenu />
       </div>
     </header>
   );
