@@ -16,6 +16,10 @@ export default function PrivacyPage() {
         <P>The site is a static website. The hosting provider that delivers the files (e.g. GitHub Pages or Vercel) technically processes your IP address and may keep server logs for operation and security; see the provider's privacy policy.</P>
       </section>
       <section className="glass space-y-3 p-5">
+        <h2 className="text-sm font-semibold text-plant-100">{t('Contact form')}</h2>
+        <P>If you send a message with the contact form on the About page, your email address, the subject and the message are sent to this site's server and delivered to the operator by email through Google's Gmail service. They are used only to answer you and are not stored on the website.</P>
+      </section>
+      <section className="glass space-y-3 p-5">
         <h2 className="text-sm font-semibold text-plant-100">{t('Your data, your control')}</h2>
         <P>Clearing the browser data for this site deletes everything stored locally — export sheets you want to keep ("My sheets" → "Export file").</P>
       </section>

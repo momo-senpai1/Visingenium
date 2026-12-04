@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 export type Route =
   | 'home'
   | 'privacy'
+  | 'about'
   | 'formulas'
   | 'pilot-plant'
   | 'cycles'
@@ -63,7 +64,7 @@ export type Route =
   | 'filters'
   | 'kalman'
   | 'fourier';
-const ROUTES: readonly Route[] = ['home', 'privacy', 'formulas', 'pilot-plant', 'units', 'cycles', 'steam', 'realgas', 'mixtures', 'humidair', 'pipe', 'flowsheet', 'mccabe-thiele', 'batch', 'distillation-lines', 'extraction', 'absorption', 'evaporation', 'crystallization', 'drying', 'circuits', 'ee-ohm', 'ee-divider', 'ee-rc', 'ee-phasor', 'ee-rlc', 'ee-power', 'ee-3phase', 'ee-transformer', 'ee-diode', 'ee-transistor', 'ee-motor', 'beam', 'truss', 'torsion', 'mech-forces', 'mech-friction', 'mech-centroid', 'mech-virtual-work', 'mech-stress', 'mech-bar', 'mech-thinwalled', 'mech-energy', 'mech-buckling', 'mech-kinematics', 'mech-rigid', 'mech-kinetics', 'mech-impact', 'mech-vibration', 'conduction', 'fin', 'transient', 'convection', 'radiation', 'exchanger', 'diffusion', 'control-sim', 'control', 'bode', 'filters', 'kalman', 'fourier'];
+const ROUTES: readonly Route[] = ['home', 'privacy', 'about', 'formulas', 'pilot-plant', 'units', 'cycles', 'steam', 'realgas', 'mixtures', 'humidair', 'pipe', 'flowsheet', 'mccabe-thiele', 'batch', 'distillation-lines', 'extraction', 'absorption', 'evaporation', 'crystallization', 'drying', 'circuits', 'ee-ohm', 'ee-divider', 'ee-rc', 'ee-phasor', 'ee-rlc', 'ee-power', 'ee-3phase', 'ee-transformer', 'ee-diode', 'ee-transistor', 'ee-motor', 'beam', 'truss', 'torsion', 'mech-forces', 'mech-friction', 'mech-centroid', 'mech-virtual-work', 'mech-stress', 'mech-bar', 'mech-thinwalled', 'mech-energy', 'mech-buckling', 'mech-kinematics', 'mech-rigid', 'mech-kinetics', 'mech-impact', 'mech-vibration', 'conduction', 'fin', 'transient', 'convection', 'radiation', 'exchanger', 'diffusion', 'control-sim', 'control', 'bode', 'filters', 'kalman', 'fourier'];
 
 /** electrical-engineering explainer pages (section 'circuits') */
 export const EE_ROUTES: readonly Route[] = ['ee-ohm', 'ee-divider', 'ee-rc', 'ee-phasor', 'ee-rlc', 'ee-power', 'ee-3phase', 'ee-transformer', 'ee-diode', 'ee-transistor', 'ee-motor'];
@@ -76,7 +77,7 @@ const THERMO: readonly Route[] = ['cycles', 'steam', 'realgas', 'mixtures', 'hum
 const CONTROL: readonly Route[] = ['control-sim', 'control', 'bode', 'filters', 'kalman', 'fourier'];
 const HEAT: readonly Route[] = ['conduction', 'fin', 'transient', 'convection', 'radiation', 'exchanger', 'diffusion'];
 export const SECTION_OF = (r: Route): Section | null =>
-  r === 'home' || r === 'privacy' ? null : r === 'formulas' || r === 'units' || r === 'pilot-plant' ? 'tools' : THERMO.includes(r) ? 'thermo' : r === 'pipe' ? 'fluid' : CONTROL.includes(r) ? 'control' : HEAT.includes(r) ? 'heat' : r === 'circuits' || EE_ROUTES.includes(r) ? 'circuits' : r === 'beam' || r === 'truss' || r === 'torsion' || MECH_ROUTES.includes(r) ? 'mechanics' : 'thermal';
+  r === 'home' || r === 'privacy' || r === 'about' ? null : r === 'formulas' || r === 'units' || r === 'pilot-plant' ? 'tools' : THERMO.includes(r) ? 'thermo' : r === 'pipe' ? 'fluid' : CONTROL.includes(r) ? 'control' : HEAT.includes(r) ? 'heat' : r === 'circuits' || EE_ROUTES.includes(r) ? 'circuits' : r === 'beam' || r === 'truss' || r === 'torsion' || MECH_ROUTES.includes(r) ? 'mechanics' : 'thermal';
 
 function parse(): { route: Route; params: URLSearchParams } {
   const raw = window.location.hash.replace(/^#\/?/, '');

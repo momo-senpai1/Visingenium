@@ -26,6 +26,7 @@ const FormulasPage = lazy(() => import('@/pages/tools/FormulasPage'));
 const PilotPlantPage = lazy(() => import('@/pages/tools/PilotPlantPage'));
 const UnitsPage = lazy(() => import('@/pages/tools/UnitsPage'));
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'));
+const AboutPage = lazy(() => import('@/pages/AboutPage'));
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const CircuitsPage = lazy(() => import('@/pages/CircuitsPage'));
 const BeamPage = lazy(() => import('@/pages/mechanics/BeamPage'));
@@ -129,6 +130,8 @@ export default function App() {
                   <HomePage />
                 ) : route === 'privacy' ? (
                   <PrivacyPage />
+                ) : route === 'about' ? (
+                  <AboutPage />
                 ) : route === 'cycles' ? (
                   <CyclesPage />
                 ) : route === 'steam' ? (
