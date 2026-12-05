@@ -248,7 +248,7 @@ export default function HomePage() {
           <a href={`${import.meta.env.BASE_URL}third-party-licenses.txt`} target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
             {t('Third-party licenses')}
           </a>
-          <span>{t('No tracking · your work stays in your browser')}</span>
+          <span>{t('No cookies · your work stays in your browser')}</span>
           <button type="button" onClick={() => navigate('about')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
             {t('About')}
           </button>
