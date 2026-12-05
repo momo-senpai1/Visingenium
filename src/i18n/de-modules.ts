@@ -25,8 +25,9 @@ export const DE_MODULES: Record<string, string> = {
   'Please check your email address and write a subject and a few words.': 'Bitte prüfe deine E-Mail-Adresse und gib einen Betreff und ein paar Worte ein.',
   'The message could not be sent. Please try again later.': 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später noch einmal.',
   'Contact form': 'Kontaktformular',
-  "If you send a message with the contact form on the About page, your email address, the subject and the message are sent to this site's server and delivered to the operator by email through Google's Gmail service. They are used only to answer you and are not stored on the website.":
-    'Wenn du über das Kontaktformular auf der Seite „Über“ eine Nachricht sendest, werden deine E-Mail-Adresse, der Betreff und die Nachricht an den Server dieser Seite übertragen und per E-Mail über den Dienst Gmail von Google an den Betreiber zugestellt. Sie werden nur zur Beantwortung verwendet und nicht auf der Website gespeichert.',
+  "If you send a message with the contact form on the About page, your email address, the subject and the message are sent to this site's server and delivered to the operator by email through Google's Gmail service. They are used only to answer you and are not stored on the website. To block spam, the form may show a human check by Cloudflare Turnstile, which then processes technical data such as your IP address and browser details.":
+    'Wenn du über das Kontaktformular auf der Seite „Über“ eine Nachricht sendest, werden deine E-Mail-Adresse, der Betreff und die Nachricht an den Server dieser Seite übertragen und per E-Mail über den Dienst Gmail von Google an den Betreiber zugestellt. Sie werden nur zur Beantwortung verwendet und nicht auf der Website gespeichert. Zum Schutz vor Spam kann das Formular eine Menschenprüfung von Cloudflare Turnstile anzeigen, die dann technische Daten wie IP-Adresse und Browserangaben verarbeitet.',
+  'Please complete the human check and send again.': 'Bitte bestätige die Menschenprüfung und sende erneut.',
   'Technical Mechanics': 'Technische Mechanik',
   'Statics': 'Statik',
   'Strength of materials': 'Festigkeitslehre',
