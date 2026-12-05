@@ -58,7 +58,10 @@ export default async function handler(req: Req, res: Res) {
       text: `From: ${email}\n\n${message}`,
     });
     return res.status(200).json({ ok: true });
-  } catch {
-    return res.status(502).json({ error: 'send failed' });
+  } catch (err) {
+    // Gmail's reason (e.g. EAUTH 535 = wrong user or app password) goes to the Vercel logs; no secrets are logged
+    const e = err as { code?: string; responseCode?: number; response?: string };
+    console.error('contact: send failed', e.code, e.responseCode, e.response);
+    return res.status(502).json({ error: 'send failed', code: e.code ?? 'unknown' });
   }
 }
