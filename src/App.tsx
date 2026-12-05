@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { AppHeader } from '@/components/AppHeader';
 import { Pane } from '@/components/Pane';
 import { SideNav } from '@/components/SideNav';
@@ -193,6 +194,7 @@ export default function App() {
         </ErrorBoundary>
         </div>
         </div>
+        <Analytics />
       </div>
   );
 }
