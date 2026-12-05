@@ -6,17 +6,17 @@
   /* ---------- theme tokens (RGB triplets for Tailwind; full colours for SVG) ---------- */
   :root {
     color-scheme: dark;
-    --plant-950: 6 9 13;
-    --plant-900: 10 15 21;
-    --plant-850: 14 20 28;
-    --plant-800: 18 26 36;
-    --plant-700: 27 38 51;
-    --plant-600: 39 53 70;
-    --plant-500: 58 75 96;
-    --plant-400: 92 112 137;
-    --plant-300: 135 152 173;
-    --plant-200: 182 194 209;
-    --plant-100: 219 227 236;
+    --plant-950: 0 0 0;
+    --plant-900: 11 12 14;
+    --plant-850: 17 19 23;
+    --plant-800: 25 29 35;
+    --plant-700: 38 45 55;
+    --plant-600: 58 68 82;
+    --plant-500: 122 136 154;
+    --plant-400: 163 176 193;
+    --plant-300: 190 201 214;
+    --plant-200: 218 225 234;
+    --plant-100: 245 247 250;
     --white: 255 255 255;
     --sig-liquid: 45 212 191;
     --sig-vapor: 251 191 36;
@@ -24,12 +24,12 @@
     --sig-alarm: 244 63 94;
     --sig-ok: 74 222 128;
     --sig-two: 163 230 53;
-    --viz-surface: #0a0f15;
+    --viz-surface: #000000;
     --viz-grid: #1b2633;
     --viz-axis: #273546;
-    --viz-text: #dbe3ec;
-    --viz-text-muted: #8798ad;
-    --viz-text-faint: #5c7089;
+    --viz-text: #f5f7fa;
+    --viz-text-muted: #a3b0c1;
+    --viz-text-faint: #7a889a;
     --viz-eq: #3987e5;
     --viz-eq-rgb: 57 135 229;
     --viz-op: #d95926;
@@ -39,17 +39,17 @@
   }
   html.light {
     color-scheme: light;
-    --plant-950: 243 246 249;
+    --plant-950: 255 255 255;
     --plant-900: 255 255 255;
-    --plant-850: 246 248 251;
-    --plant-800: 236 240 245;
-    --plant-700: 221 228 236;
-    --plant-600: 199 209 221;
-    --plant-500: 138 151 168;
-    --plant-400: 96 111 131;
-    --plant-300: 71 85 105;
-    --plant-200: 44 56 70;
-    --plant-100: 15 23 42;
+    --plant-850: 248 249 251;
+    --plant-800: 240 242 246;
+    --plant-700: 218 224 232;
+    --plant-600: 188 197 210;
+    --plant-500: 92 104 120;
+    --plant-400: 66 78 95;
+    --plant-300: 48 60 76;
+    --plant-200: 30 40 54;
+    --plant-100: 5 10 20;
     --white: 15 23 42;
     --sig-liquid: 13 148 136;
     --sig-vapor: 180 83 9;
@@ -60,9 +60,9 @@
     --viz-surface: #ffffff;
     --viz-grid: #e3e8ef;
     --viz-axis: #c7d1dd;
-    --viz-text: #0f172a;
-    --viz-text-muted: #475569;
-    --viz-text-faint: #8a97a8;
+    --viz-text: #050a14;
+    --viz-text-muted: #30394a;
+    --viz-text-faint: #5c6878;
     --viz-eq: #2a78d6;
     --viz-eq-rgb: 42 120 214;
     --viz-op: #eb6834;
@@ -71,10 +71,10 @@
     --viz-diag: #b8c2cf;
   }
   :root {
-    --background: 215 33% 4%;
+    --background: 0 0% 0%;
     --foreground: 210 30% 90%;
     --muted: 214 25% 14%;
-    --muted-foreground: 213 15% 60%;
+    --muted-foreground: 213 18% 72%;
     --accent: 214 25% 16%;
     --accent-foreground: 210 30% 92%;
     --primary: 172 66% 50%;
@@ -110,10 +110,15 @@
   }
 }
 
+/* home page: plain ground, no tint */
+body:has(.home) .backdrop-idle {
+  display: none;
+}
+
 /* animated subject background behind the tool pages: opaque panels without blur (cheap to repaint) */
 html.bg-live .glass {
   backdrop-filter: none;
-  background-color: rgb(var(--plant-900) / 0.88);
+  background-color: rgb(var(--plant-900) / 0.97);
 }
 
 /* ---------- React Flow: strip defaults, re-skin for control room ---------- */

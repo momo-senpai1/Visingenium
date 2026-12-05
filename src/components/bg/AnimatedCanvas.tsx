@@ -36,6 +36,7 @@ export function AnimatedCanvas({
   resolution = 1,
   pointer = 'self',
   opacity = 1,
+  labels = true,
 }: {
   scene: SceneId;
   className?: string;
@@ -46,6 +47,8 @@ export function AnimatedCanvas({
   /** where pointer input comes from: the canvas itself, the whole window, or none */
   pointer?: 'self' | 'window' | 'none';
   opacity?: number;
+  /** draw formulas and lettering inside the picture */
+  labels?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -108,7 +111,7 @@ export function AnimatedCanvas({
       lastT = t;
       dirty = false;
       ctx.clearRect(0, 0, w, h);
-      SCENES[scene](ctx, { w, h, t, px: ptr.x, py: ptr.y, dark: themeDark, c: color });
+      SCENES[scene](ctx, { w, h, t, px: ptr.x, py: ptr.y, dark: themeDark, c: color, labels });
     };
     resize();
     raf = requestAnimationFrame(frame);
@@ -122,6 +125,6 @@ export function AnimatedCanvas({
       target?.removeEventListener('pointerdown', onMove as EventListener);
       cv.removeEventListener('pointerleave', onLeave);
     };
-  }, [scene, fps, resolution, pointer]);
+  }, [scene, fps, resolution, pointer, labels]);
   return <canvas ref={ref} aria-hidden className={cn('block h-full w-full', pointer === 'self' ? 'touch-pan-y' : 'pointer-events-none', className)} style={{ opacity }} />;
 }
