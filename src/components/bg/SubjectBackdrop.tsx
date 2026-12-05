@@ -27,10 +27,10 @@ export function SubjectBackdrop({ section }: { section: Section | null }) {
     document.documentElement.classList.toggle('bg-live', live);
     return () => document.documentElement.classList.remove('bg-live');
   }, [live]);
-  if (!live) return <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(var(--sig-liquid)/0.06),transparent_60%)]" />;
+  if (!live) return <div className="backdrop-idle pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(var(--sig-liquid)/0.06),transparent_60%)]" />;
   return (
     <div className="pointer-events-none fixed inset-0" aria-hidden>
-      <AnimatedCanvas scene={SECTION_SCENE[section]} fps={20} resolution={0.6} pointer="none" opacity={0.45} />
+      <AnimatedCanvas scene={SECTION_SCENE[section]} fps={20} resolution={0.6} pointer="none" opacity={0.18} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(var(--plant-950)/0.7)_100%)]" />
     </div>
   );

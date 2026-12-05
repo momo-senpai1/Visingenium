@@ -11,6 +11,8 @@ export interface Env {
   px: number | null;
   py: number | null;
   dark: boolean;
+  /** false: draw the picture without any lettering or formulas */
+  labels?: boolean;
   /** CSS colour from a theme variable holding an RGB triplet */
   c: (name: string, a?: number) => string;
 }
@@ -18,6 +20,8 @@ export type Scene = (ctx: CanvasRenderingContext2D, e: Env) => void;
 export type SceneId = 'smoke' | 'separation' | 'heat' | 'circuits' | 'mechanics' | 'control' | 'thermo' | 'fluid';
 
 // ---------------------------------------------------------------- helpers
+
+let showLabels = true;
 
 /** deterministic pseudo-random number in [0, 1) */
 export function hash(n: number): number {
@@ -100,6 +104,7 @@ function drawField(ctx: CanvasRenderingContext2D, e: Env, nx: number, ny: number
 }
 
 function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, color: string, size = 11, align: CanvasTextAlign = 'left') {
+  if (!showLabels) return;
   const font = (px: number) => `${px}px "JetBrains Mono", ui-monospace, monospace`;
   ctx.fillStyle = color;
   if (!/\p{L}_[\p{L}\p{N}]/u.test(s)) {
@@ -823,4 +828,11 @@ export const fluid: Scene = (ctx, e) => {
   text(ctx, 'w₁A₁ = w₂A₂   p + ρw²/2 = const', w * 0.04, h * 0.12, e.c('--plant-100', 0.8), 12);
 };
 
-export const SCENES: Record<SceneId, Scene> = { smoke, separation, heat, circuits, mechanics, control, thermo, fluid };
+const withLabels =
+  (scene: Scene): Scene =>
+  (ctx, e) => {
+    showLabels = e.labels !== false;
+    scene(ctx, e);
+  };
+const RAW = { smoke, separation, heat, circuits, mechanics, control, thermo, fluid };
+export const SCENES = Object.fromEntries(Object.entries(RAW).map(([id, s]) => [id, withLabels(s)])) as Record<SceneId, Scene>;

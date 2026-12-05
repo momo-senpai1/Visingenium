@@ -1742,6 +1742,8 @@ export const DE: Record<string, string> = {
   "Diode model: I = I_S·(e^(U/(n·U_T)) − 1), U_T = 25.85 mV; first diode I_S = {is}, n = {n}.": "Diodenmodell: I = I_S·(e^(U/(n·U_T)) − 1), U_T = 25,85 mV; erste Diode I_S = {is}, n = {n}.",
   "Diodes appear linearised at the operating point: conductance g_D = dI/dU plus an equivalent current source (last Newton step).": "Dioden erscheinen im Arbeitspunkt linearisiert: Leitwert g_D = dI/dU plus Ersatzstromquelle (letzter Newton-Schritt).",
   "Distillation, extraction, absorption, evaporation, crystallization and drying with real phase equilibria, flowsheets and balance tasks.": "Destillation, Extraktion, Absorption, Eindampfung, Kristallisation und Trocknung mit echten Phasengleichgewichten, Fließbildern und Bilanzaufgaben.",
+  "Separating mixtures into their materials. Build a process on the flowsheet, then explore each step, from distillation to drying, where it is explained.": "Gemische in ihre Stoffe trennen. Ein Verfahren im Fließbild aufbauen und dann jeden Schritt, von der Destillation bis zur Trocknung, dort erkunden, wo er erklärt wird.",
+  "Visingenium is for engineering students who have the formula but cannot picture what it does.": "Visingenium ist für Studierende der Ingenieurwissenschaften, die die Formel kennen, sich aber nicht vorstellen können, was sie bewirkt.",
   "Double-click the switch on the sheet to toggle it.": "Doppelklick auf den Schalter im Blatt schaltet ihn um.",
   "Drag components onto the sheet to start.": "Zum Start Bauteile auf das Blatt ziehen.",
   "Drag in, then wire the terminals": "Hineinziehen, dann die Anschlüsse verdrahten",

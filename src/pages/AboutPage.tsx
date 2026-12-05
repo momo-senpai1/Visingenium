@@ -72,6 +72,7 @@ export default function AboutPage() {
       <section className="glass space-y-3 p-5">
         <h2 className="text-sm font-semibold text-plant-100">{t('Who I am')}</h2>
         {NAME && <p className="text-sm leading-relaxed text-plant-300">{t("Hi, I'm {name}.", { name: NAME })}</p>}
+        <P>Visingenium is for engineering students who have the formula but cannot picture what it does.</P>
         <P>
           I built Visingenium to make the core engineering lectures easier to understand. Instead of static diagrams in a script, you change the values yourself and watch the result and the way it is
           calculated update at once.
