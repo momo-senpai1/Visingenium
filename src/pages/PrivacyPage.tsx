@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <h1 className="text-2xl font-semibold text-plant-100">{t('Privacy')}</h1>
       <section className="glass space-y-3 p-5">
         <h2 className="text-sm font-semibold text-plant-100">{t('In short')}</h2>
-        <P>No tracking, no analytics, no cookies, no accounts. Fonts and all program code are delivered by this site itself; the page makes no requests to third parties such as Google.</P>
+        <P>No tracking, no analytics, no cookies, no accounts. Fonts and all program code are delivered by this site itself; the page makes no requests to third parties such as Google. The one exception is the human check on the contact form.</P>
         <P>Everything you build (flowsheets, circuits, block diagrams, saved sheets, language and theme) is stored only in your browser (local storage). It never leaves your device unless you export a file yourself.</P>
       </section>
       <section className="glass space-y-3 p-5">
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       </section>
       <section className="glass space-y-3 p-5">
         <h2 className="text-sm font-semibold text-plant-100">{t('Contact form')}</h2>
-        <P>If you send a message with the contact form on the About page, your email address, the subject and the message are sent to this site's server and delivered to the operator by email through Google's Gmail service. They are used only to answer you and are not stored on the website.</P>
+        <P>If you send a message with the contact form on the About page, your email address, the subject and the message are sent to this site's server and delivered to the operator by email through Google's Gmail service. They are used only to answer you and are not stored on the website. To block spam, the form may show a human check by Cloudflare Turnstile, which then processes technical data such as your IP address and browser details.</P>
       </section>
       <section className="glass space-y-3 p-5">
         <h2 className="text-sm font-semibold text-plant-100">{t('Your data, your control')}</h2>
