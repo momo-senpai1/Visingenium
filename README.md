@@ -6,18 +6,18 @@
 </picture>
 
 Browser-based simulators for the core engineering lectures. The start page
-(`#/`) leads to eight areas:
+(`/`) leads to eight areas:
 
 | Area | Routes | What it does |
 |---|---|---|
-| **Thermal Separation** | `#/flowsheet`, `#/mccabe-thiele`, … | Flowsheet simulator and balance tasks, distillation, extraction, absorption, evaporation, crystallization, drying (described below) |
-| **Heat & Mass Transfer** | `#/conduction`, `#/fin`, `#/transient`, `#/convection`, `#/radiation`, `#/exchanger`, `#/diffusion` | Conduction, fins, transient conduction, convection, radiation, heat exchangers, diffusion |
-| **Electrical Circuits** | `#/circuits` | Circuit simulator: DC, transient, AC/Bode, step-by-step network simplification |
-| **Control Engineering** | `#/control-sim`, `#/control`, `#/bode`, `#/filters`, `#/fourier` | Control loops with block diagram reduction, Bode/Nyquist, stability, filter design, Fourier/FFT |
-| **Mechanics** | `#/beam`, `#/truss`, `#/torsion` | Beams, trusses, shafts in torsion (Engineering Mechanics 1 and 2) |
-| **Thermodynamics** | `#/cycles`, `#/steam`, `#/realgas`, `#/mixtures`, `#/humidair` | Cycles in T,s and p,v diagrams with draggable state points (Carnot, Clausius–Rankine, Joule, Otto, Diesel) and exergy analysis, steam table, real gases with Maxwell construction, miscibility gaps and gas mixtures, Mollier h,x diagram |
-| **Fluid Mechanics** | `#/pipe` | Pipe flow and Bernoulli lab: Reynolds number, laminar/turbulent profile, Colebrook, losses, energy line, cavitation, Moody diagram |
-| **Tools** | `#/formulas`, `#/units` | Searchable formula collection (linked to the simulators), unit converter |
+| **Thermal Separation** | `/flowsheet`, `/mccabe-thiele`, … | Flowsheet simulator and balance tasks, distillation, extraction, absorption, evaporation, crystallization, drying (described below) |
+| **Heat & Mass Transfer** | `/conduction`, `/fin`, `/transient`, `/convection`, `/radiation`, `/exchanger`, `/diffusion` | Conduction, fins, transient conduction, convection, radiation, heat exchangers, diffusion |
+| **Electrical Circuits** | `/circuits` | Circuit simulator: DC, transient, AC/Bode, step-by-step network simplification |
+| **Control Engineering** | `/control-sim`, `/control`, `/bode`, `/filters`, `/fourier` | Control loops with block diagram reduction, Bode/Nyquist, stability, filter design, Fourier/FFT |
+| **Mechanics** | `/beam`, `/truss`, `/torsion` | Beams, trusses, shafts in torsion (Engineering Mechanics 1 and 2) |
+| **Thermodynamics** | `/cycles`, `/steam`, `/realgas`, `/mixtures`, `/humidair` | Cycles in T,s and p,v diagrams with draggable state points (Carnot, Clausius–Rankine, Joule, Otto, Diesel) and exergy analysis, steam table, real gases with Maxwell construction, miscibility gaps and gas mixtures, Mollier h,x diagram |
+| **Fluid Mechanics** | `/pipe` | Pipe flow and Bernoulli lab: Reynolds number, laminar/turbulent profile, Colebrook, losses, energy line, cavitation, Moody diagram |
+| **Tools** | `/formulas`, `/units` | Searchable formula collection (linked to the simulators), unit converter |
 
 **Stack:** React 18 · TypeScript · Vite · Tailwind CSS · `@xyflow/react` · Zustand
 · Recharts 3 · KaTeX · zod. Fonts (Inter, JetBrains Mono) are bundled; the site makes no
@@ -123,27 +123,27 @@ buttons and logic inputs are operated directly on the sheet.
   unwrapped phase, gain and phase margins, Padé approximation of a dead time,
   step and impulse responses (RK4 on the controllable canonical form), rise
   time, overshoot and settling time, Routh table.
-- **Block-diagram simulator (`blocksim.ts`, page `#/control-sim`):** drag
+- **Block-diagram simulator (`blocksim.ts`, page `/control-sim`):** drag
   sources (step, ramp, sine, square, pulse, noise), summing points, gains,
   controllers, plants, dead time, saturation and scopes onto a sheet and wire
   outputs to inputs. Linear blocks are discretised exactly (zero-order hold,
   matrix exponential); algebraic loops are solved directly. The transfer
   function from any source to any signal is found by solving the signal
   equations symbolically, with poles, step response and Bode plot.
-- **Control loop (`loop.ts`, page `#/control`):** blocks P, I, PI, PD, PID
+- **Control loop (`loop.ts`, page `/control`):** blocks P, I, PI, PD, PID
   (filtered D), lead/lag, PT1, PT2, PTn, IT1, PT1 with dead time, D, or a custom
   numerator/denominator. Each block can have a parallel branch and a local
   feedback. The block diagram is reduced step by step (parallel → local
   feedback → series → open loop → closed loop) and every step is shown as a
   formula. The page also shows step response, Bode of L with margins, Nyquist,
   pole-zero map, Routh table and steady-state error.
-- **Bode diagram (`#/bode`):** G(s) built from factors (gain, integrator,
+- **Bode diagram (`/bode`):** G(s) built from factors (gain, integrator,
   differentiator, first/second order poles and zeros, dead time); exact curve
   and straight-line approximation.
-- **Filters (`filters.ts`, `#/filters`):** Butterworth, Chebyshev I and Bessel
+- **Filters (`filters.ts`, `/filters`):** Butterworth, Chebyshev I and Bessel
   prototypes; low-pass, high-pass, band-pass and band-stop transformations;
   second-order sections with Q and ω₀; unity-gain Sallen–Key component values.
-- **Fourier (`fourier.ts`, `#/fourier`):** analytic Fourier series (Gibbs
+- **Fourier (`fourier.ts`, `/fourier`):** analytic Fourier series (Gibbs
   phenomenon), radix-2 FFT with windows, aliasing at low sampling rates.
 
 In the circuit editor, rotating a part detaches its wires (reconnect them, or
@@ -263,19 +263,19 @@ pass before merging* → select the `verify` job), so only green builds are merg
 
 ## Modules
 
-The header switches between modules (hash routes, so links work on static hosting):
+The header switches between modules (clean URLs such as `/flowsheet`; the host answers every route with `index.html`, see `vercel.json` and the `404.html` fallback for GitHub Pages):
 
 | Route | Module |
 |---|---|
-| `#/flowsheet` | P&ID flowsheet: feeds, mixer, heater, distillation column, **batch still** |
-| `#/mccabe-thiele` | McCabe–Thiele design workbench |
-| `#/batch` | Batch distillation workbench |
-| `#/distillation-lines` | Ternary distillation lines, border lines and product regions |
-| `#/extraction?tool=cross\|counter\|hn` | Cross-current, counter-current and Hunter–Nash extraction |
-| `#/absorption` | Gas absorption and stripping (Henry's law, Kremser, NTU/HTU) |
-| `#/evaporation` | Single/multiple-effect evaporation, steam economy, MVR |
-| `#/crystallization` | Solubility, cooling/evaporative yield, MSMPR crystal size distribution |
-| `#/drying` | Psychrometrics, drying curves and time, continuous dryer air/heat |
+| `/flowsheet` | P&ID flowsheet: feeds, mixer, heater, distillation column, **batch still** |
+| `/mccabe-thiele` | McCabe–Thiele design workbench |
+| `/batch` | Batch distillation workbench |
+| `/distillation-lines` | Ternary distillation lines, border lines and product regions |
+| `/extraction?tool=cross\|counter\|hn` | Cross-current, counter-current and Hunter–Nash extraction |
+| `/absorption` | Gas absorption and stripping (Henry's law, Kremser, NTU/HTU) |
+| `/evaporation` | Single/multiple-effect evaporation, steam economy, MVR |
+| `/crystallization` | Solubility, cooling/evaporative yield, MSMPR crystal size distribution |
+| `/drying` | Psychrometrics, drying curves and time, continuous dryer air/heat |
 
 Planned: reactive extraction, adsorption.
 
@@ -579,7 +579,7 @@ trsav, 314arhaam and minangajayasekera-ops.
 ## Security and privacy
 
 - **No third-party requests:** fonts are bundled (`@fontsource`), there is no tracking or
-  analytics. Sheets and settings live in the browser's local storage only (see `#/privacy`).
+  analytics. Sheets and settings live in the browser's local storage only (see `/privacy`).
 - **Content Security Policy** (production build, `vite.config.ts`): scripts only from the site
   itself, no inline scripts (the theme bootstrap is `public/theme.js`).
 - **Imported sheets are validated** with zod (`src/store/sheetSchemas.ts`) before they reach a

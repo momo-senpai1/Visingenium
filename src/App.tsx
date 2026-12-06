@@ -1,10 +1,10 @@
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { AppHeader } from '@/components/AppHeader';
+import { AppHeader, NAV } from '@/components/AppHeader';
 import { Pane } from '@/components/Pane';
 import { SideNav } from '@/components/SideNav';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { SECTION_OF, useRoute, type Route } from '@/lib/route';
+import { routePath, SECTION_OF, SITE, useRoute, type Route } from '@/lib/route';
 import { SubjectBackdrop } from '@/components/bg/SubjectBackdrop';
 import { t, useLang } from '@/i18n';
 
@@ -28,6 +28,7 @@ const PilotPlantPage = lazy(() => import('@/pages/tools/PilotPlantPage'));
 const UnitsPage = lazy(() => import('@/pages/tools/UnitsPage'));
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'));
 const AboutPage = lazy(() => import('@/pages/AboutPage'));
+const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const CircuitsPage = lazy(() => import('@/pages/CircuitsPage'));
 const BeamPage = lazy(() => import('@/pages/mechanics/BeamPage'));
@@ -81,8 +82,26 @@ const MECH_PAGES: Partial<Record<Route, LazyExoticComponent<ComponentType>>> = {
 /** pages with their own side panels: the sidebar starts closed there to leave room */
 const WORKBENCH: readonly Route[] = ['flowsheet', 'circuits', 'control-sim'];
 
+const PAGE_TITLE: Partial<Record<Route, string>> = { about: 'About', contact: 'Contact', privacy: 'Privacy' };
+const NAV_LABEL = new Map<Route, string>(
+  Object.values(NAV)
+    .flat()
+    .flatMap((n) => ('items' in n ? n.items : [n]))
+    .map((n) => [n.route, n.label]),
+);
+
+/** Each page gets its own title and canonical address (otherwise every page would claim to be the home page). */
+function useDocumentMeta(route: Route) {
+  useEffect(() => {
+    const label = PAGE_TITLE[route] ?? NAV_LABEL.get(route);
+    document.title = route === 'home' || !label ? 'Visingenium – Engineering Simulators in Your Browser' : `${label} – Visingenium`;
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href', `${SITE}${routePath(route)}`);
+  }, [route]);
+}
+
 export default function App() {
   const { route, params } = useRoute();
+  useDocumentMeta(route);
   // re-render the whole tree when the language changes; plain t() calls read the store directly
   const lang = useLang((s) => s.lang);
   const section = SECTION_OF(route);
@@ -133,6 +152,8 @@ export default function App() {
                   <PrivacyPage />
                 ) : route === 'about' ? (
                   <AboutPage />
+                ) : route === 'contact' ? (
+                  <ContactPage />
                 ) : route === 'cycles' ? (
                   <CyclesPage />
                 ) : route === 'steam' ? (

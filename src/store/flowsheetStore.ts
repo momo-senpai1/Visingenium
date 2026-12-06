@@ -14,6 +14,7 @@ import { DEFAULT_SYSTEM, type BinarySystem, type ComponentId } from '@/engine/co
 import { solveFlowsheet } from '@/engine/flowsheet';
 import { binaryPackage, orderPair, pairModel } from '@/engine/propertyPackage';
 import { bubbleTemperature } from '@/engine/thermodynamics';
+import { checkSheet, flowsheetSheet } from '@/store/sheetSchemas';
 import {
   type StreamConditions,
   type StreamEdgeData,
@@ -193,6 +194,12 @@ export interface FlowsheetState {
   /** set one field of a process block's own specification */
   updateBlock: (id: string, key: string, value: number | string) => void;
   resetDemo: () => void;
+  /** select one unit (and nothing else) so the inspector shows it */
+  selectNode: (id: string) => void;
+  /** the flowsheet as a saveable sheet (units, streams, materials) */
+  snapshot: () => FlowsheetSheet;
+  /** false when the sheet is invalid or unsupported (nothing is changed then) */
+  loadSheet: (p: unknown) => boolean;
 
   /** Strict-schema serialisers */
   getUnitPayloads: () => UnitOperationPayload[];
@@ -238,6 +245,12 @@ function demoFlowsheet() {
   link(h, 'out', t, 'feed');
 
   return solve(nodes, edges);
+}
+
+export interface FlowsheetSheet {
+  system: BinarySystem;
+  nodes: { id: string; type: UnitType; position: XYPosition; data: Pick<UnitNodeData, 'tag' | 'label' | 'params' | 'state'> }[];
+  edges: { id: string; source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null; data: { tag: string } }[];
 }
 
 export const useFlowsheet = create<FlowsheetState>()((set, get) => {
@@ -327,6 +340,42 @@ export const useFlowsheet = create<FlowsheetState>()((set, get) => {
     resetDemo: () => {
       currentSystem = DEFAULT_SYSTEM;
       set(demoFlowsheet());
+    },
+
+    selectNode: (id) =>
+      set({ nodes: get().nodes.map((n) => (n.selected === (n.id === id) ? n : { ...n, selected: n.id === id })), edges: get().edges.map((e) => (e.selected ? { ...e, selected: false } : e)) }),
+
+    snapshot: () => ({
+      system: currentSystem,
+      nodes: get().nodes.map((n) => ({ id: n.id, type: n.type as UnitType, position: n.position, data: { tag: n.data.tag, label: n.data.label, params: n.data.params, state: n.data.state } })),
+      edges: get().edges.map((e) => ({ id: e.id, source: e.source, target: e.target, sourceHandle: e.sourceHandle, targetHandle: e.targetHandle, data: { tag: e.data?.tag ?? 'S-??' } })),
+    }),
+
+    loadSheet: (p) => {
+      const sheet = checkSheet(flowsheetSheet, p);
+      if (!sheet) return false;
+      const system = sheet.system ?? DEFAULT_SYSTEM;
+      if (pairModel(system.A, system.B).kind === 'refused') return false;
+      // one stream per port, as when wiring by hand
+      const used = new Set<string>();
+      const edges: StreamEdge[] = [];
+      for (const e of sheet.edges) {
+        const out = `o:${e.source}:${e.sourceHandle}`;
+        const inn = `i:${e.target}:${e.targetHandle}`;
+        if (e.source === e.target || used.has(out) || used.has(inn)) continue;
+        used.add(out).add(inn);
+        edges.push({ id: e.id, type: 'stream', source: e.source, target: e.target, sourceHandle: e.sourceHandle, targetHandle: e.targetHandle, data: { ...EMPTY_STREAM, tag: e.data?.tag ?? nextStreamTag(edges), resolved: false } });
+      }
+      const nodes = sheet.nodes.map((n) => ({ ...n, selected: false }) as UnitNode);
+      const before = currentSystem;
+      currentSystem = system;
+      try {
+        set(solve(nodes, edges));
+      } catch {
+        currentSystem = before;
+        return false;
+      }
+      return true;
     },
 
     setSystem: (a, b) => {
