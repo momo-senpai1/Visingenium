@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { PANE_SHOW_EVENT } from '@/lib/pane';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 
@@ -41,6 +42,13 @@ export function Pane({ id, side, label, size: initial, min, max, startHidden: hi
       }
       return next;
     });
+
+  useEffect(() => {
+    const on = (e: Event) => (e as CustomEvent<string>).detail === id && update({ hidden: false });
+    window.addEventListener(PANE_SHOW_EVENT, on);
+    return () => window.removeEventListener(PANE_SHOW_EVENT, on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const vertical = side === 'bottom';
   const grow = side === 'left' ? 1 : -1;

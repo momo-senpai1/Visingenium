@@ -1,6 +1,7 @@
 import { Download, FolderOpen, Link2, Save, Trash2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@/i18n';
+import { ROUTE_EVENT } from '@/lib/route';
 import { sharedExamples } from '@/examples';
 import { decodeSheet, downloadSheet, encodeSheet, parseSheet, useSheets, type SheetApp } from '@/store/sheetsStore';
 
@@ -16,25 +17,28 @@ export function SheetManager({ app, current, apply }: { app: SheetApp; current: 
     setMsg(m);
     setTimeout(() => setMsg(null), 2500);
   };
-  // open a sheet shared by link (#/route?sheet=…), then remove it from the address bar
+  // open a sheet shared by link (/route?sheet=…), then remove it from the address bar
   useEffect(() => {
     const check = () => {
-      const [path, query = ''] = window.location.hash.split('?');
-      const q = new URLSearchParams(query);
+      const q = new URLSearchParams(window.location.search);
       const code = q.get('sheet');
       if (!code) return;
       q.delete('sheet');
-      history.replaceState(null, '', `${window.location.pathname}${window.location.search}${path}${q.size ? `?${q}` : ''}`);
+      history.replaceState(null, '', `${window.location.pathname}${q.size ? `?${q}` : ''}${window.location.hash}`);
       void decodeSheet(code).then((p) => flash(p && apply(p) ? t('Opened the shared sheet.') : t('The shared link is damaged; nothing was changed.')));
     };
     check();
-    window.addEventListener('hashchange', check);
-    return () => window.removeEventListener('hashchange', check);
+    window.addEventListener('popstate', check);
+    window.addEventListener(ROUTE_EVENT, check);
+    return () => {
+      window.removeEventListener('popstate', check);
+      window.removeEventListener(ROUTE_EVENT, check);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const share = async () => {
     const code = await encodeSheet(current());
-    const url = `${window.location.origin}${window.location.pathname}${window.location.hash.split('?')[0]}?sheet=${code}`;
+    const url = `${window.location.origin}${window.location.pathname}?sheet=${code}`;
     try {
       await navigator.clipboard.writeText(url);
       flash(t('Link copied: anyone with the link opens this sheet.'));

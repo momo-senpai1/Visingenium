@@ -10,7 +10,11 @@ import './index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { upgradeLegacyHash } from './lib/route';
 import { installSvgMath } from './lib/svgMathObserver';
+
+// links from before the switch to clean URLs (/#/flowsheet) still work
+upgradeLegacyHash();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

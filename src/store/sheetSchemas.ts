@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import { DEVICES } from '@/engine/circuits/devices';
+import { COMPONENTS, type ComponentId } from '@/engine/components';
 
 const num = z.number().finite();
 const id = z.string().min(1).max(200);
@@ -96,6 +97,51 @@ export const circuitSheet = z.object({
     })
     .partial()
     .optional(),
+});
+
+// ---------------------------------------------------------------------------
+// thermal separation flowsheet
+
+const compId = z.enum(Object.keys(COMPONENTS) as [ComponentId, ...ComponentId[]]);
+const conditions = z.object({
+  flowRate: num,
+  temperature: num,
+  pressure: num,
+  vaporFraction: num,
+  molarFractions: z.object({ compA: num, compB: num }),
+});
+const unitParams = z.object({
+  theoreticalStages: num,
+  refluxRatio: num,
+  heatDuty: num,
+  condenserType: z.enum(['total', 'partial']).optional(),
+  distillateToFeed: num.optional(),
+  feedSpec: z.enum(['T', 'q']).optional(),
+  flashPressure: num.optional(),
+  outletPressure: num.optional(),
+  efficiency: num.optional(),
+  splitFraction: num.optional(),
+  targetVF: num.optional(),
+  internals: z.enum(['trays', 'packing']).optional(),
+  trayEfficiency: num.optional(),
+  hetp: num.optional(),
+  block: z.record(z.string().max(40), z.union([num, z.string().max(50)])).optional(),
+  batchMode: z.enum(['rayleigh', 'constant-reflux']).optional(),
+  distilledFraction: num.optional(),
+});
+export const flowsheetSheet = z.object({
+  system: z.object({ A: compId, B: compId }).optional(),
+  nodes: z
+    .array(
+      z.object({
+        id,
+        type: z.enum(['feed', 'mixer', 'splitter', 'heater', 'cooler', 'pump', 'valve', 'distillation', 'batch', 'flash', 'evaporator', 'absorber', 'extractor', 'evaptrain', 'crystallizer', 'dryer']),
+        position: pos,
+        data: z.object({ tag: z.string().max(40), label: z.string().max(80), params: unitParams, state: z.object({ topProduct: conditions.nullable(), bottomProduct: conditions.nullable() }) }),
+      }),
+    )
+    .max(500),
+  edges: z.array(z.object({ id, source: id, target: id, sourceHandle: z.string().max(20).nullish(), targetHandle: z.string().max(20).nullish(), data: z.object({ tag: z.string().max(20) }).partial().optional() })).max(2000),
 });
 
 /** Validate and drop wires that point to blocks which do not exist. */
