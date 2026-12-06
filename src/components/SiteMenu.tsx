@@ -6,20 +6,6 @@ import { cn } from '@/lib/utils';
 import { useAnimClock } from '@/store/animClock';
 import { t } from '@/i18n';
 
-/** Waits for the About page to render, then scrolls to the contact form and focuses its first field. */
-function goToContact() {
-  navigate('about');
-  let tries = 0;
-  const id = setInterval(() => {
-    const el = document.getElementById('contact');
-    if (el || ++tries > 40) clearInterval(id);
-    if (el) {
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
-      el.querySelector('input')?.focus({ preventScroll: true });
-    }
-  }, 50);
-}
-
 /** ☰ menu in the header: About, Contact and the animation controls. */
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
@@ -63,7 +49,7 @@ export function SiteMenu() {
           <button type="button" role="menuitem" onClick={go(() => navigate('about'))} className={item}>
             <Info className="h-3.5 w-3.5 text-plant-400" /> {t('About')}
           </button>
-          <button type="button" role="menuitem" onClick={go(goToContact)} className={item}>
+          <button type="button" role="menuitem" onClick={go(() => navigate('contact'))} className={item}>
             <Mail className="h-3.5 w-3.5 text-plant-400" /> {t('Contact')}
           </button>
           <div className="my-1 border-t border-white/[0.07]" />

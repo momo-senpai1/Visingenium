@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage } from '@/components/mechanics/common';
 
-export type SheetApp = 'control-sim' | 'circuit';
+export type SheetApp = 'control-sim' | 'circuit' | 'flowsheet';
 export interface SavedSheet {
   name: string;
   savedAt: number;
@@ -20,14 +20,23 @@ interface State {
 export const useSheets = create<State>()(
   persist(
     (set, get) => ({
-      sheets: { 'control-sim': [], circuit: [] },
+      sheets: { 'control-sim': [], circuit: [], flowsheet: [] },
       save: (app, name, payload) => {
         const list = get().sheets[app].filter((s) => s.name !== name);
         set({ sheets: { ...get().sheets, [app]: [{ name, savedAt: Date.now(), payload: structuredClone(payload) }, ...list] } });
       },
       remove: (app, name) => set({ sheets: { ...get().sheets, [app]: get().sheets[app].filter((s) => s.name !== name) } }),
     }),
-    { name: 'pe-saved-sheets', version: 1, storage: createJSONStorage(() => safeStorage) },
+    {
+      name: 'pe-saved-sheets',
+      version: 2,
+      storage: createJSONStorage(() => safeStorage),
+      // version 1 had no flowsheet list
+      migrate: (old) => {
+        const o = old as { sheets?: Partial<Record<SheetApp, SavedSheet[]>> };
+        return { sheets: { 'control-sim': [], circuit: [], flowsheet: [], ...o.sheets } } as State;
+      },
+    },
   ),
 );
 

@@ -54,13 +54,25 @@ const thirdPartyLicenses = (): Plugin => ({
   },
 });
 
+/**
+ * 404.html = index.html: GitHub Pages has no rewrites, so a deep link such as /<repo>/flowsheet
+ * is answered with this page and the app shows the right route (Vercel uses vercel.json instead).
+ */
+const spaFallback = (): Plugin => ({
+  name: 'spa-fallback',
+  apply: 'build',
+  closeBundle() {
+    if (fs.existsSync('dist/index.html')) fs.copyFileSync('dist/index.html', 'dist/404.html');
+  },
+});
+
 // GitHub Pages serves the site from /<repo>/ — the deploy workflow passes it in VITE_BASE.
 const base = process.env.VITE_BASE ? `${process.env.VITE_BASE.replace(/\/$/, '')}/` : '/';
 
 export default defineConfig({
   base,
   // the custom JSX runtime (src/lib/mathjsx) is app code: a root-relative path keeps Vite from pre-bundling it as a dependency
-  plugins: [react({ jsxImportSource: '/src/lib/mathjsx' }), csp(), thirdPartyLicenses()],
+  plugins: [react({ jsxImportSource: '/src/lib/mathjsx' }), csp(), thirdPartyLicenses(), spaFallback()],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   build: {
     // jsPDF (loaded only for the PDF export) is the largest chunk

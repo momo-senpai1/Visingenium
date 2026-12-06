@@ -4,6 +4,8 @@ import { MaterialPicker } from './MaterialPicker';
 import { UNIT_ICONS } from './unitIcons';
 import { t } from '@/i18n';
 import { ModeSwitch } from '@/components/balance/BalancePalette';
+import { SharedExamples, SheetManager } from '@/components/SheetManager';
+import { useFlowsheet } from '@/store/flowsheetStore';
 
 export const DND_MIME = 'application/x-thermal-unit';
 
@@ -36,6 +38,8 @@ const GROUPS: { title: string; types: UnitType[] }[] = [
 ];
 
 export function Palette() {
+  const snapshot = useFlowsheet((s) => s.snapshot);
+  const loadSheet = useFlowsheet((s) => s.loadSheet);
   const onDragStart = (e: DragEvent, type: UnitType) => {
     e.dataTransfer.setData(DND_MIME, type);
     e.dataTransfer.effectAllowed = 'move';
@@ -80,7 +84,13 @@ export function Palette() {
           </div>
         ))}
       </div>
-      <div className="mt-auto border-t border-white/[0.05] p-3 text-[10px] leading-relaxed text-plant-500">
+      <div className="mt-auto border-t border-white/[0.05] p-3">
+        <SheetManager app="flowsheet" current={snapshot} apply={loadSheet} />
+        <div className="mt-3">
+          <SharedExamples app="flowsheet" apply={loadSheet} />
+        </div>
+      </div>
+      <div className="border-t border-white/[0.05] p-3 text-[10px] leading-relaxed text-plant-500">
         <p className="tag mb-1 text-plant-400">Stream legend</p>
         <Legend color="rgb(var(--sig-liquid))" label="Liquid · q ≥ 1" />
         <Legend color="rgb(var(--sig-two))" label="Two-phase · 0 < q < 1" />
