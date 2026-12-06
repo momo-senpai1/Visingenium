@@ -49,7 +49,7 @@ export function BalanceResults() {
           )}
         </span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div data-export="balance-results" className="min-h-0 flex-1 overflow-y-auto p-3">
         {tab === 'steps' ? <Steps /> : tab === 'streams' ? <StreamTable /> : <Columns />}
       </div>
     </section>

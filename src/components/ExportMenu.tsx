@@ -19,11 +19,15 @@ const fileName = (s: string) => s.replace(/[^\w\- ]+/g, '_').trim() || 'sheet';
 
 /**
  * resultsSelector: CSS selector of the element holding the results (captured at its full height).
+ * prepare: runs before the capture (e.g. to open a results panel that is closed); resultsAvailable: the results
+ * can be produced by prepare even though the panel is not on screen yet.
  */
-export function ExportMenu({ title, resultsSelector }: { title: string; resultsSelector: string }) {
+export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable = false }: { title: string; resultsSelector: string; prepare?: () => Promise<void>; resultsAvailable?: boolean }) {
   const { getNodes } = useReactFlow();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // the results panel may be closed (e.g. no column selected): then only the diagram is offered
+  const [hasResults, setHasResults] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -69,6 +73,7 @@ export function ExportMenu({ title, resultsSelector }: { title: string; resultsS
     setErr(null);
     setOpen(false);
     try {
+      await prepare?.();
       const d = await diagram();
       if (kind === 'png') {
         if (d) download(d.url, `${fileName(title)}.png`);
@@ -143,7 +148,10 @@ export function ExportMenu({ title, resultsSelector }: { title: string; resultsS
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setHasResults(resultsAvailable || !!document.querySelector(resultsSelector));
+          setOpen((o) => !o);
+        }}
         className={cn('flex items-center gap-1.5 rounded border border-white/[0.1] bg-plant-900 px-2 py-1 text-[11px] text-plant-200 shadow hover:text-signal-vapor', busy && 'opacity-70')}
       >
         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />} {t('Export')}
@@ -153,11 +161,13 @@ export function ExportMenu({ title, resultsSelector }: { title: string; resultsS
           <button role="menuitem" type="button" className={item} onClick={() => run('png')}>
             <ImageIcon className="h-3 w-3" /> {t('Diagram as PNG')}
           </button>
-          <button role="menuitem" type="button" className={item} onClick={() => run('png-results')}>
-            <ImageIcon className="h-3 w-3" /> {t('Results as PNG')}
-          </button>
+          {hasResults && (
+            <button role="menuitem" type="button" className={item} onClick={() => run('png-results')}>
+              <ImageIcon className="h-3 w-3" /> {t('Results as PNG')}
+            </button>
+          )}
           <button role="menuitem" type="button" className={item} onClick={() => run('pdf')}>
-            <FileDown className="h-3 w-3" /> {t('PDF report (diagram + results)')}
+            <FileDown className="h-3 w-3" /> {hasResults ? t('PDF report (diagram + results)') : t('PDF report (diagram)')}
           </button>
         </div>
       )}

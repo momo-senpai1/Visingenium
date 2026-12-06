@@ -1,5 +1,6 @@
 /** Canvas pieces for task mode: unit node, stream edge, canvas. */
 
+import { ExportMenu } from '@/components/ExportMenu';
 import {
   Background,
   BackgroundVariant,
@@ -227,6 +228,7 @@ export function BalanceCanvas() {
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
       <div className="pointer-events-none absolute left-3 top-3 font-mono text-[9px] tracking-[0.2em] text-plant-500">{t('BALANCE TASK')}</div>
+      <ExportMenu title={t('Balance task')} resultsSelector='[data-export="balance-results"]' />
     </div>
   );
 }
