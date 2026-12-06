@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { SceneId } from '@/components/bg/scenes';
 import { NAV } from '@/components/AppHeader';
@@ -66,43 +66,6 @@ const AREAS: Area[] = [
   },
 ];
 
-/** fades and slides its children up from below the first time they scroll into view */
-function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([en]) => {
-        if (en?.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={cn(
-        'transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none',
-        shown ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
 export default function HomePage() {
   const [active, setActive] = useState<Section>('thermal');
   const area = AREAS.find((a) => a.id === active)!;
@@ -124,11 +87,7 @@ export default function HomePage() {
           <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-plant-400 md:mx-0 md:text-lg">
             {t('Interactive simulators for the core engineering lectures. Build the system, enter your values, and watch every result appear with the way it was calculated.')}
           </p>
-          <button
-            type="button"
-            onClick={explore}
-            className="mt-8 rounded-full bg-plant-100 px-6 py-3 text-sm font-medium text-plant-900 transition-opacity hover:opacity-85"
-          >
+          <button type="button" onClick={explore} className="mt-8 rounded-full bg-plant-100 px-6 py-3 text-sm font-medium text-plant-900 transition-opacity hover:opacity-85">
             {t('Explore the subjects')}
           </button>
         </div>
@@ -184,29 +143,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Reveal>
-        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-[11px] text-plant-500">
-          <span>© 2026 Visingenium</span>
-          <a
-            href="https://www.apache.org/licenses/LICENSE-2.0"
-            target="_blank"
-            rel="noreferrer"
-            className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline"
-          >
-            {t('Apache License 2.0')}
-          </a>
-          <a href={`${import.meta.env.BASE_URL}third-party-licenses.txt`} target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
-            {t('Third-party licenses')}
-          </a>
-          <span>{t('No cookies · your work stays in your browser')}</span>
-          <button type="button" onClick={() => navigate('about')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
-            {t('About')}
-          </button>
-          <button type="button" onClick={() => navigate('privacy')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
-            {t('Privacy')}
-          </button>
-        </footer>
-      </Reveal>
+      {/* a scroll-reveal wrapper never fired here: the footer is at the very end of the page */}
+      <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-[11px] text-plant-500">
+        <span>© 2026 Visingenium</span>
+        <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+          {t('Apache License 2.0')}
+        </a>
+        <a href={`${import.meta.env.BASE_URL}third-party-licenses.txt`} target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+          {t('Third-party licenses')}
+        </a>
+        <span>{t('No cookies · your work stays in your browser')}</span>
+        <button type="button" onClick={() => navigate('about')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+          {t('About')}
+        </button>
+        <button type="button" onClick={() => navigate('privacy')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+          {t('Privacy')}
+        </button>
+      </footer>
     </div>
   );
 }
