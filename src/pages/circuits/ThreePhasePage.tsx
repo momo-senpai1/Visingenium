@@ -8,7 +8,7 @@ import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice, Toggle } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice, Toggle } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { cabs, carg, cx, deg, threePhase } from '@/lib/ee';
 
@@ -161,9 +161,9 @@ export default function ThreePhasePage() {
                 <Tex block math={`P = \\sum U_k I_k \\cos\\varphi_k = ${nf(r.P / 1000, 3)}\\,\\mathrm{kW}`} />
               </>
             )}
-            <p className="pt-1 text-[10px] leading-relaxed text-plant-500">
+            <Hint label="Explanation" className="pt-1">
               {t('The same three resistors in delta take three times the power of the star connection — the star–delta starter of motors uses this to limit the starting current.')}
-            </p>
+            </Hint>
           </div>
         </Card>
       </div>

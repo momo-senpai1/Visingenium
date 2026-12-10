@@ -230,12 +230,7 @@ function Inspector() {
       {node ? (
         <BlockPanel key={node.id} n={node} />
       ) : (
-        <div className="space-y-2 px-4 py-4 text-[11px] leading-relaxed text-plant-400">
-          <p>{t('1. Drag sources, summing points, controllers and plants onto the sheet.')}</p>
-          <p>{t('2. Drag from a block output (filled dot, right) to an input (hollow dot). One output may feed several inputs.')}</p>
-          <p>{t('3. Close the loop: plant output back to the − input of the summing point. Blocks in the feedback path can be mirrored.')}</p>
-          <p>{t('4. Put a scope on the signals you want to see. The simulation runs on every change; the transfer function tab solves the diagram symbolically.')}</p>
-        </div>
+        <p className="px-4 py-4 text-[11px] leading-relaxed text-plant-400">{t('Drag blocks onto the sheet, wire output to input, add a scope.')}</p>
       )}
     </aside>
   );

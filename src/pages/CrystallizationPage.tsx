@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { CartesianGrid, ComposedChart, Label, Line, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { axisTick, VIZ } from '@/components/analysis/vizTokens';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Field, Kpi, Panel, Select } from '@/components/workbench/controls';
+import { Hint, Field, Kpi, Panel, Select } from '@/components/workbench/controls';
 import { crystallizationYield, msmpr, SALTS, solubility } from '@/engine/crystallization';
 import { linspace } from '@/engine/numerics';
 import { fmt } from '@/lib/utils';
@@ -39,14 +40,14 @@ export default function CrystallizationPage() {
   const dist = linspace(0, Lmax, 120).map((L) => ({ L, mass: (csd.mass(L * 1e-6) * csd.Gt) / MT, under: csd.undersize(L * 1e-6) * 100 }));
 
   return (
-    <div className="space-y-2">
-      <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <TopicLayout size={300}>
+        <aside className="space-y-2">
           <Panel title="Crystallization">
-            <p className="mb-3 text-[11px] leading-relaxed text-plant-400">
+            <Hint>
               Solid–liquid separation from solution: cool or evaporate past the solubility curve and the excess solute
               crystallizes. A steep curve favours cooling, a flat one needs evaporation.
-            </p>
+            </Hint>
             <Field label="Solute (in water)">
               <Select value={saltId} options={SALTS.map((s) => ({ id: s.id, label: s.name }))} onChange={setSaltId} ariaLabel="Solute" />
             </Field>
@@ -108,10 +109,10 @@ export default function CrystallizationPage() {
                   </ReferenceDot>
                 </ComposedChart>
               </ResponsiveContainer>
-              <p className="text-[10px] leading-relaxed text-plant-500">
+              <Hint label="Explanation">
                 Cool (and/or evaporate) from the feed to T₂; the vertical drop to the curve is what crystallizes.
                 Supersaturation at T₂ before crystallization: S = {fmt(y.S, 2)}.
-              </p>
+              </Hint>
             </Panel>
             <Panel title="Crystal size distribution (MSMPR)">
               <ul className="mb-2 flex flex-wrap gap-x-4 text-[10px] text-plant-300">
@@ -140,15 +141,16 @@ export default function CrystallizationPage() {
                   <Line dataKey="under" stroke={VIZ.qLine} strokeWidth={2} dot={false} isAnimationActive={false} />
                 </ComposedChart>
               </ResponsiveContainer>
-              <p className="text-[10px] leading-relaxed text-plant-500">
+              <Hint label="Explanation">
                 n(L) = n₀·exp(−L/Gτ) with n₀ = {csd.n0.toExponential(2)} #/m⁴. Longer residence or slower nucleation gives larger crystals; the
                 coefficient of variation of an MSMPR product is always ≈ 50 % — narrower distributions need fines destruction (DTB).
-              </p>
+              </Hint>
             </Panel>
           </div>
-        </div>
-      </div>
+        
       <EquipmentPanel topic="crystallization" />
+        </div>
+      </TopicLayout>
     </div>
   );
 }

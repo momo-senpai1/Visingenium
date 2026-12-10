@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { Card, nf, NumRow, safeStorage } from '@/components/mechanics/common';
 import { StateDiagram, type DPoint, type Line } from '@/components/thermo/StateDiagram';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { CP_A, heatCool, humidify, mix, mollierY, phiOf, R0, state, tFromMollier, xOf, xSat, type AirState } from '@/engine/thermo/humidair';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -188,8 +189,8 @@ export default function HumidAirPage() {
     </tr>
   );
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Card title="Process">
           <div className="space-y-1">
             {MODES.map((m) => (
@@ -260,11 +261,11 @@ export default function HumidAirPage() {
               onDrag={onDrag}
             />
           </div>
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t(
               'Blue/green: relative humidity φ, yellow: saturation line (φ = 100 %), grey: isotherms, orange dashed: lines of constant enthalpy h [kJ/kg]. Below the saturation line is the fog region.',
             )}
-          </p>
+          </Hint>
         </Card>
         <Card title="State values">
           <div className="overflow-x-auto">
@@ -290,6 +291,6 @@ export default function HumidAirPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

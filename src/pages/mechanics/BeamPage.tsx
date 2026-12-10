@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { Card, Diagram, fieldCls, ListEditor, MECH, newId, nf, Num, NumRow, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { VIZ } from '@/components/analysis/vizTokens';
 import { lineResultant, pointComponents, sectionProps, solveBeam, type BeamModel, type LineLoad, type MomentLoad, type PointLoad, type Section, type Support, type SupportType } from '@/engine/mechanics/beam';
 import { t } from '@/i18n';
@@ -111,8 +112,8 @@ export default function BeamPage() {
   const sigma = r.ok ? (Math.abs(r.max.M.v) * 1e6) / sec.W + (Math.abs(r.max.N.v) * 1e3) / sec.A : 0; // MPa
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Beam">
           <div className="space-y-2">
             <select aria-label={t('Examples')} value="" onChange={(e) => e.target.value && st.load(e.target.value as ExampleId)} className={fieldCls}>
@@ -238,7 +239,7 @@ export default function BeamPage() {
           </div>
         )}
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -511,7 +512,7 @@ function Equilibrium({ r }: { r: ReturnType<typeof solveBeam> }) {
   return (
     <Card title="Equilibrium (solution path)">
       <div className="space-y-1 text-[13px] text-plant-100">
-        <p className="text-[10px] text-plant-500">{t('Forces on the beam: H → right, V ↓ down, moments ↺ positive; line loads replaced by their resultants.')}</p>
+        <Hint label="Explanation">{t('Forces on the beam: H → right, V ↓ down, moments ↺ positive; line loads replaced by their resultants.')}</Hint>
         <Tex block math={`\\textstyle\\sum F_x = ${fxT.join(' + ') || '0'} = 0`} />
         <Tex block math={`\\textstyle\\sum F_z = ${fzT.join(' + ') || '0'} = 0`} />
         <Tex block math={`\\textstyle\\sum M^{(x=0)} = ${mT.join(' ').replace(/^\+ /, '') || '0'} = 0`} />
@@ -519,12 +520,12 @@ function Equilibrium({ r }: { r: ReturnType<typeof solveBeam> }) {
         <div className="pt-1 text-signal-heat">
           <Tex block math={`\\Rightarrow\\ ${vals.join(',\\quad ')}`} />
         </div>
-        <p className="text-[10px] text-plant-500">
+        <Hint label="Explanation">
           {r.degree === 0
             ? t('Statically determinate: the equilibrium conditions alone give the reactions.')
             : t('Statically indeterminate ({n}×): equilibrium is not enough; the reactions follow from the deformation (compatibility), here by the finite-element method. The equations above are then a check.', { n: r.degree })}{' '}
           {t('Check: residuals ΣF_x = {a}, ΣF_z = {b}, ΣM = {c}.', { a: nf(r.check.Fx, 6), b: nf(r.check.Fz, 6), c: nf(r.check.M0, 6) })}
-        </p>
+        </Hint>
       </div>
     </Card>
   );

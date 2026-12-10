@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { effectiveness, solveHX, type Flow } from '@/engine/heat/exchanger';
 import { t } from '@/i18n';
 
@@ -28,8 +29,8 @@ export default function ExchangerPage() {
   );
   const N = (v: number, d = 2) => nf(v, d).replace(',', '{,}');
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Arrangement">
           <Segmented
             value={flow}
@@ -76,7 +77,7 @@ export default function ExchangerPage() {
         <div className="grid gap-2 lg:grid-cols-2">
           <Card title="Temperatures along the exchanger">
             {flow === 'cross' ? (
-              <p className="text-[11px] text-plant-400">{t('Cross flow has a two-dimensional temperature field; only the outlet temperatures are shown.')}</p>
+              <Hint label="Explanation">{t('Cross flow has a two-dimensional temperature field; only the outlet temperatures are shown.')}</Hint>
             ) : (
               <LineChartBox
                 series={[
@@ -117,6 +118,6 @@ export default function ExchangerPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

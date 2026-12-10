@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { svgMath } from '@/components/MathText';
 import { safeStorage } from '@/components/mechanics/common';
+import { Hint } from '@/components/workbench/controls';
 
 export const TM = {
   load: 'rgb(var(--sig-alarm))',
@@ -126,4 +127,9 @@ export function Label({ x, y, children, color = TM.text, anchor = 'middle', size
 }
 
 /** note under a figure */
-export const Caption = ({ children }: { children: ReactNode }) => <p className="mt-1 text-[10px] leading-relaxed text-plant-500">{children}</p>;
+/** explanation of a drawing: folded to one line until opened */
+export const Caption = ({ children }: { children: ReactNode }) => (
+  <Hint label="Explanation" className="mb-0 mt-1">
+    {children}
+  </Hint>
+);

@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, nf, NumRow, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { sample, seriesCoeffs, spectrum, synthesize, type Wave, type Window } from '@/engine/control/fourier';
 import { t } from '@/i18n';
 
@@ -78,8 +79,8 @@ export default function FourierPage() {
     .sort((a, b) => a.f - b.f);
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Card title="Signal">
           <div className="space-y-1.5">
             <select aria-label={t('Signal shape')} className={fieldCls} value={s.wave} onChange={(e) => s.set({ wave: e.target.value as Wave })}>
@@ -99,7 +100,7 @@ export default function FourierPage() {
         {wave.periodic && (
           <Card title="Fourier series">
             <NumRow label={t('Number of harmonics K')} value={K} onChange={(v) => s.set({ K: v })} />
-            <p className="mt-1 text-[10px] text-plant-500">{t('Square/sawtooth: the overshoot at the jumps stays ≈ 9 % no matter how large K gets (Gibbs phenomenon).')}</p>
+            <Hint label="Explanation" className="mt-1">{t('Square/sawtooth: the overshoot at the jumps stays ≈ 9 % no matter how large K gets (Gibbs phenomenon).')}</Hint>
           </Card>
         )}
         <Card title="Sampling and FFT">
@@ -162,6 +163,6 @@ export default function FourierPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

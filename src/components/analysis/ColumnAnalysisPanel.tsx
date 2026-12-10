@@ -18,26 +18,26 @@ const BADGE = { amber: 'bg-signal-heat/15 text-signal-heat', emerald: 'bg-signal
 
 function Kpi({ title, value, unit, children }: { title: string; value: string; unit?: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-white/[0.06] bg-plant-950/60 p-3">
-      <p className="text-[10px] uppercase tracking-[0.12em] text-plant-400">{title}</p>
-      <p className="readout mt-0.5 text-xl text-plant-100">
+    <div className="min-w-0 rounded-md border border-white/[0.06] bg-plant-950/60 px-2.5 py-1.5">
+      <p className="truncate text-[9px] uppercase tracking-[0.12em] text-plant-400">{title}</p>
+      <p className="readout truncate text-sm text-plant-100">
         {value}
-        {unit && <span className="ml-1 text-xs font-normal text-plant-400">{unit}</span>}
+        {unit && <span className="ml-1 text-[10px] font-normal text-plant-400">{unit}</span>}
       </p>
-      <div className="mt-1.5">{children}</div>
+      {children}
     </div>
   );
 }
 
 function Bar({ value }: { value: number }) {
   return (
-    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+    <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full rounded-full bg-signal-liquid" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   );
 }
 
-const Small = ({ children }: { children: React.ReactNode }) => <p className="readout mt-1 text-[10px] text-plant-400">{children}</p>;
+const Small = ({ children }: { children: React.ReactNode }) => <p className="readout mt-0.5 truncate text-[10px] text-plant-400">{children}</p>;
 
 export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode; onClose: () => void }) {
   const c = node.data.column;
@@ -52,7 +52,7 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
   const stages = useMemo(() => (c ? buildStageTable(c, system, P) : []), [c, system, P]);
 
   const sys = `${COMPONENTS[system.A].name} / ${COMPONENTS[system.B].name}`;
-  const { refluxRatio: R, theoreticalStages: N, condenserType = 'total' } = node.data.params;
+  const { refluxRatio: R, condenserType = 'total' } = node.data.params;
   const [tab, setTab] = useState(0);
 
   return (
@@ -64,7 +64,7 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
         <div>
           <p className="tag text-signal-liquid">{node.data.tag} · Rectification analysis</p>
           <p className="mt-0.5 font-mono text-[10px] text-plant-400">
-            {sys} · {fmt(P, 1)} kPa · {N} stages + {condenserType} condenser
+            {sys} · {fmt(P, 1)} kPa
             {c && <> · α = {fmt(c.alpha, 3)}</>}
           </p>
         </div>
@@ -79,8 +79,8 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
           {node.data.diag?.messages.map((m) => <p key={m}>{m}</p>) ?? <p>Connect a feed stream to the column.</p>}
         </div>
       ) : (
-        <div className="grid flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(300px,420px)_minmax(0,1fr)]">
-          <div className="grid grid-cols-2 content-start gap-2">
+        <div className="grid flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(200px,1fr)_minmax(0,2.6fr)]">
+          <div className="grid grid-cols-2 content-start gap-1.5 lg:grid-cols-1">
             <Kpi title={`Distillate purity · ${COMPONENTS[system.A].name}`} value={fmt(c.xD * 100, 2)} unit="mol %">
               <Bar value={c.xD * 100} />
               <Small>
@@ -90,27 +90,26 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
             <Kpi title={`Bottoms purity · ${COMPONENTS[system.B].name}`} value={fmt((1 - c.xB) * 100, 2)} unit="mol %">
               <Bar value={(1 - c.xB) * 100} />
               <Small>
-                B = {fmt(c.B, 1)} kmol/h · {fmt(kToC(B.temperature), 1)} °C · x<sub>B</sub> = {fmt(c.xB, 4)}
+                B = {fmt(c.B, 1)} kmol/h · {fmt(kToC(B.temperature), 1)} °C
               </Small>
             </Kpi>
             <Kpi title="Reflux / minimum" value={fmt(R / c.Rmin, 2)} unit="× Rmin">
               {(() => {
                 const b = refluxBadge(R / c.Rmin);
                 return (
-                  <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]', BADGE[b.color])}>
+                  <span className={cn('mt-0.5 inline-flex items-center gap-1 rounded-full px-1.5 text-[9px]', BADGE[b.color])}>
                     <b.Icon className="h-3 w-3" />
                     {b.label}
                   </span>
                 );
               })()}
               <Small>
-                R = {fmt(R, 2)} · Rmin = {fmt(c.Rmin, 3)} · Nmin = {fmt(c.Nmin, 2)}
+                Rmin = {fmt(c.Rmin, 3)} · Nmin = {fmt(c.Nmin, 2)}
               </Small>
             </Kpi>
             <Kpi title="Reboiler duty" value={fmt(c.Qr, 0)} unit="kW">
-              <Small>Condenser Qc = {fmt(c.Qc, 0)} kW</Small>
               <Small>
-                Feed stage {c.feedStage} of {N} · q = {fmt(c.q, 3)}
+                Qc = {fmt(c.Qc, 0)} kW · NF = {c.feedStage} · q = {fmt(c.q, 3)}
               </Small>
             </Kpi>
           </div>
@@ -133,20 +132,19 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
             {tab === 0 && (
               <div className="mt-3 space-y-2">
                 <McCabeThieleLegend real={!!c.curve} />
-                <div className="mx-auto max-w-[420px]">
+                <div className="mx-auto max-w-[520px]">
                   <McCabeThieleChart s={mt} />
                 </div>
-                <p className="text-[10px] leading-relaxed text-plant-500">
-                  Steps drawn from x<sub>D</sub> down to x<sub>B</sub>; hover a stage corner for its compositions.
-                  {condenserType === 'partial' && ' The first step is the partial condenser (an equilibrium stage).'}{' '}
-                  {c.curve ? 'CMO assumed; stages stepped on the real equilibrium curve.' : 'CMO and constant α assumed.'}
+                <p className="text-[10px] text-plant-500">
+                  {condenserType === 'partial' && 'Step 1 = partial condenser. '}
+                  {c.curve ? 'CMO, real equilibrium curve.' : 'CMO, constant α.'}
                 </p>
               </div>
             )}
             {tab === 1 && (
               <div className="mt-3 space-y-2">
                 <TxyLegend />
-                <div className="mx-auto max-w-[460px]">
+                <div className="mx-auto max-w-[520px]">
                   <TxyChart
                     rows={txy}
                     markers={
@@ -158,7 +156,7 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
                     }
                   />
                 </div>
-                <p className="text-[10px] leading-relaxed text-plant-500">Rigorous Raoult&apos;s-law envelope at {fmt(P, 1)} kPa. Between the lines the mixture is two-phase.</p>
+
               </div>
             )}
             {tab === 2 && (

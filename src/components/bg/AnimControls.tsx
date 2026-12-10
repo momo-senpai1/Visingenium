@@ -1,3 +1,4 @@
+import { Hint } from '@/components/workbench/controls';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -58,7 +59,7 @@ export function AnimSettingsPanel() {
           ))}
         </div>
       </div>
-      <p className="text-[10px] text-plant-500">{t('Move the mouse (or touch) over a background: the load follows it on the beam, the heat source in the temperature field, the cut-off frequency in the filter.')}</p>
+      <Hint label="Explanation">{t('Move the mouse (or touch) over a background: the load follows it on the beam, the heat source in the temperature field, the cut-off frequency in the filter.')}</Hint>
     </div>
   );
 }

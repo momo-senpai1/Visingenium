@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import type { TipProps } from '@/lib/chartTip';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -17,7 +18,7 @@ import {
 import { axisTick, VIZ } from '@/components/analysis/vizTokens';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Slider } from '@/components/ui/slider';
-import { Field, Kpi, Notice, Panel, Select } from '@/components/workbench/controls';
+import { Hint, Field, Kpi, Notice, Panel, Select } from '@/components/workbench/controls';
 import { batchAt, batchStaircase, simulateBatch, type BatchMode, type BatchPoint } from '@/engine/batch';
 import { linspace } from '@/engine/numerics';
 import { getSystem, SYSTEM_OPTIONS, type SystemId } from '@/engine/vle/systems';
@@ -118,13 +119,13 @@ export default function BatchPage({ params }: { params: URLSearchParams }) {
   const vCap = showReflux ? Math.min(Math.max(...sim.points.map((q) => q.v)), 40) : 1;
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Panel title="Batch distillation">
-          <p className="mb-3 text-[11px] leading-relaxed text-plant-400">
+          <Hint>
             Charge the still once, boil it off and watch the separation get harder as it goes. Press play or drag the
             batch progress — the whole construction moves with it.
-          </p>
+          </Hint>
           <Field label="Mode">
             <div className="space-y-1">
               {MODES.map((m) => (
@@ -213,7 +214,7 @@ export default function BatchPage({ params }: { params: URLSearchParams }) {
             <Kpi label="Distillate x_D" value={fmt(p.xD, 4)} sub="instantaneous" />
             <Kpi label="Collected x̄_D" value={fmt(p.xDavg, 4)} sub="receiver average" />
             <Kpi label="Recovery" value={fmt(p.recovery * 100, 1)} unit="%" sub="light comp. in receiver" />
-            <Kpi label="Reflux v" value={s.mode === 'rayleigh' ? '0' : fmt(p.v, 2)} sub={s.mode === 'constant-purity' ? 'rising' : 'fixed'} />
+            {s.mode === 'constant-purity' && <Kpi label="Reflux v" value={fmt(p.v, 2)} sub="rising" />}
             <Kpi label="Boil-up V/L₀" value={fmt(p.boilup, 2)} sub="energy ∝ vapour" />
             <Kpi label="Batch end" value={fmt(dEnd, 3)} unit="D/L₀" sub={sim.endReason || '—'} />
           </div>
@@ -307,7 +308,7 @@ export default function BatchPage({ params }: { params: URLSearchParams }) {
                       <ReferenceLine x={dNow} stroke={VIZ.text} strokeWidth={1} />
                     </LineChart>
                   </ResponsiveContainer>
-                  <p className="text-[10px] text-plant-500">The reflux runs away as the still empties — the batch ends when x_D can no longer be held.</p>
+                  <Hint label="Explanation">The reflux runs away as the still empties — the batch ends when x_D can no longer be held.</Hint>
                 </Panel>
               )}
             </div>
@@ -323,6 +324,6 @@ export default function BatchPage({ params }: { params: URLSearchParams }) {
           </ul>
         </Panel>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

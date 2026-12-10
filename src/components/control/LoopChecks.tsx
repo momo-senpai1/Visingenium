@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { Card, nf } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Notice } from '@/components/workbench/controls';
+import { Hint, Notice } from '@/components/workbench/controls';
 import { bode, freq, margins, roots, type TF } from '@/engine/control/poly';
 import { t } from '@/i18n';
 
@@ -117,9 +117,9 @@ export function LoopChecks({ L }: { L: TF }) {
               math={`\\Delta\\varphi = -\\omega_d\\,\\frac{T}{2} = -${n(loss, 1)}^\\circ \\Rightarrow \\alpha_{R,\\mathrm{digital}} \\approx ${mg.pm !== null && loss !== null ? n(mg.pm - loss, 1) : '–'}^\\circ`}
             />
           </div>
-          <p className="text-[10px] leading-relaxed text-plant-500">
+          <Hint label="Explanation">
             {t('Quasi-continuous view: the hold element acts like a dead time of half a sampling period. Rule of thumb: sample at least 5–10 times faster than the bandwidth.')}
-          </p>
+          </Hint>
         </div>
       </div>
     </Card>

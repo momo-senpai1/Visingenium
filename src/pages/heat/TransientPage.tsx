@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
@@ -77,8 +78,8 @@ export default function TransientPage() {
   const n = (v: number, k = 4) => nf(v, k).replace(',', '{,}');
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Problem">
           <div className="space-y-2">
             <Segmented value={mode} onChange={setMode} options={[{ value: 'body', label: 'Finite body (Gröber)' }, { value: 'semi', label: 'Semi-infinite body' }]} />
@@ -122,7 +123,7 @@ export default function TransientPage() {
           {mode === 'body' ? (
             <>
               <Kpi label="Bi = αR/λ" value={nf(Bi, 3)} sub={Bi < 0.1 ? t('uniform temperature') : t('gradient inside')} />
-              <Kpi label="Fo = at/R²" value={nf(FoEnd, 3)} sub={`t = ${nf(tEnd, 0)} s`} />
+              <Kpi label="Fo = at/R²" value={nf(FoEnd, 3)} />
               <Kpi label={t('Centre after t')} value={nf(Tinf + (T0 - Tinf) * thetaC, 1)} unit="°C" sub={`θ = ${nf(thetaC, 3)}`} />
               <Kpi label={t('Time constant τ')} value={nf(tau, 0)} unit="s" sub={`Bi_V = ${nf(BiLumped, 3)}`} />
               <Kpi label="ζ₁" value={nf(zs[0] ?? 0, 4)} sub={t('first eigenvalue')} />
@@ -168,6 +169,6 @@ export default function TransientPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

@@ -1,3 +1,5 @@
+import { TopicLayout } from '@/components/TopicLayout';
+import { Hint } from '@/components/workbench/controls';
 /**
  * Building blocks for the electrical-engineering explainer pages: an animation clock hook,
  * IEC circuit symbols drawn between two points, moving charges along a wire, potential
@@ -6,7 +8,7 @@
 
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { nf } from '@/components/mechanics/common';
-import { MathText, svgMath, svgSymbol } from '@/components/MathText';
+import { svgMath, svgSymbol } from '@/components/MathText';
 import { clockNow, useAnimClock } from '@/store/animClock';
 import type { Cx } from '@/lib/ee';
 
@@ -277,18 +279,14 @@ export function si(v: number, unit: string, digits = 3) {
 /** page skeleton shared by the explainers: parameter column + content */
 export function EeLayout({ aside, children }: { aside: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid gap-2 xl:grid-cols-[320px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">{aside}</aside>
+    <TopicLayout>
+      <aside className="space-y-2">{aside}</aside>
       <div className="min-w-0 space-y-2">{children}</div>
-    </div>
+    </TopicLayout>
   );
 }
 
 /** the idea of the page in two or three plain sentences */
 export function Idea({ children }: { children: ReactNode }) {
-  return (
-    <p className="mb-2 text-[11px] leading-relaxed text-plant-300">
-      <MathText>{children}</MathText>
-    </p>
-  );
+  return <Hint>{children}</Hint>;
 }

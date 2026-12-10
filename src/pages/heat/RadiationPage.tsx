@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
@@ -46,8 +47,8 @@ export default function RadiationPage() {
   const F = viewFactor(vf, va, vb, vc);
   const N = (v: number, k = 3) => nf(v, k).replace(',', '{,}');
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Surfaces">
           <div className="space-y-2">
             <NumRow label={t('Temperature surface 1')} unit="°C" value={T1} onChange={setT1} />
@@ -93,7 +94,7 @@ export default function RadiationPage() {
       <div className="min-w-0 space-y-2">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           <Kpi label={t('Black body σT₁⁴')} value={nf((SIGMA * T1K ** 4) / 1000, 2)} unit="kW/m²" />
-          <Kpi label="λ_max (Wien)" value={nf(WIEN / T1K, 3)} unit="µm" sub={`T₁ = ${nf(T1K, 0)} K`} />
+          <Kpi label="λ_max (Wien)" value={nf(WIEN / T1K, 3)} unit="µm" />
           <Kpi label={t('Net exchange q̇₁₂')} value={nf(ex.q, 1)} unit="W/m²" sub={t('per m² of surface 1')} />
           <Kpi label={t('With shields')} value={nf(qs, 1)} unit="W/m²" sub={`${nf((qs / exchange('plates', T1K, T2K, e1, e2).q) * 100, 0)} %`} />
           <Kpi label="α_Str" value={nf(alphaRad(e1, T1K, T2K), 2)} unit="W/m²K" sub={t('radiative heat transfer coefficient')} />
@@ -117,6 +118,6 @@ export default function RadiationPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

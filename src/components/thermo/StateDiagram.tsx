@@ -96,12 +96,11 @@ export function StateDiagram({
   const xt = ticks(x);
   const yt = ticks(y);
   return (
-    <figure className="space-y-1">
-      <figcaption className="text-[11px] font-semibold text-plant-200">{title}</figcaption>
+    <figure>
       <svg
         ref={ref}
         viewBox={`0 0 ${W} ${H}`}
-        className={cn('h-auto w-full touch-none select-none', drag && 'cursor-grabbing')}
+        className={cn('mx-auto h-auto w-full max-w-[540px] touch-none select-none', drag && 'cursor-grabbing')}
         role="img"
         aria-label={title}
         onPointerMove={(e) => {

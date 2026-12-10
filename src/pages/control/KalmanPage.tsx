@@ -4,6 +4,7 @@
  * prior × measurement → posterior (three Gaussians).
  */
 
+import { TopicLayout } from '@/components/TopicLayout';
 import { Shuffle } from 'lucide-react';
 import { useMemo } from 'react';
 import { Area, CartesianGrid, ComposedChart, Label, Line, ReferenceLine, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts';
@@ -15,7 +16,7 @@ import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice, Toggle } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice, Toggle } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { rmse, runKalman, type KalmanModel } from '@/lib/kalman';
 
@@ -64,14 +65,14 @@ export default function KalmanPage() {
   const data = steps.map((x) => ({ t: x.t, x: x.x, z: x.z, est: x.xPost, lp: x.lowpass, band: [x.xPost - 2 * Math.sqrt(x.pPost), x.xPost + 2 * Math.sqrt(x.pPost)] as [number, number] }));
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[320px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={320}>
+      <aside className="space-y-2">
         <Card title="Kalman filter">
-          <p className="mb-2 text-[11px] leading-relaxed text-plant-300">
+          <Hint>
             {t(
               'A Kalman filter estimates a quantity you cannot measure exactly. Each step it predicts with a model, then corrects the prediction with the new measurement — weighted by how much it trusts each of them.',
             )}
-          </p>
+          </Hint>
           <p className="tag mb-1 text-plant-500">{t('Model of the motion')}</p>
           <Segmented<KalmanModel>
             value={s.model}
@@ -121,9 +122,9 @@ export default function KalmanPage() {
             />
             <ParamSlider label="Assumed sensor noise" symbol="√r" value={s.matched ? s.sr : s.srf} min={0.05} max={5} step={0.05} digits={2} disabled={s.matched} onChange={(srf) => s.set({ srf })} />
             <ParamSlider label="Initial uncertainty" symbol="P₀" value={s.p0} min={0.01} max={50} step={0.01} digits={2} onChange={(p0) => s.set({ p0 })} />
-            <p className="text-[10px] leading-relaxed text-plant-500">
+            <Hint label="Explanation">
               {t('Only the ratio q/r matters for the estimate: small q/r → smooth but slow, large q/r → fast but noisy. Untick the box and mistune it to see both.')}
-            </p>
+            </Hint>
           </div>
         </Card>
       </aside>
@@ -180,11 +181,11 @@ export default function KalmanPage() {
               />
             </ComposedChart>
           </ResponsiveContainer>
-          <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t(
               'The low-pass uses the same weight α as the converged Kalman gain. It lags behind a moving target; the Kalman filter with the velocity model does not, because it predicts where the target will be.',
             )}
-          </p>
+          </Hint>
         </Card>
 
         <div className="grid gap-2 2xl:grid-cols-2">
@@ -220,11 +221,11 @@ export default function KalmanPage() {
                 yLabel=""
                 digits={2}
               />
-              <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+              <Hint label="Explanation" className="mt-1">
                 {t(
                   'At the start the filter knows little (large P₀), so it follows the measurements (K near 1). As P shrinks, K settles at a constant value — the filter then works like a fixed filter whose weight was chosen optimally.',
                 )}
-              </p>
+              </Hint>
             </Card>
             <Card title="The equations (matrix form)">
               <div className="space-y-1 text-[13px] text-plant-100">
@@ -252,14 +253,14 @@ export default function KalmanPage() {
                   <Tex block math={'\\mathbf F = 1,\\ \\mathbf H = 1,\\ \\mathbf Q = q'} />
                 )}
               </div>
-              <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+              <Hint label="Explanation" className="mt-1">
                 {t('Assumes a linear model and Gaussian noise. For nonlinear systems one linearises around the estimate (extended Kalman filter, EKF) or propagates sample points (unscented, UKF).')}
-              </p>
+              </Hint>
             </Card>
           </div>
         </div>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 

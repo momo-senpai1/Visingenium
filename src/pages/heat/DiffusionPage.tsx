@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, nf, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { fuller, GASES, penetration, psatWater, stefan, uptake } from '@/engine/heat/diffusion';
 import { t } from '@/i18n';
 
@@ -42,8 +43,8 @@ export default function DiffusionPage() {
   const jLayer = (Dl * (c1 - c2)) / s;
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Problem">
           <Segmented
             value={mode}
@@ -153,7 +154,7 @@ export default function DiffusionPage() {
             <Card title="Concentration profile c(x)">
               <LineChartBox series={[{ name: 'c(x)', data: [{ x: 0, y: c1 }, { x: s * 1000, y: c2 }] }]} xLabel="x [mm]" yLabel="c [mol/m³]" />
               <Tex block math={`j_A = -D\\,\\frac{dc_A}{dx} = D\\,\\frac{c_1 - c_2}{s} = ${exp(Dl)} \\cdot \\frac{${N(c1 - c2, 3)}}{${N(s, 5)}} = ${exp(jLayer)}\\ \\mathrm{\\frac{mol}{m^2 s}}`} />
-              <p className="text-[10px] text-plant-500">{t('Fick’s first law is the analogue of Fourier’s law: j ↔ q̇, D ↔ λ, c ↔ T. Layers in series add their resistances s/D.')}</p>
+              <Hint label="Explanation">{t('Fick’s first law is the analogue of Fourier’s law: j ↔ q̇, D ↔ λ, c ↔ T. Layers in series add their resistances s/D.')}</Hint>
             </Card>
           </>
         )}
@@ -171,6 +172,6 @@ export default function DiffusionPage() {
           </>
         )}
       </div>
-    </div>
+    </TopicLayout>
   );
 }

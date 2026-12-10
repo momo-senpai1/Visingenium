@@ -19,7 +19,7 @@ export function ControllerHelp({ kind }: { kind: BlockKind }) {
           <span className="font-mono text-signal-liquid">{r.param}</span> · {t(r.up)}
         </p>
       ))}
-      <p className="text-plant-500">{t('Watch the step response and the phase margin while you change a value; about 45–60° phase margin is a good compromise.')}</p>
+      <p className="text-plant-500">{t('Aim for 45–60° phase margin.')}</p>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Tex } from '@/components/balance/Tex';
 import { Charges, Dot, EE, EeLayout, Idea, potColor, Readout, si, Sym, useAnimTime, Wire } from '@/components/ee/common';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { ohmNetwork } from '@/lib/ee';
 
@@ -180,18 +180,18 @@ export default function OhmPage() {
             {nf(s.U, 1)} V
           </Readout>
         </svg>
-        <p className="mt-1 text-[10px] text-plant-500">
+        <Hint label="Explanation" className="mt-1">
           {t(
             'Dots move in the conventional current direction (+ → −) with a speed proportional to the current. The colour of a wire is its potential: everything of one colour is at the same voltage.',
           )}
-        </p>
+        </Hint>
       </Card>
       <div className="grid gap-2 2xl:grid-cols-2">
         <Card title="Voltage as height">
           <PotentialStairs U={s.U} U23={r.U23} />
-          <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t('Going once around the loop: the source lifts the charges to U, every resistor lets them down again. Up and down add to zero — that is the mesh rule.')}
-          </p>
+          </Hint>
         </Card>
         <Card title="Solution path">
           <div className="space-y-1 text-[13px] text-plant-100">

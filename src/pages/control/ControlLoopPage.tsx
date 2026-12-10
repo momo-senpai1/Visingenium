@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { create } from 'zustand';
@@ -8,7 +9,7 @@ import { ALL, SpecEditor } from '@/components/control/SpecEditor';
 import { StepTutor, type TutorStep } from '@/components/StepTutor';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, newId, nf, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { BLOCK_INFO, blockTF, type BlockSpec, type LoopBlock, type LoopSpec, type ReduceStep } from '@/engine/control/loop';
 import { bode, cTex, freq, margins, normalize, roots, routh, stepInfo, stepResponse, tfTex, type C } from '@/engine/control/poly';
 import { t } from '@/i18n';
@@ -225,8 +226,8 @@ export default function ControlLoopPage() {
   };
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[360px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={360}>
+      <aside className="space-y-2">
         <Card title="Control loop">
           <select aria-label={t('Examples')} className={fieldCls} value="" onChange={(e) => e.target.value && set(EXAMPLES[e.target.value]!.loop)}>
             <option value="">{t('Load an example…')}</option>
@@ -426,7 +427,7 @@ export default function ControlLoopPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -625,12 +626,12 @@ function NyquistView({ nq }: { nq: ReturnType<typeof nyquist> }) {
         <p className={nq.stable ? 'text-signal-ok' : 'text-signal-alarm'}>
           {nq.stable ? t('Full Nyquist criterion: closed loop stable (Z = 0).') : t('Full Nyquist criterion: {z} closed-loop pole(s) in the right half-plane — unstable.', { z: nq.Z })}
         </p>
-        <p className="text-[10px] text-plant-500">
+        <Hint label="Explanation">
           {t(
             'P: open-loop poles in the right half-plane; poles on the imaginary axis ({a} of them, {o} at the origin) are bypassed on the right, which gives the large arcs. Points with |L| > 4 are drawn on the circle |L| = 4.',
             { a: nq.onAxis, o: nq.atOrigin },
           )}
-        </p>
+        </Hint>
         {nq.improper && <p className="text-[10px] text-signal-heat">{t('L(s) is improper (more zeros than poles): the result is not reliable.')}</p>}
       </div>
     </>

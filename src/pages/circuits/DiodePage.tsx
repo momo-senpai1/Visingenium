@@ -8,7 +8,7 @@ import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { diodeI, diodeOP, rectifier } from '@/lib/ee';
 
@@ -107,11 +107,11 @@ export default function DiodePage() {
           <div className="mt-2 text-[13px] text-plant-100">
             <Tex block math={`U = R\\,I + U_D,\\quad I = I_S\\,(e^{U_D/U_T} - 1)\\;\\Rightarrow\\; U_D = ${nf(op.Ud, 3)}\\,\\mathrm V,\\ I = ${nf(op.I * 1000, 3)}\\,\\mathrm{mA}`} />
           </div>
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t(
               'The operating point is where the diode curve meets the load line of the resistor. Below about 0.5 V almost nothing flows; above it the current rises steeply — the diode voltage stays near 0.7 V.',
             )}
-          </p>
+          </Hint>
         </Card>
         <Card title="Rectifier circuit">
           <RectSchematic mode={s.mode} on={now.on} pos={posHalf} hasC={s.C > 0} us={now.us} uo={now.uo} />
@@ -121,7 +121,6 @@ export default function DiodePage() {
         <Kpi label="Mean output voltage" value={si(rec.mean, 'V')} />
         <Kpi label="Ripple" value={si(rec.ripple, 'V')} sub={Number.isFinite(rec.est) ? `≈ I/(${s.mode === 'half' ? '' : '2'}fC) = ${si(rec.est, 'V')}` : t('no capacitor')} />
         <Kpi label="Load current" value={si(rec.mean / s.RL, 'A')} />
-        <Kpi label="Diode drop" value={s.mode === 'half' ? '0.7 V' : '2 × 0.7 V'} sub={t('two diodes conduct in the bridge')} />
       </div>
       <Card title="Input and output voltage">
         <LineChartBox
@@ -135,12 +134,12 @@ export default function DiodePage() {
           digits={1}
           refX={[{ x: now.t * 1000, label: '▼' }]}
         />
-        <p className="mt-1 text-[10px] text-plant-500">
+        <Hint label="Explanation" className="mt-1">
           {t(
             'The capacitor is recharged only near the peaks (short, high current pulses through the diodes) and supplies the load in between. A larger C or a smaller load current means less ripple.',
           )}{' '}
           T = {nf(T, 1)} ms
-        </p>
+        </Hint>
       </Card>
     </EeLayout>
   );

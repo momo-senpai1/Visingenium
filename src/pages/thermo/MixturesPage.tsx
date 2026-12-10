@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { create } from 'zustand';
@@ -5,7 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { Card, fieldCls, nf, Num, NumRow, safeStorage } from '@/components/mechanics/common';
 import { StateDiagram, type Line } from '@/components/thermo/StateDiagram';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { binodal, gasMixture, gMix, spinodal, ucst, type GasComp } from '@/engine/thermo/mixtures';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -129,8 +130,8 @@ function Gap() {
   const beta = bin ? (s.z - bin[0]) / (bin[1] - bin[0]) : 0;
   const unstable = spi && s.z > spi[0] && s.z < spi[1];
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Card title="Margules model">
           <select aria-label={t('Examples')} className={fieldCls} value="" onChange={(e) => e.target.value && s.set(GAP_PRESETS[e.target.value]!)}>
             <option value="">{t('Load an example…')}</option>
@@ -153,7 +154,7 @@ function Gap() {
             <Tex block math="\frac{\Delta g_{mix}}{RT} = x_1\ln x_1 + x_2 \ln x_2 + \frac{g^E}{RT}" />
             <Tex block math="x_i^{\alpha}\gamma_i^{\alpha} = x_i^{\beta}\gamma_i^{\beta}\quad(i = 1, 2)" />
           </div>
-          <p className="mt-1 text-[10px] text-plant-500">{t('Two liquid phases form where Δg_mix has a common tangent (binodal). Between the spinodals the mixture is unstable and separates spontaneously; between spinodal and binodal it is metastable.')}</p>
+          <Hint label="Explanation" className="mt-1">{t('Two liquid phases form where Δg_mix has a common tangent (binodal). Between the spinodals the mixture is unstable and separates spontaneously; between spinodal and binodal it is metastable.')}</Hint>
         </Card>
       </aside>
       <div className="min-w-0 space-y-2">
@@ -193,11 +194,11 @@ function Gap() {
               paths={[{ pts: gCurve, color: 'rgb(var(--sig-liquid))', width: 2 }]}
               points={bin ? [{ id: 'a', x: bin[0], y: gMix(m, s.T, bin[0]), label: 'α' }, { id: 'b', x: bin[1], y: gMix(m, s.T, bin[1]), label: 'β' }] : []}
             />
-            <p className="mt-1 text-[10px] text-plant-500">{t('Where the curve has two minima, the common tangent touches it at the compositions of the two coexisting phases: a mixture between them lowers its Gibbs energy by splitting.')}</p>
+            <Hint label="Explanation" className="mt-1">{t('Where the curve has two minima, the common tangent touches it at the compositions of the two coexisting phases: a mixture between them lowers its Gibbs energy by splitting.')}</Hint>
           </Card>
         </div>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 

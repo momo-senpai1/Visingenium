@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -5,7 +6,7 @@ import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, nf, NumRow, safeStorage } from '@/components/mechanics/common';
 import { StateDiagram, type Line } from '@/components/thermo/StateDiagram';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { departure, EOS_LABEL, maxwellCheck, pressure, RB, stableZ, SUBSTANCES, temperaturePV, vaporPressure, type EOS } from '@/engine/thermo/realgas';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -93,8 +94,8 @@ export default function RealGasPage() {
   const mx = maxwellCheck(eos, s, T, cur.v);
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Card title="Substance and model">
           <div className="space-y-1.5">
             <select aria-label={t('Substance')} className={fieldCls} value={s.id} onChange={(e) => st.set({ sub: e.target.value })}>
@@ -153,13 +154,13 @@ export default function RealGasPage() {
                 st.set({ p: pn, T: Math.min(s.Tc * 3, Math.max(s.Tc * 0.5, temperaturePV(eos, s, pn, v))) });
               }}
             />
-            <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+            <Hint label="Explanation" className="mt-1">
               {t('Green: isotherm at T (drag the state point). Below T_c the cubic isotherm forms a loop; the horizontal Maxwell line is placed so that both shaded areas are equal. That line is the vapour pressure, its ends are boiling liquid and saturated vapour.')}
-            </p>
+            </Hint>
           </Card>
           <Card title="Compressibility chart Z(p_r, T_r)">
             <LineChartBox series={zChart} xLabel="p_r = p/p_c" yLabel="Z" height={300} digits={2} />
-            <p className="mt-1 text-[10px] text-plant-500">{t('Generalised chart from the selected EOS (Peng–Robinson for the ideal gas). Z < 1: attraction dominates, Z > 1: repulsion (own volume) dominates.')}</p>
+            <Hint label="Explanation" className="mt-1">{t('Generalised chart from the selected EOS (Peng–Robinson for the ideal gas). Z < 1: attraction dominates, Z > 1: repulsion (own volume) dominates.')}</Hint>
           </Card>
         </div>
         <Card title="Comparison of the models at T, p">
@@ -189,7 +190,7 @@ export default function RealGasPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-1 text-[10px] text-plant-500">{t('Departure functions: how much enthalpy and entropy of the real fluid differ from the ideal gas at the same T and p.')}</p>
+          <Hint label="Explanation" className="mt-1">{t('Departure functions: how much enthalpy and entropy of the real fluid differ from the ideal gas at the same T and p.')}</Hint>
         </Card>
         <Card title="Maxwell relations">
           <div className="grid gap-1 text-[13px] text-plant-100 md:grid-cols-2">
@@ -202,9 +203,9 @@ export default function RealGasPage() {
             {t('Check with the selected EOS at the current state')}: (∂s/∂v)_T = <span className="font-mono text-plant-100">{nf(mx.dsdv * 100, 5)}</span> kPa/K · (∂p/∂T)_v ={' '}
             <span className="font-mono text-plant-100">{nf(mx.dpdT * 100, 5)}</span> kPa/K
           </p>
-          <p className="text-[10px] text-plant-500">{t('Both follow from the Helmholtz energy f(T, v): the entropy change of a real gas can be computed from the measurable p,v,T behaviour.')}</p>
+          <Hint label="Explanation">{t('Both follow from the Helmholtz energy f(T, v): the entropy change of a real gas can be computed from the measurable p,v,T behaviour.')}</Hint>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

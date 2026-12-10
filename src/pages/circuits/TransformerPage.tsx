@@ -7,7 +7,7 @@ import { EE, EeLayout, Idea, Readout, si, Sym, useAnimTime, Wire } from '@/compo
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { transformer } from '@/lib/ee';
 
@@ -150,7 +150,7 @@ export default function TransformerPage() {
             U₂ = {si(r.U2, 'V')}
           </Readout>
         </svg>
-        <p className="mt-1 text-[10px] text-plant-500">{t('The dashes in the core show the flux oscillating back and forth (slow motion); the number of drawn turns is only symbolic.')}</p>
+        <Hint label="Explanation" className="mt-1">{t('The dashes in the core show the flux oscillating back and forth (slow motion); the number of drawn turns is only symbolic.')}</Hint>
       </Card>
       <div className="grid gap-2 2xl:grid-cols-2">
         <Card title="Voltages and flux (normalised)">
@@ -165,14 +165,14 @@ export default function TransformerPage() {
             yLabel=""
             digits={1}
           />
-          <p className="mt-1 text-[10px] text-plant-500">{t('The induced voltage is largest where the flux changes fastest (its zero crossings): u = N·dΦ/dt.')}</p>
+          <Hint label="Explanation" className="mt-1">{t('The induced voltage is largest where the flux changes fastest (its zero crossings): u = N·dΦ/dt.')}</Hint>
         </Card>
         <Card title="Solution path">
           <div className="space-y-1 text-[13px] text-plant-100">
             <Tex block math={`\\frac{U_1}{U_2} = \\frac{N_1}{N_2} = \\ddot u = ${nf(r.n, 3)} \\;\\Rightarrow\\; U_2 = ${nf(r.U2, 3)}\\,\\mathrm V`} />
             <Tex block math={`I_2 = \\frac{U_2}{R_L} = ${nf(r.I2, 3)}\\,\\mathrm A,\\quad I_1 \\approx \\frac{I_2}{\\ddot u} = ${nf(r.I1load, 4)}\\,\\mathrm A`} />
             <Tex block math={`\\hat\\Phi = \\frac{\\sqrt2\\,U_1}{2\\pi f N_1} = ${nf(r.phiMax * 1000, 3)}\\,\\mathrm{mWb}`} />
-            <p className="pt-1 text-[10px] leading-relaxed text-plant-500">{t('Ideal transformer: no winding resistance, no leakage, no core losses. Real ones reach 95–99 % efficiency.')}</p>
+            <Hint label="Explanation" className="pt-1">{t('Ideal transformer: no winding resistance, no leakage, no core losses. Real ones reach 95–99 % efficiency.')}</Hint>
           </div>
         </Card>
       </div>
@@ -205,9 +205,9 @@ export default function TransformerPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-1 text-[10px] text-plant-500">
+        <Hint label="Explanation" className="mt-1">
           {t('Fifty times the voltage means one fiftieth of the current and 1/2500 of the loss. Transformers make this possible — the main reason the grid runs on alternating current.')}
-        </p>
+        </Hint>
       </Card>
     </EeLayout>
   );

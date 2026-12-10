@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { CartesianGrid, ComposedChart, Label, Line, ReferenceDot, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { axisTick, VIZ } from '@/components/analysis/vizTokens';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Field, Kpi, Notice, Panel, Select } from '@/components/workbench/controls';
+import { Hint, Field, Kpi, Notice, Panel, Select } from '@/components/workbench/controls';
 import { equilibrium, GASES, henry, solveAbsorber, solveStripper } from '@/engine/absorption';
 import { linspace } from '@/engine/numerics';
 import { fmt } from '@/lib/utils';
@@ -76,14 +77,14 @@ export default function AbsorptionPage({ params }: { params: URLSearchParams }) 
   const ratioMin: number = mode === 'absorb' ? r.LGmin : 'GLmin' in r ? (r.GLmin as number) : NaN;
 
   return (
-    <div className="space-y-2">
-      <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <TopicLayout size={300}>
+        <aside className="space-y-2">
           <Panel title="Absorption & stripping">
-            <p className="mb-3 text-[11px] leading-relaxed text-plant-400">
+            <Hint>
               Counter-current gas–liquid columns with Henry&apos;s-law equilibrium. Absorption washes a component out of a gas;
               stripping drives it out of a liquid with gas or steam.
-            </p>
+            </Hint>
             <div className="space-y-3">
               <Segmented<Mode> value={mode} onChange={switchMode} options={[{ value: 'absorb', label: 'Absorber' }, { value: 'strip', label: 'Stripper' }]} />
               <Field label="Solute / system">
@@ -166,7 +167,8 @@ export default function AbsorptionPage({ params }: { params: URLSearchParams }) 
                 <p className="text-[11px] text-plant-500">No column for these settings.</p>
               )}
             </Panel>
-            <Panel title="How it works">
+            <Panel>
+              <Hint label="How it works">
               <div className="space-y-2 text-[11px] leading-relaxed text-plant-300">
                 <p>Henry&apos;s law y = m·x with m = H(T)/P: cold and high pressure favour absorption, hot and low pressure favour stripping.</p>
                 <p className="rounded border border-white/[0.06] bg-plant-950/60 py-2 text-center font-mono text-plant-100">
@@ -179,11 +181,13 @@ export default function AbsorptionPage({ params }: { params: URLSearchParams }) 
                 </p>
                 <p>Kremser gives the stage count for straight lines; the stepped count uses the exact loading equilibrium. A packed column needs NTU transfer units of height HTU each.</p>
               </div>
+              </Hint>
             </Panel>
           </div>
-        </div>
-      </div>
+        
       <EquipmentPanel topic="absorption" />
+        </div>
+      </TopicLayout>
     </div>
   );
 }

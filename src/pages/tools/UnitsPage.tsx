@@ -1,3 +1,4 @@
+import { Hint } from '@/components/workbench/controls';
 import { ArrowLeftRight } from 'lucide-react';
 import { useState } from 'react';
 import { fieldCls, nf } from '@/components/mechanics/common';
@@ -66,7 +67,7 @@ export default function UnitsPage() {
             ))}
           </tbody>
         </table>
-        {q.id === 'temperature' && <p className="text-[10px] text-plant-500">{t('Temperatures have an offset (0 °C = 273.15 K). For temperature differences use "Temperature difference": 1 K = 1 °C.')}</p>}
+        {q.id === 'temperature' && <Hint label="Explanation">{t('Temperatures have an offset (0 °C = 273.15 K). For temperature differences use "Temperature difference": 1 K = 1 °C.')}</Hint>}
         <p className="text-[10px] text-plant-500">{t('Click a unit in the list to convert from it. Decimal comma or point both work.')}</p>
       </section>
     </div>
