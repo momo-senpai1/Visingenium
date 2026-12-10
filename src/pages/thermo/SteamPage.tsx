@@ -1,6 +1,7 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Card, fieldCls, nf, NumRow } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { satP, satT, stateTP, statePH, statePS, statePX, tsat, TC, PC, type WaterState } from '@/engine/thermo/steam';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -50,7 +51,7 @@ export default function SteamPage() {
     return out;
   }, [from, to]);
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
+    <TopicLayout size={300}>
       <aside className="space-y-2">
         <Card title="State of water / steam">
           <div className="mb-2 grid grid-cols-2 gap-1">
@@ -69,22 +70,23 @@ export default function SteamPage() {
           </div>
           {mode !== 'Tx' && p * 100 < PC && <p className="mt-2 text-[10px] text-plant-500">{t('Saturation temperature at this pressure')}: {nf(tsat(p * 100) - 273.15, 2)} °C</p>}
         </Card>
-        <Card title="Model">
-          <p className="text-[10px] leading-relaxed text-plant-400">{t('IAPWS saturation equations (Wagner–Pruß) and IF97 region 2 for superheated steam; deviation from the steam tables below 0.1 % (a few % only right next to the saturation line above 120 bar). Compressed liquid: saturated liquid at T plus v·Δp.')}</p>
-        </Card>
+        <div className="glass px-3 pt-2">
+          <Hint label="Model">{t('IAPWS saturation equations (Wagner–Pruß) and IF97 region 2 for superheated steam; deviation from the steam tables below 0.1 % (a few % only right next to the saturation line above 120 bar). Compressed liquid: saturated liquid at T plus v·Δp.')}</Hint>
+        </div>
       </aside>
       <div className="min-w-0 space-y-2">
         {!st ? (
           <Notice tone="warning">{t('Outside the range of the model (0.006 bar … 220 bar, below the critical point).')}</Notice>
         ) : (
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-7">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-5">
             <Kpi label={t('Phase')} value={t(st.phase === 'wet' ? 'wet steam' : st.phase === 'liquid' ? 'liquid' : 'superheated steam')} small />
-            <Kpi label="T" value={nf(st.T - 273.15, 3)} unit="°C" />
-            <Kpi label="p" value={nf(st.p / 100, 5)} unit="bar" />
+            {/* only what was computed: the given pair stays in the inputs */}
+            {mode !== 'pT' && mode !== 'Tx' && <Kpi label="T" value={nf(st.T - 273.15, 3)} unit="°C" />}
+            {mode === 'Tx' && <Kpi label="p" value={nf(st.p / 100, 5)} unit="bar" />}
             <Kpi label="v" value={st.v < 0.01 ? st.v.toExponential(4) : nf(st.v, 5)} unit="m³/kg" />
-            <Kpi label="h" value={nf(st.h, 2)} unit="kJ/kg" />
-            <Kpi label="s" value={nf(st.s, 4)} unit="kJ/(kg·K)" />
-            <Kpi label="x" value={st.x === null ? '–' : nf(st.x, 4)} />
+            {mode !== 'ph' && <Kpi label="h" value={nf(st.h, 2)} unit="kJ/kg" />}
+            {mode !== 'ps' && <Kpi label="s" value={nf(st.s, 4)} unit="kJ/(kg·K)" />}
+            {mode !== 'px' && mode !== 'Tx' && <Kpi label="x" value={st.x === null ? '–' : nf(st.x, 4)} />}
           </div>
         )}
         <Card title="Saturation table (pressure)">
@@ -130,6 +132,6 @@ export default function SteamPage() {
           <p className="mt-1 text-[10px] text-plant-500">{t('h in kJ/kg, s in kJ/(kg·K). r: enthalpy of vaporisation.')}</p>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

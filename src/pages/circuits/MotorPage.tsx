@@ -7,7 +7,7 @@ import { EE, EeLayout, Idea, Readout, si, useAnimTime } from '@/components/ee/co
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { kloss, motorOP } from '@/lib/ee';
 
@@ -142,11 +142,11 @@ export default function MotorPage() {
               {t('field')}: {nf(VIS * 60, 0)} {t('rpm shown')} · {t('rotor')}: {nf(VIS * 60 * (1 - slip), 1)}
             </Readout>
           </svg>
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t(
               'Coil colour = current in that phase (⊙ out of, ⊗ into the page). The three fields add up to one arrow B of constant length that turns round. The rotor (grey hand) lags behind by the slip, exaggerated here.',
             )}
-          </p>
+          </Hint>
         </Card>
         <Card title="Torque–speed curve">
           <LineChartBox
@@ -168,9 +168,9 @@ export default function MotorPage() {
             digits={0}
             refX={[...(op.s !== null ? [{ x: op.n, label: t('operating point') }] : []), { x: op.ns * (1 - s.sk), label: 'M_k' }]}
           />
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t('Right of the breakdown point the curve is steep: more load → only slightly lower speed (stable). Left of it the torque falls with falling speed — the motor stalls.')}
-          </p>
+          </Hint>
         </Card>
       </div>
       <Card title="Solution path">

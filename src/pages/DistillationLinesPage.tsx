@@ -1,7 +1,8 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { VIZ } from '@/components/analysis/vizTokens';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Field, Kpi, Notice, Panel, Select, Toggle } from '@/components/workbench/controls';
+import { Hint, Field, Kpi, Notice, Panel, Select, Toggle } from '@/components/workbench/controls';
 import { TernaryDiagram, type Layers } from '@/components/workbench/TernaryDiagram';
 import { borderLines, columnAtTotalReflux, defaultDistillate, field, productRegions, singularPoints, snapDistillate } from '@/engine/ternary/lines';
 import { bubble, TERNARY_SYSTEMS, type Vec3 } from '@/engine/ternary/model';
@@ -46,14 +47,14 @@ export default function DistillationLinesPage() {
   const tern = points.filter((p) => p.order !== 'pure');
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Panel title="Distillation lines">
-          <p className="mb-3 text-[11px] leading-relaxed text-plant-400">
+          <Hint>
             Multicomponent rectification, the geometric way: three components on one figure — the field of distillation
             lines at total reflux, the border lines they cannot cross, and the products a feed can actually reach. Drag
             the feed F and the distillate D; change the pressure and watch the azeotropes move.
-          </p>
+          </Hint>
           <div className="space-y-3">
             <Field label="Substance system">
               <Select value={sysId} options={TERNARY_SYSTEMS.map((s) => ({ id: s.id, label: s.label }))} onChange={switchSystem} ariaLabel="Substance system" />
@@ -120,7 +121,6 @@ export default function DistillationLinesPage() {
           <Kpi label="D / F" value={column ? fmt(column.DF, 3) : '—'} sub="lever rule on D–F–B" />
           <Kpi small label="Distillate D · x₁/x₂/x₃" value={fmtX(D)} sub={`T = ${fmt(bubble(sys, D, P).T, 1)} °C`} />
           <Kpi small label="Bottoms B · x₁/x₂/x₃" value={column ? fmtX(column.B) : '—'} sub={column ? `T = ${fmt(bubble(sys, column.B, P).T, 1)} °C` : ''} />
-          <Kpi small label="Feed F · x₁/x₂/x₃" value={fmtX(F)} sub={`T = ${fmt(bubble(sys, F, P).T, 1)} °C`} />
           <Kpi label="Singular points" value={String(points.length)} sub={`${tern.length} azeotrope${tern.length === 1 ? '' : 's'} · ${borders.length} border branches`} />
         </div>
 
@@ -184,6 +184,6 @@ export default function DistillationLinesPage() {
           </ul>
         </Panel>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

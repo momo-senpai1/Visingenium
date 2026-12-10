@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { VIZ } from '@/components/analysis/vizTokens';
 import { Card, fieldCls, MECH, newId, nf, NumRow, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { geometry, held, solveTruss, type TBar, type TNode, type TSupport } from '@/engine/mechanics/truss';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -84,7 +85,7 @@ export default function TrussPage() {
   const zeroBars = [...r.N.entries()].filter(([, v]) => Math.abs(v) < 1e-6 * Math.max(1, maxN)).map(([id]) => id);
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <TopicLayout size={340}>
       <div className="min-w-0 space-y-2">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <Kpi
@@ -124,7 +125,7 @@ export default function TrussPage() {
           {tool === 'force' && (
             <p className="mb-1 rounded border border-signal-heat/25 bg-signal-heat/[0.06] px-2 py-1 text-[11px] text-plant-200">
               {t(
-                'Add force: press on a node or anywhere on a bar and drag in the direction of the force — the longer the drag, the larger the force (10 kN per metre). A force on a bar is passed to its two end nodes by the lever rule; the bar then also bends.',
+                'Drag from a node or bar in the force direction (10 kN per metre).',
               )}
             </p>
           )}
@@ -137,7 +138,7 @@ export default function TrussPage() {
         {r.ok && <NodeEquations r={r} eqNodes={eqNodes} focus={node?.id} />}
       </div>
 
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+      <aside className="space-y-2">
         <Card title="Truss">
           <div className="space-y-2">
             <select aria-label={t('Examples')} value="" onChange={(e) => e.target.value && (st.load(e.target.value as ExampleId), setSel(null))} className={fieldCls}>
@@ -224,7 +225,7 @@ export default function TrussPage() {
           <p className="mt-1 text-[10px] text-plant-500">{t('S > 0 tension (T), S < 0 compression (C).')}</p>
         </Card>
       </aside>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -403,11 +404,11 @@ function LoadsCard({
         </table>
       )}
       {st.barLoads.length > 0 && (
-        <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+        <Hint label="Explanation" className="mt-1">
           {t(
             'A force on a bar is shared by its end nodes in the ratio of the lever arms (1−u : u). The bar forces S then hold for the nodes; the loaded bar additionally bends with M = F⊥·u·(1−u)·L and must be checked as a beam.',
           )}
-        </p>
+        </Hint>
       )}
       {r.ok && (
         <p className="mt-2 font-mono text-[10px] leading-relaxed text-plant-400">
@@ -742,7 +743,7 @@ function NodeEquations({ r, eqNodes, focus }: { r: ReturnType<typeof solveTruss>
   const list = focus ? eqNodes.filter((x) => x.id === focus) : eqNodes.slice(0, 4);
   return (
     <Card title="Method of joints (solution path)">
-      <p className="mb-1 text-[10px] text-plant-500">{t('Cut free each node: bar forces S act along the bars (tension positive, pointing away from the node). Click a node to see its equations.')}</p>
+      <Hint label="Explanation" className="mb-1">{t('Cut free each node: bar forces S act along the bars (tension positive, pointing away from the node). Click a node to see its equations.')}</Hint>
       <div className="grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
         {list.map((node) => {
           const conn = st.bars.filter((b) => b.a === node.id || b.b === node.id);

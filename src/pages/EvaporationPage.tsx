@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import type { TipProps } from '@/lib/chartTip';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Label, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { axisTick, VIZ } from '@/components/analysis/vizTokens';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Field, Kpi, Notice, Panel, Select } from '@/components/workbench/controls';
+import { Hint, Field, Kpi, Notice, Panel, Select } from '@/components/workbench/controls';
 import { bpe, mvr, solveEvaporator, SOLUTES, tsatWater } from '@/engine/evaporation';
 import { fmt } from '@/lib/utils';
 
@@ -55,14 +56,14 @@ export default function EvaporationPage() {
   const temps = r.ok ? [{ name: 'Steam', T: r.Ts }, ...r.effects.map((e, i) => ({ name: `Effect ${i + 1}`, T: e.T, Tsat: e.Tsat }))] : [];
 
   return (
-    <div className="space-y-2">
-      <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <TopicLayout size={300}>
+        <aside className="space-y-2">
           <Panel title="Evaporation">
-            <p className="mb-3 text-[11px] leading-relaxed text-plant-400">
+            <Hint>
               Concentrate a solution by boiling off water. Each extra effect reuses the vapour of the one before as its heating
               steam — fewer kilograms of steam per kilogram evaporated, more heating surface.
-            </p>
+            </Hint>
             <Field label="Solution">
               <Select value={soluteId} options={SOLUTES.map((s) => ({ id: s.id, label: s.name }))} onChange={setSoluteId} ariaLabel="Solute" />
             </Field>
@@ -99,7 +100,7 @@ export default function EvaporationPage() {
             <Kpi label="Steam economy" value={r.ok ? fmt(r.economy, 2) : '—'} sub="kg water / kg steam" />
             <Kpi label="Area per effect" value={r.ok ? fmt(r.A, 1) : '—'} unit="m²" sub={`total ${r.ok ? fmt(r.A * N, 0) : '—'} m²`} />
             <Kpi label="BPE, product" value={fmt(bpeP, 2)} unit="K" sub="dilute estimate" />
-            <Kpi label="Last effect" value={fmt(tsatWater(Plast), 1)} unit="°C" sub={`${fmt(Plast, 2)} bar`} />
+            <Kpi label="Last effect" value={fmt(tsatWater(Plast), 1)} unit="°C" />
             <Kpi label="MVR power" value={fmt(comp.power, 0)} unit="kW" sub={`${fmt(comp.specific, 1)} kWh/t · COP ${fmt(comp.COP, 0)}`} />
             <Kpi label="Steam heat" value={r.ok ? fmt(steamKW, 0) : '—'} unit="kW" sub="thermal, this design" />
           </div>
@@ -119,7 +120,7 @@ export default function EvaporationPage() {
                   <Tooltip content={<TempTip />} cursor={{ stroke: VIZ.textFaint }} />
                 </ComposedChart>
               </ResponsiveContainer>
-              <p className="text-[10px] text-plant-500">Boiling temperature in each effect; the vapour leaves at its saturation temperature (lower by the BPE) and heats the next effect.</p>
+              <Hint label="Explanation">Boiling temperature in each effect; the vapour leaves at its saturation temperature (lower by the BPE) and heats the next effect.</Hint>
             </Panel>
             <Panel title="Steam economy vs number of effects">
               <ResponsiveContainer width="100%" height={260}>
@@ -139,7 +140,7 @@ export default function EvaporationPage() {
                   <Tooltip cursor={{ fill: 'rgba(148,163,184,0.06)' }} contentStyle={{ background: 'rgb(var(--plant-950))', border: '1px solid rgb(var(--white)/0.1)', fontSize: 10 }} formatter={(raw) => { const v = Number(raw); return fmt(v, 2); }} />
                 </BarChart>
               </ResponsiveContainer>
-              <p className="text-[10px] text-plant-500">Each effect adds a little less economy (≈ N·0.8) while the total area grows — the economic optimum balances steam against surface. MVR: {fmt(comp.specific, 1)} kWh of electricity per tonne evaporated.</p>
+              <Hint label="Explanation">Each effect adds a little less economy (≈ N·0.8) while the total area grows — the economic optimum balances steam against surface. MVR: {fmt(comp.specific, 1)} kWh of electricity per tonne evaporated.</Hint>
             </Panel>
           </div>
 
@@ -171,9 +172,10 @@ export default function EvaporationPage() {
               </table>
             </Panel>
           )}
-        </div>
-      </div>
+        
       <EquipmentPanel topic="evaporation" />
+        </div>
+      </TopicLayout>
     </div>
   );
 }

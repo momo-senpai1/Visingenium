@@ -1,3 +1,4 @@
+import { Hint } from '@/components/workbench/controls';
 import { useEffect, useState } from 'react';
 import { PRESET_CURVES, parseTable } from '@/engine/balance/columnMT';
 import { nKey, qKey, QKey, xKey } from '@/engine/balance/solver';
@@ -141,7 +142,7 @@ function CurveEditor({ id, curve }: { id: string; curve: CurveSpec }) {
           className={cn(inputCls, 'resize-y leading-4')}
         />
       )}
-      <p className="text-[10px] leading-relaxed text-plant-500">{t('y*(x) of the diagram component; read the table off the exercise diagram to reproduce its solution.')}</p>
+      <Hint label="Explanation">{t('y*(x) of the diagram component; read the table off the exercise diagram to reproduce its solution.')}</Hint>
     </div>
   );
 }
@@ -205,7 +206,7 @@ function UnitPanel({ n }: { n: BNode }) {
         </Section>
       )}
       {TWO_OUTLETS.includes(d.kind) && d.kind !== 'column' && (
-        <p className="px-4 pt-3 text-[10px] leading-relaxed text-plant-500">{t('Balance block: total and component balances around the unit. Enter the outlet compositions the exercise gives.')}</p>
+        <Hint label="Explanation" className="px-4 pt-3">{t('Balance block: total and component balances around the unit. Enter the outlet compositions the exercise gives.')}</Hint>
       )}
       {(d.kind === 'splitter' || PASS_THROUGH.includes(d.kind)) && (
         <p className="px-4 py-3 text-[10px] leading-relaxed text-plant-500">{t('All outlets have the composition of the inlet.')}</p>
@@ -228,12 +229,7 @@ export function BalanceInspector() {
       ) : node ? (
         <UnitPanel key={node.id} n={node} />
       ) : (
-        <div className="space-y-2 px-4 py-4 text-[11px] leading-relaxed text-plant-400">
-          <p>{t('1. Draw the process of the exercise: drag units in and connect them.')}</p>
-          <p>{t('2. Click each stream and enter what the exercise gives; leave the rest empty.')}</p>
-          <p>{t('3. The solution path below fills in as soon as the balances determine the unknowns.')}</p>
-          <p>{t('4. For stage numbers, enable McCabe–Thiele on a column and enter v and the equilibrium curve.')}</p>
-        </div>
+        <p className="px-4 py-4 text-[11px] leading-relaxed text-plant-400">{t('Draw the process, then enter the given values on each stream.')}</p>
       )}
     </aside>
   );

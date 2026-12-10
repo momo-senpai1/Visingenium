@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
 import { DesignDiagram, DesignLegend, FULL, type Window } from '@/components/workbench/DesignDiagram';
 import { GillilandChart, GillilandLegend } from '@/components/workbench/GillilandChart';
-import { Field, Kpi, Notice, Panel, Select, Toggle } from '@/components/workbench/controls';
+import { Hint, Field, Kpi, Notice, Panel, Select, Toggle } from '@/components/workbench/controls';
 import { solveDesign, type CalcTarget } from '@/engine/mtDesign';
 import { getSystem, SYSTEM_OPTIONS, type SystemId } from '@/engine/vle/systems';
 import { num } from '@/lib/route';
@@ -82,15 +83,15 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
           : FULL;
 
   return (
-    <div className="space-y-2">
-      <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <TopicLayout size={300}>
         {/* ---------------- controls ---------------- */}
-        <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+        <aside className="space-y-2">
           <Panel title="McCabe–Thiele method">
-            <p className="mb-3 text-[11px] leading-relaxed text-plant-400">
+            <Hint>
               Construct the theoretical stages of a binary column. Pick the system and what to solve for, then drag — the diagram, the stage count and the Fenske / Underwood / Gilliland limits update
               live.
-            </p>
+            </Hint>
             <div className="space-y-3">
               <Field label="VLE system">
                 <Select value={s.system} options={SYSTEM_OPTIONS} onChange={(v) => set('system', v)} ariaLabel="VLE system" />
@@ -230,10 +231,10 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
               <div className="mx-auto max-w-[760px]">
                 <DesignDiagram r={r} y={sys.y} azeotrope={sys.azeotrope} murphree={s.emOn} win={win} />
               </div>
-              <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+              <Hint label="Explanation" className="mt-1">
                 Steps from x_D (total condenser, no stage) down to x_B; every step is an equilibrium stage, the reboiler included, and the last one counts fractionally. Hover a stage corner for its
                 compositions; zoom with the buttons above.
-              </p>
+              </Hint>
             </Panel>
 
             <div className="space-y-2">
@@ -254,18 +255,15 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
                       <>
                         <GillilandLegend />
                         <GillilandChart sc={sc} v={s.v} Nstair={r.ok ? r.N : null} />
-                        <p className="text-[10px] leading-relaxed text-plant-500">
+                        <Hint label="Explanation">
                           Shaded: 1.05 – 1.5 · v_min, the usual range of the economic optimum (column height vs. energy).
                           {s.emOn && ' Gilliland is a fit to ideal stages — off while E_M < 1.'}
-                        </p>
+                        </Hint>
                       </>
                     )}
                   </div>
                 ) : (
-                  <p className="text-[11px] leading-relaxed text-plant-400">
-                    Fenske, Underwood and Gilliland need a constant relative volatility — choose the artificial system. On a real system, find the minimum reflux by lowering v until the staircase no
-                    longer reaches x_B.
-                  </p>
+                  <p className="text-[11px] text-plant-400">Needs constant α: choose the artificial system.</p>
                 )}
               </Panel>
 
@@ -313,13 +311,14 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
               <li>Datasheets are joined by straight lines between the tabulated points.</li>
             </ul>
           </Panel>
-        </div>
-      </div>
-      {/* outside the two-column grid, so the sticky parameter panel ends before it */}
+        
+      
       <div className="space-y-2 pt-2">
         <EquipmentPanel topic="distillation" />
         <EquipmentPanel topic="auxiliary" />
       </div>
+        </div>
+      </TopicLayout>
     </div>
   );
 }

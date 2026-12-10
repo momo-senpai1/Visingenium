@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { solveFin, type FinShape, type FinTip } from '@/engine/heat/conduction';
 import { t } from '@/i18n';
 
@@ -29,8 +30,8 @@ export default function FinPage() {
   );
   const n = (v: number, k = 4) => nf(v, k).replace(',', '{,}');
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Fin / rod">
           <div className="space-y-2">
             <Segmented value={shape} onChange={setShape} options={[{ value: 'pin', label: 'Pin (rod)' }, { value: 'plate', label: 'Plate fin' }]} />
@@ -93,9 +94,9 @@ export default function FinPage() {
               {Number.isFinite(r.eta) && <Tex block math={`\\eta_R = \\frac{\\dot Q}{\\alpha A_R \\vartheta_0} = ${n(r.eta, 4)}${tip === 'adiabatic' ? ` = \\frac{\\tanh mL}{mL}` : ''}`} />}
             </div>
           </div>
-          <p className="mt-1 text-[10px] text-plant-500">{t('ϑ = T − T_∞, U = perimeter, A_q = cross-section, A_R = fin surface. Dashed: the same fin in steel, aluminium and copper.')}</p>
+          <Hint label="Explanation" className="mt-1">{t('ϑ = T − T_∞, U = perimeter, A_q = cross-section, A_R = fin surface. Dashed: the same fin in steel, aluminium and copper.')}</Hint>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { VIZ } from '@/components/analysis/vizTokens';
 import { Card, Diagram, ListEditor, MECH, newId, nf, Num, NumRow, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { solveShaft, torqueFromPower, type ShaftSegment } from '@/engine/mechanics/torsion';
 import { t } from '@/i18n';
 
@@ -49,8 +50,8 @@ export default function TorsionPage() {
   const setSeg = (id: string, patch: Partial<ShaftSegment>) => st.set({ segments: st.segments.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Shaft segments">
           <ListEditor
             items={st.segments}
@@ -99,7 +100,6 @@ export default function TorsionPage() {
           <Kpi label={t('Reaction right')} value={st.rightFixed ? nf(r.TB, 1) : '–'} unit={st.rightFixed ? 'Nm' : undefined} />
           <Kpi label="τ_max" value={nf(tauMax, 1)} unit="MPa" sub={`${t('utilisation')} ${nf((tauMax / st.tauAllow) * 100, 0)} %`} />
           <Kpi label={t('Twist at the right end')} value={r.ok ? nf((r.rot.at(-1)! * 180) / Math.PI, 3) : '–'} unit="°" />
-          <Kpi label={t('Length')} value={nf(L, 2)} unit="m" />
         </div>
         {r.error === 'geometry' && <Notice tone="error">{t('Check the segments: lengths and diameters must be positive and the bore smaller than the outer diameter.')}</Notice>}
         {r.ok && tauMax > st.tauAllow && <Notice tone="warning">{t('The shear stress exceeds the allowable value.')}</Notice>}
@@ -119,7 +119,7 @@ export default function TorsionPage() {
           </div>
         )}
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -214,7 +214,7 @@ function SolutionPath({ r }: { r: ReturnType<typeof solveShaft> }) {
     <div className="space-y-2 text-[13px] text-plant-100">
       {st.rightFixed ? (
         <>
-          <p className="text-[10px] text-plant-500">{t('Clamped at both ends: one equilibrium equation, two reactions → add the compatibility condition (total twist zero).')}</p>
+          <Hint label="Explanation">{t('Clamped at both ends: one equilibrium equation, two reactions → add the compatibility condition (total twist zero).')}</Hint>
           <Tex block math={`M_A + \\textstyle\\sum M_i + M_B = 0,\\qquad \\varphi_{ges} = \\sum \\frac{M_{t,i} L_i}{G_i I_{p,i}} = 0`} />
         </>
       ) : (

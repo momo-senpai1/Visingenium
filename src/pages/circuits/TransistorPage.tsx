@@ -7,7 +7,7 @@ import { Charges, EE, EeLayout, Idea, Readout, si, Sym, useAnimTime, Wire } from
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { bjtIc, bjtStage } from '@/lib/ee';
 
@@ -226,9 +226,9 @@ export default function TransistorPage() {
             yLabel="I_C [mA]"
             refX={[{ x: q.Uce, label: 'Q' }]}
           />
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t('Grey: one curve per base current. Blue line: every point the resistor R_C allows. The operating point Q sits where both meet; the orange marker moves with the input signal.')}
-          </p>
+          </Hint>
         </Card>
       </div>
       <div className="grid gap-2 2xl:grid-cols-2">
@@ -244,7 +244,7 @@ export default function TransistorPage() {
             digits={0}
             refX={[{ x: ((((th * 180) / Math.PI) % 360) + 360) % 360, label: '▼' }]}
           />
-          <p className="mt-1 text-[10px] text-plant-500">{t('The output is inverted: more base current → more collector current → more voltage across R_C → less U_CE.')}</p>
+          <Hint label="Explanation" className="mt-1">{t('The output is inverted: more base current → more collector current → more voltage across R_C → less U_CE.')}</Hint>
         </Card>
         <Card title="Solution path">
           <div className="space-y-1 text-[13px] text-plant-100">

@@ -70,7 +70,7 @@ export function SheetManager({ app, current, apply }: { app: SheetApp; current: 
         </button>
       </div>
       {msg && <p className="text-[10px] text-signal-ok">{msg}</p>}
-      <p className="text-[10px] leading-snug text-signal-heat/90">{t('Saved only in this browser: clearing the browser data deletes it. Export a file or share a link to keep your work.')}</p>
+      <p className="text-[10px] leading-snug text-signal-heat/90">{t('Saved in this browser only. Export or share a link to keep it.')}</p>
       {list.length === 0 ? (
         <p className="text-[10px] text-plant-500">{t('No saved sheets yet.')}</p>
       ) : (

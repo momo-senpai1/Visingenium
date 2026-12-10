@@ -7,7 +7,7 @@ import { EE, EeLayout, Idea, Readout, si, useAnimTime } from '@/components/ee/co
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi, Toggle } from '@/components/workbench/controls';
+import { Hint, Kpi, Toggle } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { acPower, rad } from '@/lib/ee';
 
@@ -78,7 +78,7 @@ export default function PowerPage() {
         <Kpi label="Reactive power Q" value={si(p.Q, 'var')} sub={s.comp ? `→ ${si(Qafter, 'var')}` : undefined} />
         <Kpi label="Apparent power S" value={si(p.S, 'VA')} sub={s.comp ? `→ ${si(Math.hypot(p.P, Qafter), 'VA')}` : undefined} />
         <Kpi label="Power factor" value={nf(p.cos, 3)} sub={s.comp ? `→ ${nf(p.P / Math.max(Math.hypot(p.P, Qafter), 1e-12), 3)}` : 'cos φ'} />
-        <Kpi label={s.comp ? 'Capacitor needed' : 'Line current'} value={s.comp ? si(p.C, 'F') : si(s.I, 'A')} sub={s.comp ? `I: ${si(s.I, 'A')} → ${si(p.Iafter, 'A')}` : undefined} />
+        {s.comp && <Kpi label="Capacitor needed" value={si(p.C, 'F')} sub={`I → ${si(p.Iafter, 'A')}`} />}
       </div>
       <div className="grid gap-2 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card title="Voltage, current and power over two periods">
@@ -95,9 +95,9 @@ export default function PowerPage() {
             digits={1}
             refX={[{ x: cursor, label: '▼' }]}
           />
-          <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t('Where p is negative the load gives energy back to the source. The larger φ, the more of the curve dips below zero; at φ = ±90° the average is zero — pure reactive power.')}
-          </p>
+          </Hint>
         </Card>
         <Card title="Power triangle">
           <Triangle P={p.P} Q={p.Q} Q2={s.comp ? Qafter : null} />

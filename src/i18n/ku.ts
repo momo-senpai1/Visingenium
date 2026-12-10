@@ -186,6 +186,8 @@ export const KU: Record<string, string> = {
   Show: 'Nîşan bide',
   Results: 'Encam',
   Parameters: 'Parametre',
+  'About this topic': 'Derbarê mijarê de',
+  Explanation: 'Ravekirin',
   Legend: 'Rêber',
   Performance: 'Performans',
   'How it works': 'Çawa dixebite',

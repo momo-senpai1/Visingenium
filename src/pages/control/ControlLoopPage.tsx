@@ -1,5 +1,6 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { Plus, Trash2 } from 'lucide-react';
-import { useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
@@ -8,7 +9,7 @@ import { ALL, SpecEditor } from '@/components/control/SpecEditor';
 import { StepTutor, type TutorStep } from '@/components/StepTutor';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, newId, nf, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { BLOCK_INFO, blockTF, type BlockSpec, type LoopBlock, type LoopSpec, type ReduceStep } from '@/engine/control/loop';
 import { bode, cTex, freq, margins, normalize, roots, routh, stepInfo, stepResponse, tfTex, type C } from '@/engine/control/poly';
 import { t } from '@/i18n';
@@ -161,59 +162,20 @@ const EXAMPLES: Record<string, { label: string; loop: LoopSpec }> = {
   },
 };
 
-const ASIDE_MIN = 300;
-const ASIDE_MAX = 900;
-const useLoop = create<{ loop: LoopSpec; set: (l: LoopSpec) => void; asideW: number; setAsideW: (w: number) => void }>()(
+const useLoop = create<{ loop: LoopSpec; set: (l: LoopSpec) => void }>()(
   persist(
     (set) => ({
       loop: EXAMPLES.pidpt3!.loop,
       set: (loop) => set({ loop }),
-      asideW: 380,
-      setAsideW: (w) => set({ asideW: Math.round(Math.min(ASIDE_MAX, Math.max(ASIDE_MIN, w))) }),
     }),
     {
       name: 'ts-control-loop',
       version: 1,
       storage: createJSONStorage(() => safeStorage),
-      partialize: (s) => ({ loop: s.loop, asideW: s.asideW }),
+      partialize: (s) => ({ loop: s.loop }),
     },
   ),
 );
-
-/** Drag handle on the right edge of the input column (wide screens): drag to resize, arrow keys too. */
-function ResizeHandle({ width, onResize }: { width: number; onResize: (w: number) => void }) {
-  const start = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const x0 = e.clientX;
-    const w0 = width;
-    const move = (ev: PointerEvent) => onResize(w0 + ev.clientX - x0);
-    const up = () => (window.removeEventListener('pointermove', move), window.removeEventListener('pointerup', up));
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
-  return (
-    <div
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={t('Drag to resize the input column')}
-      aria-valuenow={width}
-      aria-valuemin={ASIDE_MIN}
-      aria-valuemax={ASIDE_MAX}
-      tabIndex={0}
-      onPointerDown={start}
-      onDoubleClick={() => onResize(380)}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') onResize(width - 20);
-        if (e.key === 'ArrowRight') onResize(width + 20);
-      }}
-      title={t('Drag to resize the input column (double-click: default width)')}
-      style={{ left: width }}
-      className="group absolute inset-y-0 z-10 hidden w-2 cursor-col-resize touch-none xl:block"
-    >
-      <div className="mx-auto h-full w-px bg-white/[0.06] transition-colors group-hover:bg-signal-heat/60 group-focus-visible:bg-signal-heat" />
-    </div>
-  );
-}
 
 function BlockCard({ b, onChange, onRemove }: { b: LoopBlock; onChange: (b: LoopBlock) => void; onRemove: () => void }) {
   return (
@@ -253,7 +215,7 @@ function BlockCard({ b, onChange, onRemove }: { b: LoopBlock; onChange: (b: Loop
 }
 
 export default function ControlLoopPage() {
-  const { loop, set, asideW, setAsideW } = useLoop();
+  const { loop, set } = useLoop();
   const r = useMemo(() => reduceLoopEx(loop), [loop]);
   const [resp, setResp] = useState<'step' | 'impulse'>('step');
   const [pzOf, setPzOf] = useState<'T' | 'L' | 'F'>('T');
@@ -288,9 +250,8 @@ export default function ControlLoopPage() {
   };
 
   return (
-    <div className="relative grid gap-2 xl:grid-cols-[var(--loop-aside)_minmax(0,1fr)]" style={{ '--loop-aside': `${asideW}px` } as CSSProperties}>
-      <ResizeHandle width={asideW} onResize={setAsideW} />
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto">
+    <TopicLayout size={360}>
+      <aside className="space-y-2">
         <Card title="Control loop">
           <select aria-label={t('Examples')} className={fieldCls} value="" onChange={(e) => e.target.value && set(EXAMPLES[e.target.value]!.loop)}>
             <option value="">{t('Load an example…')}</option>
@@ -490,7 +451,7 @@ export default function ControlLoopPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -708,12 +669,12 @@ function NyquistView({ nq }: { nq: ReturnType<typeof nyquist> }) {
         <p className={nq.stable ? 'text-signal-ok' : 'text-signal-alarm'}>
           {nq.stable ? t('Full Nyquist criterion: closed loop stable (Z = 0).') : t('Full Nyquist criterion: {z} closed-loop pole(s) in the right half-plane — unstable.', { z: nq.Z })}
         </p>
-        <p className="text-[10px] text-plant-500">
+        <Hint label="Explanation">
           {t(
             'P: open-loop poles in the right half-plane; poles on the imaginary axis ({a} of them, {o} at the origin) are bypassed on the right, which gives the large arcs. Points with |L| > 4 are drawn on the circle |L| = 4.',
             { a: nq.onAxis, o: nq.atOrigin },
           )}
-        </p>
+        </Hint>
         {nq.improper && <p className="text-[10px] text-signal-heat">{t('L(s) is improper (more zeros than poles): the result is not reliable.')}</p>}
       </div>
     </>

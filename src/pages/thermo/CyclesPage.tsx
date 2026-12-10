@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useRef } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Card, nf, NumRow, safeStorage } from '@/components/mechanics/common';
 import { StateDiagram, type Axis, type DPoint, type Line } from '@/components/thermo/StateDiagram';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { AIR, carnot, diesel, gasP, gasS, joule, otto, rankine, waterDome, waterIsobarLine, type CycleResult, type Path } from '@/engine/thermo/cycles';
 import { psat, pressureTS, satT } from '@/engine/thermo/steam';
 import { t } from '@/i18n';
@@ -248,8 +249,8 @@ export default function CyclesPage() {
   const lossTotal = r.losses.reduce((a, l) => a + l.loss, 0);
   const pct = (v: number) => `${nf(v * 100, 1)}`;
   return (
-    <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={300}>
+      <aside className="space-y-2">
         <Card title="Cycle">
           <div className="grid grid-cols-1 gap-1">
             {KINDS.map((k) => (
@@ -306,17 +307,13 @@ export default function CyclesPage() {
             {t('Reset values')}
           </button>
         </Card>
-        <Card title="How to use">
-          <p className="text-[11px] leading-relaxed text-plant-300">{t('Drag the highlighted state points in the diagrams; efficiency and exergy losses update while you drag. Red: heat input, yellow: heat rejection, green: work (compression/expansion).')}</p>
-        </Card>
       </aside>
       <div className="min-w-0 space-y-2">
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           <Kpi label={t('Thermal efficiency η')} value={pct(r.eta)} unit="%" />
-          <Kpi label={t('Carnot efficiency')} value={pct(r.etaCarnot)} unit="%" sub={t('between T_min and T_max')} />
+          <Kpi label={t('Carnot efficiency')} value={pct(r.etaCarnot)} unit="%" />
           <Kpi label={t('Exergetic efficiency')} value={pct(r.etaEx)} unit="%" />
           <Kpi label={t('Net work w')} value={nf(r.wNet, 1)} unit="kJ/kg" />
-          <Kpi label={t('Heat input q_in')} value={nf(r.qIn, 1)} unit="kJ/kg" />
           <Kpi label={t('Exergy losses')} value={nf(lossTotal, 1)} unit="kJ/kg" />
         </div>
         {r.warnings.map((w) => (
@@ -324,8 +321,8 @@ export default function CyclesPage() {
             {t(w)}
           </Notice>
         ))}
-        <div className="grid gap-2 2xl:grid-cols-2">
-          <Card title="T,s diagram">
+        <div className="grid gap-2 lg:grid-cols-2">
+          <Card title="T,s diagram" aside={<span className="text-[10px] text-plant-500">{t('Drag the marked points')}</span>}>
             <StateDiagram title={t('T,s diagram')} x={xs} y={yT} lines={bgTs} paths={pathsTs} points={ptsTs} onDrag={onTs} />
           </Card>
           <Card title="p,v diagram">
@@ -341,7 +338,6 @@ export default function CyclesPage() {
               <tbody className="divide-y divide-white/[0.04]">
                 <Row k={t('Heat input q_in')} v={`${nf(r.qIn, 1)} kJ/kg`} />
                 <Row k={t('Heat rejected q_out')} v={`${nf(r.qOut, 1)} kJ/kg`} />
-                <Row k={t('Net work w = q_in − q_out')} v={`${nf(r.wNet, 1)} kJ/kg`} />
                 {r.extra.map((e) => (
                   <Row key={e.label} k={t(e.label)} v={`${nf(e.value, e.unit ? 3 : 4)} ${e.unit}`} />
                 ))}
@@ -378,14 +374,14 @@ export default function CyclesPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {steam
               ? t('Water/steam: IAPWS saturation equations and IF97 region 2 (deviation from the steam tables below 0.1 %, up to a few % right next to the saturation line above 120 bar). Liquid: saturated liquid plus v·Δp.')
               : t('Air as ideal gas with constant c_p = 1.005 kJ/(kg·K), κ = 1.4; s = 0 at 0 °C and 1 bar.')}
-          </p>
+          </Hint>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -422,7 +418,7 @@ function ExergyBar({ r }: { r: CycleResult }) {
           </li>
         ))}
       </ul>
-      <p className="text-[10px] text-plant-500">{t('Exergy loss = T₀ · entropy generated. The largest block shows where improving the cycle pays off most.')}</p>
+      <Hint label="Explanation">{t('Exergy loss = T₀ · entropy generated. The largest block shows where improving the cycle pays off most.')}</Hint>
     </div>
   );
 }

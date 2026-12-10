@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { CartesianGrid, ComposedChart, Label, Line, ReferenceDot, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { axisTick, VIZ } from '@/components/analysis/vizTokens';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi, Notice, Panel } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice, Panel } from '@/components/workbench/controls';
 import { airState, batchDrying, continuousDryer, humidity, psat } from '@/engine/drying';
 import { linspace } from '@/engine/numerics';
 import { fmt } from '@/lib/utils';
@@ -47,14 +48,14 @@ export default function DryingPage() {
   const air = airState(T, RH);
 
   return (
-    <div className="space-y-2">
-      <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <TopicLayout size={300}>
+        <aside className="space-y-2">
           <Panel title="Drying">
-            <p className="text-[11px] leading-relaxed text-plant-400">
+            <Hint>
               Remove moisture from a solid with hot air. The air state (psychrometrics) sets the wet-bulb temperature and the
               constant drying rate; the solid&apos;s critical moisture X_c marks where internal diffusion takes over.
-            </p>
+            </Hint>
           </Panel>
           <Panel title="Drying air & solid (batch)">
             <div className="space-y-3">
@@ -166,15 +167,16 @@ export default function DryingPage() {
                   </ReferenceDot>
                 </ComposedChart>
               </ResponsiveContainer>
-              <p className="text-[10px] leading-relaxed text-plant-500">
+              <Hint label="Explanation">
                 The heater raises T at constant Y; in an adiabatic dryer the air then cools along its adiabatic-saturation line
                 while it picks up water. Outlet: {fmt(c.out.T, 0)} °C, φ = {fmt(c.out.RH * 100, 0)} %, Y = {fmt(c.out.Y * 1000, 1)} g/kg.
-              </p>
+              </Hint>
             </Panel>
           </div>
-        </div>
-      </div>
+        
       <EquipmentPanel topic="drying" />
+        </div>
+      </TopicLayout>
     </div>
   );
 }

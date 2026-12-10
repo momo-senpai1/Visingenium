@@ -7,7 +7,7 @@ import { Tex } from '@/components/balance/Tex';
 import { SimCanvas, useSimulation } from '@/components/control/SimCanvas';
 import { SharedExamples, SheetManager } from '@/components/SheetManager';
 import { ALL, SpecEditor } from '@/components/control/SpecEditor';
-import { BlockGlyph } from '@/components/control/BlockGlyph';
+import { BlockGlyph, SignalGlyph } from '@/components/control/BlockGlyph';
 import { GlyphModeSwitch } from '@/components/control/GlyphModeSwitch';
 import { useGlyphMode } from '@/lib/glyph';
 import { LineChartBox } from '@/components/heat/charts';
@@ -61,6 +61,16 @@ function Palette() {
                     <BlockGlyph spec={p.data.spec} width={26} height={18} />
                   ) : p.data.kind === 'sat' ? (
                     <BlockGlyph sat width={26} height={18} />
+                  ) : p.data.kind === 'source' ? (
+                    <SignalGlyph wave={p.data.wave} t0={p.data.t0} width={26} height={18} />
+                  ) : p.data.kind === 'sum' ? (
+                    <SignalGlyph signs={p.data.signs} width={26} height={18} />
+                  ) : p.data.kind === 'filter' ? (
+                    <SignalGlyph filter={p.data.ftype} width={26} height={18} />
+                  ) : p.data.kind === 'scope' ? (
+                    <SignalGlyph scope width={26} height={18} />
+                  ) : p.data.kind === 'gain' ? (
+                    <SignalGlyph gain width={26} height={18} />
                   ) : (
                     <span className="w-[26px] shrink-0" />
                   )}
@@ -262,12 +272,7 @@ function Inspector() {
       {node ? (
         <BlockPanel key={node.id} n={node} />
       ) : (
-        <div className="space-y-2 px-4 py-4 text-[11px] leading-relaxed text-plant-400">
-          <p>{t('1. Drag sources, summing points, controllers and plants onto the sheet.')}</p>
-          <p>{t('2. Drag from a block output (filled dot, right) to an input (hollow dot). One output may feed several inputs.')}</p>
-          <p>{t('3. Close the loop: plant output back to the − input of the summing point. Blocks in the feedback path can be mirrored.')}</p>
-          <p>{t('4. Put a scope on the signals you want to see. The simulation runs on every change; the transfer function tab solves the diagram symbolically.')}</p>
-        </div>
+        <p className="px-4 py-4 text-[11px] leading-relaxed text-plant-400">{t('Drag blocks onto the sheet, wire output to input, add a scope.')}</p>
       )}
     </aside>
   );
@@ -680,9 +685,12 @@ function Simulator() {
       <Pane id="ctl-left" side="left" label={t('Blocks')} size={224} min={170} max={480}>
         <Palette />
       </Pane>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         <SimCanvas />
-        <Results />
+        {/* drag the border up or down, or fold the results away */}
+        <Pane id="ctl-bottom" side="bottom" label={t('Results')} size={380} min={140} max={900}>
+          <Results />
+        </Pane>
       </div>
       <Pane id="ctl-right" side="right" label={t('Inspector')} size={288} min={170} max={480}>
         <Inspector />

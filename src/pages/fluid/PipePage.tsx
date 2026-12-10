@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { create } from 'zustand';
@@ -5,7 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, newId, nf, Num, NumRow, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { colebrook, solvePipe, velocityProfile, type FluidId, type PipeResult, type Regime, type Segment } from '@/engine/fluid/pipe';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -46,8 +47,8 @@ export default function PipePage() {
   };
   const logQ = Math.log10(Math.max(s.Q, 1e-3));
   return (
-    <div className="grid gap-2 xl:grid-cols-[330px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={330}>
+      <aside className="space-y-2">
         <Card title="Flow">
           <select aria-label={t('Examples')} className={fieldCls} value="" onChange={(e) => e.target.value && s.set({ ...PRESETS[e.target.value]!.v, segments: PRESETS[e.target.value]!.v.segments!.map((g) => ({ ...g, id: newId('s') })) })}>
             <option value="">{t('Load an example…')}</option>
@@ -189,14 +190,14 @@ export default function PipePage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-1 text-[10px] text-plant-500">{t('Laminar below Re = 2300 (λ = 64/Re), turbulent above ≈ 4000 (Colebrook–White); in between the flow switches unpredictably. Transitions: Borda–Carnot loss for expansions, ζ ≈ 0.5(1 − A₂/A₁)^0.75 for sudden contractions.')}</p>
+            <Hint label="Explanation" className="mt-1">{t('Laminar below Re = 2300 (λ = 64/Re), turbulent above ≈ 4000 (Colebrook–White); in between the flow switches unpredictably. Transitions: Borda–Carnot loss for expansions, ζ ≈ 0.5(1 − A₂/A₁)^0.75 for sudden contractions.')}</Hint>
           </Card>
           <Card title="Moody diagram">
             <Moody r={r} segs={s.segments} k={s.k} />
           </Card>
         </div>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -296,11 +297,11 @@ function ProfileView({ regime, Re, w }: { regime: Regime; Re: number; w: number 
         </span>{' '}
         · Re = {nf(Re, 0)} · w̄ = {nf(w, 3)} m/s · u_max = {nf(velocityProfile(regime, Re, 0) * w, 3)} m/s
       </p>
-      <p className="text-[10px] text-plant-500">
+      <Hint label="Explanation">
         {regime === 'laminar'
           ? t('Laminar (Hagen–Poiseuille): parabola, u_max = 2 w̄. Increase Q until Re > 2300 to see the profile flatten.')
           : t('Turbulent: flat power-law profile u ~ (1 − r/R)^(1/n) with n ≈ 6…10; strong mixing makes the core almost uniform. The dashed line is the laminar parabola for comparison.')}
-      </p>
+      </Hint>
     </div>
   );
 }

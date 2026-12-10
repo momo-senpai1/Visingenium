@@ -7,7 +7,7 @@ import { EE, EeLayout, Idea, Readout, si, useAnimTime } from '@/components/ee/co
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { cabs, carg, cdiv, cx, deg } from '@/lib/ee';
 
@@ -137,10 +137,11 @@ export default function PhasorPage() {
             φ = {nf(lag, 1)}°
           </Readout>
         </svg>
-        <p className="mt-1 text-[10px] text-plant-500">{t('The current is drawn to its own scale. Positive φ: the voltage arrow runs ahead of the current arrow.')}</p>
+        <Hint label="Explanation" className="mt-1">{t('The current is drawn to its own scale. Positive φ: the voltage arrow runs ahead of the current arrow.')}</Hint>
       </Card>
       <div className="grid gap-2 2xl:grid-cols-2">
-        <Card title="Why R, L and C behave differently">
+        <div className="glass self-start px-3 pt-2">
+          <Hint label="Why R, L and C behave differently">
           <ul className="space-y-1.5 text-[11px] leading-relaxed text-plant-300">
             <li>
               <b className="text-plant-100">R</b> — {t('the current follows the voltage at every instant: i = u/R, φ = 0°.')}
@@ -156,7 +157,8 @@ export default function PhasorPage() {
               {t('the current is proportional to the change of voltage, i = C·du/dt. The current peaks first: it leads by 90°. Higher frequency → less resistance (X_C = 1/(ωC)).')}
             </li>
           </ul>
-        </Card>
+          </Hint>
+        </div>
         <Card title="Solution path">
           <div className="space-y-1 text-[13px] text-plant-100">
             <Tex block math={`\\omega = 2\\pi f = ${nf(w, 2)}\\,\\mathrm{s^{-1}}`} />

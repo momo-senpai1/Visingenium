@@ -6,7 +6,7 @@ import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf } from '@/components/mechanics/common';
 import { Arrow, Caption, Ground, Label, paramStore, TM } from '@/components/mechanics/tm';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { sliderCrank } from '@/engine/mechanics/dynamics';
 
@@ -139,11 +139,13 @@ export default function RigidBodyPage() {
             <Label x={C[0]} y={270} color={TM.muted}>{`r = ${nf(rr * Rm, 2)} m`}</Label>
           </svg>
           <div className="space-y-2 text-[11px] text-plant-300">
+            <Hint label="Explanation">
             <p>{t('The block slides outward in the slot with constant v_rel while the disc turns. Seen from outside it needs two accelerations sideways and inward:')}</p>
             <ul className="list-disc space-y-1 pl-4">
               <li>{t('a_F = Ω²·r toward the centre — the guide acceleration of the disc point it is currently on.')}</li>
               <li>{t('a_C = 2·Ω·v_rel perpendicular to the slot — because moving outward it reaches points that move faster, and because v_rel itself turns with the disc.')}</li>
             </ul>
+            </Hint>
             <Tex block math={`\\vec a = \\vec a_F + \\vec a_{rel} + \\vec a_C,\\quad a_C = 2\\,\\Omega\\,v_{rel} = 2 \\cdot ${nf(s.Om, 2)} \\cdot ${nf(s.vrel, 2)} = ${nf(aC, 3)}\\,\\mathrm{\\tfrac m{s^2}}`} />
             <p className="text-[10px] text-plant-500">{t('Cycle time of the animation')}: {nf(cycle / 0.6, 1)} s</p>
           </div>

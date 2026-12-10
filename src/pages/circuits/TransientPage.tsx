@@ -8,7 +8,7 @@ import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { firstOrder } from '@/lib/ee';
 
@@ -81,7 +81,7 @@ export default function TransientPage() {
               ) : (
                 <ParamSlider label="Inductance" symbol="L" unit="mH" value={s.L} min={1} max={2000} step={1} digits={0} onChange={(L) => s.set({ L })} />
               )}
-              <p className="text-[10px] leading-relaxed text-plant-500">{t('The switch flips every 5 τ, shown in slow motion. Pause or scrub with the controls at the top right.')}</p>
+              <Hint label="Explanation">{t('The switch flips every 5 τ, shown in slow motion. Pause or scrub with the controls at the top right.')}</Hint>
             </div>
           </Card>
         </>
@@ -259,7 +259,7 @@ export default function TransientPage() {
                 <Tex block math={`t = ${nf(tt / tau, 2)}\\,\\tau:\\quad i = ${nf(st.i * 1000, 3)}\\,\\mathrm{mA},\\quad u_L = ${nf(st.u, 3)}\\,\\mathrm V`} />
               </>
             )}
-            <p className="pt-1 text-[10px] leading-relaxed text-plant-500">{t('Rule of thumb: after 1 τ 63 %, after 3 τ 95 %, after 5 τ more than 99 % of the final value.')}</p>
+            <Hint label="Explanation" className="pt-1">{t('Rule of thumb: after 1 τ 63 %, after 3 τ 95 %, after 5 τ more than 99 % of the final value.')}</Hint>
           </div>
         </Card>
       </div>

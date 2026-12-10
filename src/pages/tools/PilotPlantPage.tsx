@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, NumRow } from '@/components/mechanics/common';
 import { PilotSchematic } from '@/components/pilot/PilotSchematic';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { DEFAULT_PLANT, ratePlant, rateLoop, simc, type PlantSpec } from '@/engine/pilotPlant';
 import { yFromAlpha } from '@/engine/thermodynamics';
 import { t } from '@/i18n';
@@ -76,8 +77,8 @@ export default function PilotPlantPage() {
   const pos = (min: number, max?: number) => (v: number) => v > min && (max === undefined || v <= max);
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Feed">
           <div className="space-y-2">
             <NumRow label={t('Feed flow F')} unit="kmol/h" value={spec.F} onChange={(v) => pos(0)(v) && set('F', v)} />
@@ -133,9 +134,9 @@ export default function PilotPlantPage() {
           <>
             <Card title="Pilot plant: benzene / toluene rectification">
               <PilotSchematic r={r} spec={spec} />
-              <p className="mt-1 text-[10px] text-plant-500">
+              <Hint label="Explanation" className="mt-1">
                 {t('One plant, four views: every change in the sidebar flows through process, thermodynamics, electrics and control. Constant molar overflow, ideal mixture, steady state.')}
-              </p>
+              </Hint>
             </Card>
 
             <Segmented
@@ -158,7 +159,7 @@ export default function PilotPlantPage() {
           </>
         )}
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -180,8 +181,8 @@ function ProcessView({ r, spec }: { r: R; spec: PlantSpec }) {
         <Kpi label="x_D" value={nf(c.xD, 4)} sub={t('distillate')} />
         <Kpi label="x_B" value={nf(c.xB, 4)} sub={t('bottoms')} />
         <Kpi label="D / B" value={`${nf(c.D, 2)} / ${nf(c.B, 2)}`} unit="kmol/h" />
-        <Kpi label="R / R_min" value={`${nf(spec.R, 2)} / ${nf(c.Rmin, 2)}`} sub={`${nf(spec.R / c.Rmin, 2)}×`} />
-        <Kpi label="N / N_min" value={`${spec.N} / ${nf(c.Nmin, 1)}`} sub={`α = ${nf(r.alpha, 2)}`} />
+        <Kpi label="R_min" value={nf(c.Rmin, 2)} sub={`R = ${nf(spec.R / c.Rmin, 2)} × R_min`} />
+        <Kpi label="N_min" value={nf(c.Nmin, 1)} sub={`α = ${nf(r.alpha, 2)}`} />
         <Kpi label={t('Feed stage')} value={String(c.feedStage)} sub={`V = ${nf(c.V, 1)} · V′ = ${nf(c.Vp, 1)}`} />
       </div>
       {spec.R < c.Rmin * 1.05 && <Notice tone="warning">{t('The reflux ratio is close to the minimum: the column needs very many stages for this split.')}</Notice>}
@@ -214,7 +215,7 @@ function ProcessView({ r, spec }: { r: R; spec: PlantSpec }) {
             ]}
             digits={1}
           />
-          <p className="text-[10px] text-plant-500">{t('The steepest part of the profile is where a temperature sensor reacts most strongly: the best place for the controlled stage.')}</p>
+          <Hint label="Explanation">{t('The steepest part of the profile is where a temperature sensor reacts most strongly: the best place for the controlled stage.')}</Hint>
         </Card>
       </div>
       <Card title="Solution path">
@@ -249,8 +250,8 @@ function ThermoView({ r, spec }: { r: R; spec: PlantSpec }) {
       <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
         <Kpi label="Q̇_reb" value={nf(th.Qreb, 1)} unit="kW" sub={`${nf(r.Tbot, 1)} °C`} />
         <Kpi label="Q̇_cond" value={nf(th.Qcond, 1)} unit="kW" sub={`${nf(r.Ttop, 1)} °C`} />
-        {spec.heating === 'steam' ? <Kpi label={t('Steam')} value={nf(th.steamKgH, 0)} unit="kg/h" sub={`${nf(spec.steamBar, 1)} bar · ${nf(th.steamT, 0)} °C`} /> : <Kpi label={t('Heater power')} value={nf(r.elec.Pheat, 1)} unit="kW" sub={`η = ${nf(spec.etaHeater, 2)}`} />}
-        <Kpi label={t('Cooling water')} value={nf(th.cwM3h, 2)} unit="m³/h" sub={`ΔT = ${nf(spec.dTcw, 0)} K`} />
+        {spec.heating === 'steam' ? <Kpi label={t('Steam')} value={nf(th.steamKgH, 0)} unit="kg/h" sub={`${nf(th.steamT, 0)} °C`} /> : <Kpi label={t('Heater power')} value={nf(r.elec.Pheat, 1)} unit="kW" />}
+        <Kpi label={t('Cooling water')} value={nf(th.cwM3h, 2)} unit="m³/h" />
         <Kpi label="Ẇ_min" value={nf(th.Wmin, 2)} unit="kW" sub={t('ideal separation work')} />
         <Kpi label="η_II" value={`${nf(th.etaII * 100, 1)} %`} sub={t('second-law efficiency')} />
       </div>
@@ -262,9 +263,9 @@ function ThermoView({ r, spec }: { r: R; spec: PlantSpec }) {
           <Bar label={t('Exergy of the reboiler heat')} value={th.exergyIn} max={top} color="#f59e0b" unit="kW" />
           <Bar label={t('Minimum separation work')} value={th.Wmin} max={top} color="#34d399" unit="kW" />
         </div>
-        <p className="mt-2 text-[10px] text-plant-500">
+        <Hint label="Explanation" className="mt-2">
           {t('Almost all of the reboiler heat leaves again in the condenser at a lower temperature; only a small part of its exergy is needed for the separation itself. That is why distillation is energy-hungry and why heat integration pays.')}
-        </p>
+        </Hint>
       </Card>
       <Card title="Solution path">
         <div className="grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
@@ -313,7 +314,7 @@ function ElectricView({ r, spec }: { r: R; spec: PlantSpec }) {
         <Kpi label="Q" value={nf(e.Q, 2)} unit="kvar" sub={t('reactive power')} />
         <Kpi label="S" value={nf(e.S, 2)} unit="kVA" sub={t('apparent power')} />
         <Kpi label="cos φ" value={nf(e.cosPhi, 3)} />
-        <Kpi label={t('Line current I')} value={nf(e.I, 1)} unit="A" sub={`${nf(spec.U, 0)} V · 3~`} />
+        <Kpi label={t('Line current I')} value={nf(e.I, 1)} unit="A" />
         <Kpi label={t('Energy cost')} value={nf(e.costPerH, 2)} unit="€/h" sub={`${nf(r.thermo.kWhPerKg, 2)} kWh/kg`} />
       </div>
       <Card title="Electrical loads">
@@ -333,11 +334,11 @@ function ElectricView({ r, spec }: { r: R; spec: PlantSpec }) {
             </div>
           ))}
         </div>
-        <p className="mt-2 text-[10px] text-plant-500">
+        <Hint label="Explanation" className="mt-2">
           {spec.heating === 'electric'
             ? t('The resistive heater dominates the load and has cos φ = 1: the line current is set by the reboiler duty, i.e. by the separation task. The currents of the single loads add up as phasors, not arithmetically.')
             : t('With steam heating only motors remain: their lagging reactive current lowers cos φ, and a compensation capacitor can lower the line current.')}
-        </p>
+        </Hint>
       </Card>
       <Card title="Solution path">
         <div className="grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
@@ -420,9 +421,9 @@ function ControlView({
             <p className="font-mono text-[11px] text-plant-300">
               K_c = {nf(Math.abs(loop.Kc), 2)} kW/K · T_i = {nf(loop.Ti, 2)} min
             </p>
-            <p className="text-[10px] text-plant-500">
+            <Hint label="Explanation">
               {t('The controller output is the heater / steam duty in kW. The loop is a PI controller on the temperature of the controlled stage.')}
-            </p>
+            </Hint>
           </div>
         </Card>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

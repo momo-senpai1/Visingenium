@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, nf, NumRow, safeStorage } from '@/components/mechanics/common';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { designFilter, sallenKey, type Approx, type FType } from '@/engine/control/filters';
 import { bode, freq, roots, stepResponse, tfTex } from '@/engine/control/poly';
 import { t } from '@/i18n';
@@ -70,8 +71,8 @@ export default function FilterPage() {
   const sk = !band ? d.sections.map((sec) => sallenKey(s.type as 'lowpass' | 'highpass', sec.w0, sec.Q, s.cbase * 1e-9)) : [];
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[320px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={320}>
+      <aside className="space-y-2">
         <Card title="Filter specification">
           <div className="space-y-1.5">
             <label className="block text-[10px] text-plant-400">
@@ -118,12 +119,12 @@ export default function FilterPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-1.5 text-[10px] text-plant-500">
+            <Hint label="Explanation" className="mt-1.5">
               {s.type === 'lowpass'
                 ? t('Low-pass: R1 = R2 = R, C1 = 2Q/(ω₀R) (feedback capacitor), C2 = 1/(2Qω₀R) (to ground). Op-amp as voltage follower.')
                 : t('High-pass: C1 = C2 = C, R1 = 1/(2Qω₀C) (feedback resistor), R2 = 2Q/(ω₀C) (to ground). Op-amp as voltage follower.')}{' '}
               {t('Try it in the circuit simulator: example "Sallen–Key low-pass".')}
-            </p>
+            </Hint>
           </Card>
         )}
       </aside>
@@ -160,7 +161,7 @@ export default function FilterPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 

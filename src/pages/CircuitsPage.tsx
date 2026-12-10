@@ -11,9 +11,12 @@ export default function CircuitsPage() {
         <Pane id="circ-left" side="left" label={t('Components')} size={224} min={170} max={400}>
           <CircuitPalette />
         </Pane>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        {/* canvas on top, results underneath: drag the border between them up or down */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
           <CircuitCanvas />
-          <CircuitResults />
+          <Pane id="circ-bottom" side="bottom" label={t('Results')} size={360} min={140} max={900}>
+            <CircuitResults />
+          </Pane>
         </div>
         <Pane id="circ-right" side="right" label={t('Inspector')} size={288} min={220} max={480}>
           <CircuitInspector />

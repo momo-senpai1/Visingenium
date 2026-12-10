@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { WallRadiationDiagram } from '@/components/heat/WallRadiationDiagram';
 import { Card, fieldCls, ListEditor, newId, nf, Num, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { criticalRadius, solveWall, type Geometry, type Layer } from '@/engine/heat/conduction';
 import { SIGMA } from '@/engine/heat/radiation';
 import { faceFlows, type Optics } from '@/engine/heat/surfaceRadiation';
@@ -118,8 +119,8 @@ export default function ConductionPage() {
   const fluidA = [{ x: r.pos.at(-1)! * 1000, y: r.temps.at(-1)! }, { x: r.pos.at(-1)! * 1000 + 20, y: Ta }];
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Geometry">
           <div className="space-y-2">
             <Segmented
@@ -182,7 +183,7 @@ export default function ConductionPage() {
             <SurfaceEditor o={outer} setO={setOuter} />
             <p className="tag pt-1 text-plant-400">{t('Inside surface')}</p>
             <SurfaceEditor o={inner} setO={setInner} />
-            <p className="text-[10px] text-plant-500">{t('Illustration of the radiation balance; the room radiates as a black body at T_i onto the inside surface. The conduction result above does not include it.')}</p>
+            <Hint label="Explanation">{t('Illustration of the radiation balance; the room radiates as a black body at T_i onto the inside surface. The conduction result above does not include it.')}</Hint>
           </div>
         </Card>
       </aside>
@@ -272,6 +273,6 @@ export default function ConductionPage() {
           </div>
         </Card>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

@@ -1,7 +1,7 @@
 import { RotateCw, Trash2 } from 'lucide-react';
 import { useEffect, useState, type DragEvent } from 'react';
 import { Tex } from '@/components/balance/Tex';
-import { Notice } from '@/components/workbench/controls';
+import { Hint, Notice } from '@/components/workbench/controls';
 import { diodeParams, lampR, type CKind, type CParams } from '@/engine/circuits/solver';
 import { formatSI, parseSI } from '@/engine/circuits/units';
 import { t, useLang } from '@/i18n';
@@ -337,12 +337,7 @@ export function CircuitInspector() {
       {node ? (
         <CompPanel key={node.id} n={node} />
       ) : (
-        <div className="space-y-2 px-4 py-4 text-[11px] leading-relaxed text-plant-400">
-          <p>{t('1. Drag components onto the sheet.')}</p>
-          <p>{t('2. Drag from one terminal to another to draw a wire. Terminals joined by wires form one node.')}</p>
-          <p>{t('3. Click a component to name it and set its values; SI prefixes work: 4k7, 330, 10m, 2,2µ.')}</p>
-          <p>{t('4. Place a ground symbol to fix the 0 V reference. Results update instantly below.')}</p>
-        </div>
+        <Hint label="Explanation" className="px-4 py-4">{t('Drag parts onto the sheet, wire terminal to terminal, click a part to edit it (4k7, 2,2µ).')}</Hint>
       )}
     </aside>
   );
@@ -629,7 +624,7 @@ function Table() {
       <tfoot>
         <tr>
           <td colSpan={8} className="px-2 pt-2 text-[10px] text-plant-500">
-            {t('U and I use the passive sign convention from terminal a to b (+ terminal of sources); a negative power means the element delivers energy.')}
+            {t('Passive sign convention a → b; P < 0: element delivers energy.')}
           </td>
         </tr>
       </tfoot>
@@ -689,11 +684,11 @@ function System() {
   const nonlinear = circuit.components.some((c) => c.kind === 'diode' || c.kind === 'led');
   return (
     <div className="space-y-2 text-plant-100">
-      <p className="text-[11px] text-plant-400">
+      <Hint label="Explanation">
         {t('Modified nodal analysis: one Kirchhoff current equation per node (conductances in S), one equation per voltage source or ammeter (its current is an extra unknown).')}
-      </p>
+      </Hint>
       <Tex math={`${M}\\,${X} = ${B}`} block />
-      {nonlinear && <p className="text-[10px] text-plant-500">{t('Diodes appear linearised at the operating point: conductance g_D = dI/dU plus an equivalent current source (last Newton step).')}</p>}
+      {nonlinear && <Hint label="Explanation">{t('Diodes appear linearised at the operating point: conductance g_D = dI/dU plus an equivalent current source (last Newton step).')}</Hint>}
       <p className="font-mono text-[10px] text-plant-400">
         {t('Solution')}:{' '}
         {[
@@ -736,14 +731,14 @@ function Power() {
       <p className="text-[11px] text-plant-400 md:col-span-2">
         {t('Check: delivered − absorbed = {d}; largest Kirchhoff current residual {k}.', { d: si(-result.powerBalance, 'W', 3), k: si(result.kclResidual, 'A', 2) })}
       </p>
-      <p className="text-[10px] text-plant-500 md:col-span-2">
+      <Hint label="Explanation" className="md:col-span-2">
         {circuit.components.some((c) => c.kind === 'lamp') && t('Lamps: R = U²/P = {r} for the first lamp.', { r: si(lampR(circuit.components.find((c) => c.kind === 'lamp')!.params), 'Ω') })}{' '}
         {circuit.components.some((c) => c.kind === 'diode' || c.kind === 'led') &&
           t('Diode model: I = I_S·(e^(U/(n·U_T)) − 1), U_T = 25.85 mV; first diode I_S = {is}, n = {n}.', {
             is: si(diodeParams(circuit.components.find((c) => c.kind === 'diode' || c.kind === 'led')!).Is, 'A'),
             n: diodeParams(circuit.components.find((c) => c.kind === 'diode' || c.kind === 'led')!).n.toFixed(2),
           })}
-      </p>
+      </Hint>
     </div>
   );
 }

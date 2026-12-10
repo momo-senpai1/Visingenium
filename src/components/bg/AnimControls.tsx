@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { clockNow, useAnimClock, type BgMode } from '@/store/animClock';
+import { clockNow, useAnimClock } from '@/store/animClock';
 
 const WINDOW = 60; // the time slider covers 0 … 60 s (the scenes repeat within that)
 
-/** Animation settings: time slider, speed and where the animated backgrounds run (shown in the site menu). */
+/** Animation settings: time slider, speed (shown in the site menu). */
 export function AnimSettingsPanel() {
   const c = useAnimClock();
   const [now, setNow] = useState(0);
@@ -42,23 +42,6 @@ export function AnimSettingsPanel() {
           </button>
         ))}
       </div>
-      <div>
-        <p className="mb-1">{t('Animated backgrounds')}</p>
-        <div className="flex gap-1">
-          {(
-            [
-              ['all', 'Everywhere'],
-              ['home', 'Start page only'],
-              ['off', 'Off'],
-            ] as [BgMode, string][]
-          ).map(([m, l]) => (
-            <button key={m} type="button" aria-pressed={c.mode === m} onClick={() => c.setMode(m)} className={cn('rounded-full px-2 py-0.5', c.mode === m ? 'bg-signal-liquid/15 text-signal-liquid' : 'hover:bg-white/[0.05]')}>
-              {t(l)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className="text-[10px] text-plant-500">{t('Move the mouse (or touch) over a background: the load follows it on the beam, the heat source in the temperature field, the cut-off frequency in the filter.')}</p>
     </div>
   );
 }

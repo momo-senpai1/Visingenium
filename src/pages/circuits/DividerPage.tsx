@@ -8,7 +8,7 @@ import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf, safeStorage } from '@/components/mechanics/common';
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi, Notice, Toggle } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice, Toggle } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { bridge, divider } from '@/lib/ee';
 
@@ -447,9 +447,9 @@ function BridgeView({ s }: { s: S }) {
       <div className="grid gap-2 2xl:grid-cols-2">
         <Card title="Bridge voltage against the sensor resistance">
           <LineChartBox series={[{ name: 'U_d [mV]', data: curve }]} xLabel="R₄ [Ω]" yLabel="U_d [mV]" height={220} refX={[{ x: (s.B2 * s.B3) / s.B1, label: t('balanced') }]} />
-          <p className="mt-1 text-[10px] text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t('Near balance the bridge voltage is almost proportional to the change of R₄ — a tiny change of a sensor resistance gives a clean signal around zero.')}
-          </p>
+          </Hint>
         </Card>
         <Card title="Solution path">
           <div className="space-y-1 text-[13px] text-plant-100">

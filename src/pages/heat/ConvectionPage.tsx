@@ -1,9 +1,10 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { ConvectionDiagram } from '@/components/heat/ConvectionDiagram';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, nf, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { convection, type Case, type Fluid } from '@/engine/heat/convection';
 import { t } from '@/i18n';
 
@@ -36,8 +37,8 @@ export default function ConvectionPage() {
     });
   }, [kind, fluid, Tf, Tw, L, Lpipe, b, forced, u]);
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Case">
           <div className="space-y-2">
             <select
@@ -88,13 +89,13 @@ export default function ConvectionPage() {
           <Kpi label="Pr" value={nf(r.p.Pr, 3)} />
           <Kpi label="Nu" value={nf(r.Nu, 2)} />
           <Kpi label="α = Nu·λ/L" value={nf(r.alpha, 2)} unit="W/m²K" />
-          <Kpi label={t('Heat flow Q̇')} value={nf(r.Q, 1)} unit="W" sub={`A = ${nf(r.A, 3)} m²`} />
+          <Kpi label={t('Heat flow Q̇')} value={nf(r.Q, 1)} unit="W" />
         </div>
         <Card title="What it looks like">
           <ConvectionDiagram kind={kind} Tw={Tw} Tf={Tf} u={forced ? u : 0.5} Re={r.Re} Ra={r.Ra} deltaEnd={r.local?.at(-1)?.delta} />
-          <p className="text-[10px] text-plant-500">
+          <Hint label="Explanation">
             {forced ? t('Dots follow the flow; colour = temperature between fluid and wall. The dashed line is the boundary layer δ(x).') : t('Buoyancy drives the flow: the fluid heated at the wall rises (cooled fluid sinks) and forms the boundary layer or plume.')}
-          </p>
+          </Hint>
         </Card>
         <Card title="Correlation">
           <p className="font-mono text-[11px] text-plant-200">{r.correlation}</p>
@@ -118,6 +119,6 @@ export default function ConvectionPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </TopicLayout>
   );
 }

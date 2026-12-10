@@ -1,3 +1,4 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { create } from 'zustand';
@@ -5,7 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, newId, nf, Num, safeStorage } from '@/components/mechanics/common';
-import { Kpi } from '@/components/workbench/controls';
+import { Hint, Kpi } from '@/components/workbench/controls';
 import { bode, freq, margins, mul, tf, tfTex, type Poly, type TF } from '@/engine/control/poly';
 import { t } from '@/i18n';
 import { Segmented } from '@/components/ui/segmented';
@@ -216,8 +217,8 @@ export default function BodePage() {
   const n = (v: number | null) => (v === null || !Number.isFinite(v) ? '–' : nf(v, 3));
 
   return (
-    <div className="grid gap-2 xl:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+    <TopicLayout size={340}>
+      <aside className="space-y-2">
         <Card title="Factors of G(s)">
           <select aria-label={t('Examples')} className={fieldCls} value="" onChange={(e) => e.target.value && set(mk(PRESETS[e.target.value]!.factors))}>
             <option value="">{t('Load an example…')}</option>
@@ -277,7 +278,8 @@ export default function BodePage() {
             </button>
           </div>
         </Card>
-        <Card title="Rules for the straight-line approximation">
+        <div className="glass px-3 pt-2">
+          <Hint label="Rules for the straight-line approximation">
           <ul className="list-disc space-y-1 pl-4 text-[11px] text-plant-300">
             <li>{t('Gain K: horizontal line at 20·log K dB, phase 0°.')}</li>
             <li>{t('Integrator 1/s: −20 dB/decade through 0 dB at ω = 1, phase −90°.')}</li>
@@ -286,7 +288,8 @@ export default function BodePage() {
             <li>{t('Dead time: |G| unchanged, phase −ω·T_t (falls without limit).')}</li>
             <li>{t('Product of factors = sum of their dB curves and phases.')}</li>
           </ul>
-        </Card>
+          </Hint>
+        </div>
       </aside>
       <div className="min-w-0 space-y-2">
         <Card title="Transfer function">
@@ -343,7 +346,7 @@ export default function BodePage() {
         </Card>
         <SineResponse G={G} w={wIn} u={uIn} onChange={setOpt} />
       </div>
-    </div>
+    </TopicLayout>
   );
 }
 
@@ -384,9 +387,9 @@ function SineResponse({ G, w, u, onChange }: { G: TF; w: number; u: number; onCh
             yLabel=""
             digits={2}
           />
-          <p className="mt-1 text-[10px] leading-relaxed text-plant-500">
+          <Hint label="Explanation" className="mt-1">
             {t('The output phasor is the input phasor stretched by |G(jω)| and turned by φ(ω) — read both from the Bode diagram at the input frequency.')}
-          </p>
+          </Hint>
         </div>
       </div>
     </Card>

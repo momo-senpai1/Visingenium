@@ -10,6 +10,11 @@ export const DE: Record<string, string> = {
   ...DE_MECH,
   ...DE_HEAT,
   // navigation & shell
+  'Explanation': 'Erklärung',
+  'About this topic': 'Worum es geht',
+  'Drag the marked points': 'Markierte Punkte ziehen',
+  'Drag parts onto the sheet, wire terminal to terminal, click a part to edit it (4k7, 2,2µ).': 'Bauteile aufs Blatt ziehen, Anschlüsse verbinden, Bauteil zum Bearbeiten anklicken (4k7, 2,2µ).',
+  'Drag blocks onto the sheet, wire output to input, add a scope.': 'Blöcke aufs Blatt ziehen, Ausgang mit Eingang verbinden, Oszilloskop anschließen.',
   'Impulse response (weighting function)': 'Impulsantwort (Gewichtsfunktion)',
   'Step h(t)': 'Sprung h(t)',
   'Impulse g(t)': 'Impuls g(t)',
@@ -226,7 +231,6 @@ export const DE: Record<string, string> = {
   'diode I(U) [mA]': 'Diode I(U) [mA]',
   'load line [mA]': 'Arbeitsgerade [mA]',
   'no capacitor': 'kein Kondensator',
-  'two diodes conduct in the bridge': 'in der Brücke leiten zwei Dioden',
   'Rectifier circuit': 'Gleichrichterschaltung',
   conducting: 'leitend',
   'all blocking': 'alle sperren',
@@ -430,8 +434,7 @@ export const DE: Record<string, string> = {
   'estimate N(x̂, P)': 'Schätzung N(x̂, P)',
   truth: 'Wahrheit',
   'Add force': 'Kraft hinzufügen',
-  'Add force: press on a node or anywhere on a bar and drag in the direction of the force — the longer the drag, the larger the force (10 kN per metre). A force on a bar is passed to its two end nodes by the lever rule; the bar then also bends.':
-    'Kraft hinzufügen: Auf einen Knoten oder irgendwo auf einen Stab drücken und in Kraftrichtung ziehen – je länger, desto größer die Kraft (10 kN pro Meter). Eine Kraft auf einem Stab wird nach dem Hebelgesetz auf seine beiden Endknoten verteilt; der Stab wird dann zusätzlich gebogen.',
+  'Drag from a node or bar in the force direction (10 kN per metre).': 'Von einem Knoten oder Stab in Kraftrichtung ziehen (10 kN pro Meter).',
   'No loads yet — choose “Add force” and drag from a node.': 'Noch keine Lasten – „Kraft hinzufügen“ wählen und von einem Knoten aus ziehen.',
   'Force magnitude at {n}': 'Kraftbetrag an {n}',
   'Force angle at {n}': 'Kraftwinkel an {n}',
@@ -454,12 +457,8 @@ export const DE: Record<string, string> = {
   'Play animations': 'Animationen abspielen',
   'Animation settings': 'Animationseinstellungen',
   Speed: 'Tempo',
-  'Animated backgrounds': 'Animierte Hintergründe',
   Everywhere: 'Überall',
-  'Start page only': 'Nur Startseite',
   Off: 'Aus',
-  'Move the mouse (or touch) over a background: the load follows it on the beam, the heat source in the temperature field, the cut-off frequency in the filter.':
-    'Maus (oder Finger) über einen Hintergrund bewegen: Die Last auf dem Balken folgt ihr, ebenso die Wärmequelle im Temperaturfeld und die Grenzfrequenz im Filter.',
   'Fluid mechanics': 'Strömungsmechanik',
   Cycles: 'Kreisprozesse',
   'upper limit for every cycle between T_L and T_H (temperatures in K)': 'Obergrenze für jeden Kreisprozess zwischen T_L und T_H (Temperaturen in K)',
@@ -525,11 +524,8 @@ export const DE: Record<string, string> = {
   'Ambient temperature T₀': 'Umgebungstemperatur T₀',
   'Reset values': 'Werte zurücksetzen',
   'How to use': 'Bedienung',
-  'Drag the highlighted state points in the diagrams; efficiency and exergy losses update while you drag. Red: heat input, yellow: heat rejection, green: work (compression/expansion).':
-    'Die markierten Zustandspunkte in den Diagrammen ziehen; Wirkungsgrad und Exergieverluste werden beim Ziehen neu berechnet. Rot: Wärmezufuhr, gelb: Wärmeabfuhr, grün: Arbeit (Verdichtung/Entspannung).',
   'Thermal efficiency η': 'Thermischer Wirkungsgrad η',
   'Carnot efficiency': 'Carnot-Wirkungsgrad',
-  'between T_min and T_max': 'zwischen T_min und T_max',
   'Exergetic efficiency': 'Exergetischer Wirkungsgrad',
   'Net work w': 'Nutzarbeit w',
   'Heat input q_in': 'Zugeführte Wärme q_zu',
@@ -1038,8 +1034,7 @@ export const DE: Record<string, string> = {
     'Kleineres T_i: stärkerer I-Anteil, baut die Regelabweichung schneller ab, bringt aber Phasenverzug: mehr Überschwingen und Schwingen. Der I-Anteil sorgt für e_∞ = 0.',
   'Larger T_d: damps the response (phase lead, less overshoot), but amplifies measurement noise; the D part reacts to the rate of change of the error.':
     'Größeres T_d: dämpft (Phasenvorhalt, weniger Überschwingen), verstärkt aber Messrauschen; der D-Anteil reagiert auf die Änderungsgeschwindigkeit der Regelabweichung.',
-  'Watch the step response and the phase margin while you change a value; about 45–60° phase margin is a good compromise.':
-    'Beim Ändern Sprungantwort und Phasenreserve beobachten; etwa 45–60° Phasenreserve sind ein guter Kompromiss.',
+  'Aim for 45–60° phase margin.': 'Ziel: 45–60° Phasenreserve.',
   'Remember curve for comparison': 'Kurve zum Vergleich merken',
   'Clear comparison': 'Vergleich löschen',
   remembered: 'gemerkt',
@@ -1073,8 +1068,7 @@ export const DE: Record<string, string> = {
   'The shared link is damaged; nothing was changed.': 'Der geteilte Link ist beschädigt; nichts wurde geändert.',
   'Link copied: anyone with the link opens this sheet.': 'Link kopiert: Wer den Link hat, öffnet dieses Blatt.',
   'Copy this link:': 'Diesen Link kopieren:',
-  'Saved only in this browser: clearing the browser data deletes it. Export a file or share a link to keep your work.':
-    'Nur in diesem Browser gespeichert: Browserdaten löschen entfernt es. Datei exportieren oder Link teilen, um die Arbeit zu sichern.',
+  'Saved in this browser only. Export or share a link to keep it.': 'Nur in diesem Browser gespeichert. Exportieren oder Link teilen, um es zu behalten.',
   'No saved sheets yet.': 'Noch keine gespeicherten Blätter.',
   'This sheet is damaged and cannot be opened.': 'Dieses Blatt ist beschädigt und kann nicht geöffnet werden.',
   'Share link': 'Link teilen',
@@ -1136,13 +1130,6 @@ export const DE: Record<string, string> = {
   'Upper limit': 'Obere Grenze',
   'Number of inputs': 'Anzahl Eingänge',
   'Select a block': 'Block auswählen',
-  '1. Drag sources, summing points, controllers and plants onto the sheet.': '1. Quellen, Summationsstellen, Regler und Strecken auf das Blatt ziehen.',
-  '2. Drag from a block output (filled dot, right) to an input (hollow dot). One output may feed several inputs.':
-    '2. Vom Ausgang eines Blocks (gefüllter Punkt, rechts) zu einem Eingang (hohler Punkt) ziehen. Ein Ausgang darf mehrere Eingänge speisen.',
-  '3. Close the loop: plant output back to the − input of the summing point. Blocks in the feedback path can be mirrored.':
-    '3. Kreis schließen: Streckenausgang zurück auf den −-Eingang der Summationsstelle. Blöcke im Rückführzweig lassen sich spiegeln.',
-  '4. Put a scope on the signals you want to see. The simulation runs on every change; the transfer function tab solves the diagram symbolically.':
-    '4. Ein Oszilloskop an die gewünschten Signale hängen. Die Simulation läuft bei jeder Änderung; der Reiter Übertragungsfunktion löst das Blockschaltbild symbolisch.',
   'Place a scope and wire the signals you want to see into it.': 'Ein Oszilloskop setzen und die gewünschten Signale darauf verdrahten.',
   'end value': 'Endwert',
   'No signal connected.': 'Kein Signal angeschlossen.',
@@ -1316,8 +1303,6 @@ export const DE: Record<string, string> = {
   'Operators: + − * / ^ and brackets; 2Ds or T s multiply without *, and 1/Ts means 1/(T·s). Decimal comma or point. Dead time: e^(-T_t*s). Parameter values may be fractions such as 2/3.':
     'Operatoren: + − * / ^ und Klammern; 2Ds oder T s multiplizieren ohne *, und 1/Ts bedeutet 1/(T·s). Dezimalkomma oder -punkt. Totzeit: e^(-T_t*s). Parameterwerte dürfen Brüche wie 2/3 sein.',
   'Exam: PD controller K_R(1 + T_v jω) on PT2 · all-pass (formula input)': 'Klausur: PD-Regler K_R(1 + T_v jω) an PT2 · Allpass (Formeleingabe)',
-  'Drag to resize the input column': 'Ziehen, um die Eingabespalte breiter oder schmaler zu machen',
-  'Drag to resize the input column (double-click: default width)': 'Ziehen, um die Eingabespalte breiter oder schmaler zu machen (Doppelklick: Standardbreite)',
   'Unexpected character “{c}” at position {p}.': 'Unerwartetes Zeichen „{c}“ an Position {p}.',
   'Unclosed subscript at position {p}.': 'Nicht geschlossener Index an Position {p}.',
   'A subscript may only contain letters and digits (position {p}).': 'Ein Index darf nur Buchstaben und Ziffern enthalten (Position {p}).',
@@ -1843,11 +1828,6 @@ export const DE: Record<string, string> = {
   supercritical: 'überkritisch',
   'laminar–turbulent': 'laminar–turbulent',
   '(positive downward)': '(positiv nach unten)',
-  '1. Drag components onto the sheet.': '1. Bauteile auf das Blatt ziehen.',
-  '2. Drag from one terminal to another to draw a wire. Terminals joined by wires form one node.':
-    '2. Von einem Anschluss zum anderen ziehen, um eine Leitung zu zeichnen. Verbundene Anschlüsse bilden einen Knoten.',
-  '3. Click a component to name it and set its values; SI prefixes work: 4k7, 330, 10m, 2,2µ.': '3. Bauteil anklicken, um es zu benennen und Werte einzugeben; SI-Vorsätze gehen: 4k7, 330, 10m, 2,2µ.',
-  '4. Place a ground symbol to fix the 0 V reference. Results update instantly below.': '4. Ein Massesymbol setzt das Bezugspotential 0 V. Die Ergebnisse unten aktualisieren sich sofort.',
   Absorbed: 'Aufgenommen',
   absorbed: 'aufgenommen',
   Delivered: 'Abgegeben',
@@ -2055,8 +2035,7 @@ export const DE: Record<string, string> = {
   Tube: 'Rohr',
   'Twist at the right end': 'Verdrehung am rechten Ende',
   Type: 'Typ',
-  'U and I use the passive sign convention from terminal a to b (+ terminal of sources); a negative power means the element delivers energy.':
-    'U und I im Verbraucherzählpfeilsystem von Anschluss a nach b (Pluspol bei Quellen); negative Leistung heißt, das Bauteil gibt Energie ab.',
+  'Passive sign convention a → b; P < 0: element delivers energy.': 'Verbraucherzählpfeilsystem a → b; P < 0: Bauteil gibt Energie ab.',
   'Units: M_t in Nmm, lengths in mm, G in N/mm² → τ in MPa, φ in rad (shown in degrees).': 'Einheiten: M_t in Nmm, Längen in mm, G in N/mm² → τ in MPa, φ in rad (angezeigt in Grad).',
   'Voltage U': 'Spannung U',
   'Voltage divider': 'Spannungsteiler',
@@ -2137,11 +2116,7 @@ export const DE: Record<string, string> = {
     'Bilanzblock: Gesamt- und Komponentenbilanzen um den Apparat. Die Austrittszusammensetzungen eintragen, die die Aufgabe vorgibt.',
   Extractor: 'Extraktor',
   'Several in · one out': 'Mehrere rein · einer raus',
-  '1. Draw the process of the exercise: drag units in and connect them.': '1. Zeichne den Prozess der Aufgabe: Apparate hineinziehen und verbinden.',
-  '2. Click each stream and enter what the exercise gives; leave the rest empty.': '2. Jeden Strom anklicken und eintragen, was die Aufgabe vorgibt; den Rest leer lassen.',
-  '3. The solution path below fills in as soon as the balances determine the unknowns.': '3. Der Rechenweg unten füllt sich, sobald die Bilanzen die Unbekannten festlegen.',
-  '4. For stage numbers, enable McCabe–Thiele on a column and enter v and the equilibrium curve.':
-    '4. Für Stufenzahlen McCabe–Thiele an einer Kolonne einschalten und v sowie die Gleichgewichtskurve eingeben.',
+  'Draw the process, then enter the given values on each stream.': 'Prozess zeichnen, dann die gegebenen Werte an den Strömen eintragen.',
   'A feed takes more vapour than the column carries (V ≤ 0): check q and v.': 'Ein Zulauf entnimmt mehr Dampf, als die Kolonne führt (V ≤ 0): q und v prüfen.',
   'Add component': 'Komponente hinzufügen',
   'All mole fractions are ≥ 0, so each remaining one is zero.': 'Alle Molanteile sind ≥ 0, also ist jeder verbleibende null.',

@@ -1,6 +1,6 @@
 import { ParamSlider } from '@/components/ParamSlider';
 import { Segmented } from '@/components/ui/segmented';
-import { Select } from '@/components/workbench/controls';
+import { Hint, Select } from '@/components/workbench/controls';
 import { BLOCKS } from '@/engine/blocks';
 import { COMPONENTS } from '@/engine/components';
 import { isBlock } from '@/types/process';
@@ -196,10 +196,10 @@ function NodePanel({ node }: { node: UnitNode }) {
                 ? `${Math.ceil((params.theoreticalStages - 1) / (params.trayEfficiency ?? 0.7))} real trays + reboiler (${params.theoreticalStages - 1} theoretical above it)`
                 : `packed height ${((params.theoreticalStages - 1) * (params.hetp ?? 0.5)).toFixed(1)} m for ${params.theoreticalStages - 1} theoretical stages`}
             </p>
-            <p className="text-[10px] leading-relaxed text-plant-500">
+            <Hint label="Explanation">
               N includes the reboiler. Rating mode: McCabe–Thiele stepping (CMO, constant α) with optimal feed
               stage; x<sub>D</sub> is solved so the bottoms close the balance.
-            </p>
+            </Hint>
           </Section>
           {c && (
             <OpenButton
@@ -237,9 +237,9 @@ function NodePanel({ node }: { node: UnitNode }) {
               value={params.heatDuty} onChange={(v) => updateParams(node.id, { heatDuty: v })} />
             <ParamSlider label="Drum pressure" symbol="P" unit="kPa" min={10} max={500} step={0.5} digits={1}
               value={params.flashPressure ?? 101.325} onChange={(v) => updateParams(node.id, { flashPressure: v })} />
-            <p className="text-[10px] leading-relaxed text-plant-500">
+            <Hint label="Explanation">
               Heat by Q, let down to P (PH flash), separate. A mesh demister keeps entrained droplets out of the vapour.
-            </p>
+            </Hint>
           </Section>
           {state.topProduct && state.bottomProduct && (
             <>
@@ -259,7 +259,7 @@ function NodePanel({ node }: { node: UnitNode }) {
           <Section title="Cooler / condenser">
             <ParamSlider label="Heat duty (negative = cooling)" symbol="Q" unit="kW" min={-4000} max={0} step={5} digits={0}
               value={params.heatDuty} onChange={(v) => updateParams(node.id, { heatDuty: v })} />
-            <p className="text-[10px] leading-relaxed text-plant-500">Removing the latent heat condenses a vapour; beyond that the liquid is sub-cooled (q &gt; 1).</p>
+            <Hint label="Explanation">Removing the latent heat condenses a vapour; beyond that the liquid is sub-cooled (q &gt; 1).</Hint>
           </Section>
           {state.topProduct && <Section title="Outlet"><KV rows={streamRows(state.topProduct)} /></Section>}
         </>
@@ -295,7 +295,7 @@ function NodePanel({ node }: { node: UnitNode }) {
         <Section title="Splitter">
           <ParamSlider label="Fraction to outlet 1" symbol="s" min={0} max={1} step={0.01} digits={2}
             value={params.splitFraction ?? 0.5} onChange={(v) => updateParams(node.id, { splitFraction: v })} />
-          <p className="text-[10px] leading-relaxed text-plant-500">Both outlets keep the inlet temperature, pressure and composition (a reflux or recycle split).</p>
+          <Hint label="Explanation">Both outlets keep the inlet temperature, pressure and composition (a reflux or recycle split).</Hint>
         </Section>
       );
     case 'evaporator':
@@ -343,10 +343,10 @@ function NodePanel({ node }: { node: UnitNode }) {
               disabled={mode === 'rayleigh'} value={params.refluxRatio} onChange={(v) => updateParams(node.id, { refluxRatio: v })} />
             <ParamSlider label="Cut (distilled fraction)" symbol="D/L₀" min={0.02} max={0.98} step={0.005} digits={3}
               value={params.distilledFraction ?? 0.5} onChange={(v) => updateParams(node.id, { distilledFraction: v })} />
-            <p className="text-[10px] leading-relaxed text-plant-500">
+            <Hint label="Explanation">
               The inlet flow is read as kmol per batch cycle; outlets are the receiver contents and the pot residue at
               the cut. Constant α of the column-average volatility.
-            </p>
+            </Hint>
           </Section>
           {b && charge?.resolved && (
             <OpenButton

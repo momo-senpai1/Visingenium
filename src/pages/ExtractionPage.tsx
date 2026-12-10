@@ -1,10 +1,11 @@
+import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { HunterNashDiagram, type HNLayers } from '@/components/extraction/HunterNashDiagram';
 import { fmtL, LoadingChart, LoadingLegend, type LoadingLayers } from '@/components/extraction/LoadingChart';
 import { VIZ } from '@/components/analysis/vizTokens';
 import { ParamSlider } from '@/components/ParamSlider';
-import { Kpi, Notice, Panel, Select, Toggle } from '@/components/workbench/controls';
+import { Hint, Kpi, Notice, Panel, Select, Toggle } from '@/components/workbench/controls';
 import { solveCounter, solveCross, type ExtractionTarget } from '@/engine/extraction/cascade';
 import { extractionDefaults } from '@/engine/extraction/defaults';
 import { solveHunterNash } from '@/engine/extraction/hunterNash';
@@ -13,10 +14,10 @@ import { navigate } from '@/lib/route';
 import { cn, fmt } from '@/lib/utils';
 
 type Tool = 'cross' | 'counter' | 'hn';
-const TOOLS: { id: Tool; label: string; blurb: string }[] = [
-  { id: 'cross', label: 'Cross-current', blurb: 'One operating line per stage, each starting on the solvent line: how far fresh solvent in every stage gets you, and what it costs in solvent.' },
-  { id: 'counter', label: 'Counter-current', blurb: 'One operating line for the whole cascade, stepped off from the feed end, with the minimum solvent ratio — for the same specification as the cross-current tool.' },
-  { id: 'hn', label: 'Hunter–Nash', blurb: 'The counter-current cascade on the ternary diagram when carrier and solvent are partly miscible: mixing point, pole, and the minimum and maximum solvent ratio.' },
+const TOOLS: { id: Tool; label: string }[] = [
+  { id: 'cross', label: 'Cross-current' },
+  { id: 'counter', label: 'Counter-current' },
+  { id: 'hn', label: 'Hunter–Nash' },
 ];
 const TARGETS: { id: ExtractionTarget; label: string }[] = [
   { id: 'stages', label: 'Number of stages' },
@@ -77,7 +78,7 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
   const active = tool === 'cross' ? cross : counter;
 
   return (
-    <div className="space-y-2">
+    <div className="flex h-full min-h-0 flex-col gap-2">
       <div className="glass flex flex-wrap items-center gap-2 px-3 py-2">
         <span className="tag mr-2 text-plant-400">Extraction</span>
         {TOOLS.map((t, i) => (
@@ -95,11 +96,10 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
             {t.label}
           </button>
         ))}
-        <p className="ml-2 min-w-[280px] flex-1 text-[10px] leading-relaxed text-plant-500">{TOOLS.find((t) => t.id === tool)!.blurb}</p>
       </div>
 
-      <div className="grid gap-2 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="space-y-2 xl:sticky xl:top-0 xl:self-start">
+      <TopicLayout size={300}>
+        <aside className="space-y-2">
           <Panel title="LLE system">
             <div className="space-y-2">
               <Select value={sysId} options={LLE_OPTIONS} onChange={switchSystem} ariaLabel="LLE system" />
@@ -164,11 +164,14 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
         <div className="min-w-0 space-y-2">
           {tool !== 'hn' ? (
             <>
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
-                <Kpi label={tool === 'cross' ? 'Stages N (whole)' : 'Stages N'} value={active.ok ? (tool === 'cross' ? String(active.N) : fmt(active.N, 2)) : '—'} tone={active.ok ? 'default' : 'muted'}
-                  sub={tool === 'counter' && active.ok ? `${Math.ceil(active.N - 1e-9)} real stages` : target === 'stages' ? 'calculated' : 'specified'} />
-                <Kpi label="Raffinate X_N" value={active.ok ? fmtL(tool === 'cross' ? active.Xout : active.XN) : '—'} sub={tool === 'cross' && active.ok ? `spec ${fmtL(spec.XN)}` : ''} />
-                <Kpi label="Solvent Ġ/L̇" value={active.ok ? fmt(active.r, 3) : '—'} sub={tool === 'cross' ? 'per stage' : 'whole cascade'} />
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-5">
+                {/* only the computed quantity; the given ones stay in the inputs */}
+                {target === 'stages' && (
+                  <Kpi label={tool === 'cross' ? 'Stages N (whole)' : 'Stages N'} value={active.ok ? (tool === 'cross' ? String(active.N) : fmt(active.N, 2)) : '—'} tone={active.ok ? 'default' : 'muted'}
+                    sub={tool === 'counter' && active.ok ? `${Math.ceil(active.N - 1e-9)} real stages` : undefined} />
+                )}
+                {(target === 'raffinate' || tool === 'cross') && <Kpi label="Raffinate X_N" value={active.ok ? fmtL(tool === 'cross' ? active.Xout : active.XN) : '—'} />}
+                {target === 'solvent' && <Kpi label="Solvent Ġ/L̇" value={active.ok ? fmt(active.r, 3) : '—'} sub={tool === 'cross' ? 'per stage' : 'whole cascade'} />}
                 <Kpi label="Total solvent" value={active.ok ? fmt(active.solventTotal, 3) : '—'} sub="per unit carrier" />
                 <Kpi label="Extracted" value={active.ok ? fmt(active.extracted * 100, 1) : '—'} unit="%" sub={active.ok ? `extract Y = ${fmtL(active.Yout)}` : ''} />
                 <Kpi label={tool === 'counter' ? 'Ġ/L̇ min' : 'X*(Y₀) limit'} value={tool === 'counter' ? fmt(counter.rMin, 4) : fmtL(active.Xlimit)}
@@ -185,7 +188,8 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
               </Panel>
 
               <div className="grid gap-2 lg:grid-cols-2">
-                <Panel title="How to read it">
+                <Panel>
+<Hint label="How to read it">
                   {tool === 'cross' ? (
                     <div className="space-y-2 text-[11px] leading-relaxed text-plant-300">
                       <p>X counts solute per unit solute-free carrier, Y per unit solute-free solvent; carrier and solvent are taken as immiscible. Every stage is fed fresh solvent at Y₀, so every stage has an operating line of its own, from the raffinate of the stage before (X_(i−1), Y₀) up to the curve with slope −L̇/Ġ:</p>
@@ -202,7 +206,8 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
                       <p>Step off from the feed end: across to the curve gives the raffinate leaving stage n, down to the line the extract coming up from stage n+1. Below Ġ/L̇_min the line touches the curve and the stages pinch; at the one-stage ratio a single stage does it.</p>
                     </div>
                   )}
-                </Panel>
+                </Hint>
+</Panel>
                 <Panel title="Cross- against counter-current">
                   {compare ? (
                     <div className="space-y-2 text-[11px] leading-relaxed text-plant-300">
@@ -254,7 +259,6 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
             <>
               <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
                 <Kpi label="Stages N" value={hn.ok ? fmt(hn.N, 2) : '—'} tone={hn.ok ? 'default' : 'muted'} sub={hn.ok ? `${Math.ceil(hn.N - 1e-9)} real stages` : ''} />
-                <Kpi label="S/F" value={fmt(s, 3)} sub="solvent / feed (mass)" />
                 <Kpi label="S/F min" value={fmt(hn.sMin, 3)} sub="tie-line pinch" />
                 <Kpi label="S/F max" value={Number.isFinite(hn.sMax) ? fmt(hn.sMax, 2) : '∞'} sub="M reaches the binodal" />
                 <Kpi small label="Extract E₁ · A/C/S" value={hn.E1 ? hn.E1.map((v) => v.toFixed(3)).join(' · ') : '—'} sub={hn.ok ? `${fmt(hn.Emass, 3)} per unit feed` : ''} />
@@ -275,7 +279,8 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
                   </div>
                 </Panel>
                 <div className="space-y-2">
-                  <Panel title="The construction">
+                  <Panel>
+<Hint label="The construction">
                     <ol className="list-decimal space-y-1.5 pl-4 text-[11px] leading-relaxed text-plant-300">
                       <li>Mixing point M = (F + S·S/F)/(1 + S/F) on the line F–S.</li>
                       <li>E₁ on the extract branch, on the line from R_N through M (lever rule gives the masses).</li>
@@ -283,7 +288,8 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
                       <li>Stage n: R_n is the tie-line partner of E_n; the line from Δ through R_n gives E_(n+1).</li>
                       <li>Stop once R_n is below R_N; the last step counts fractionally.</li>
                     </ol>
-                  </Panel>
+                  </Hint>
+</Panel>
                   <Panel title="Stages">
                     <table className="w-full font-mono text-[11px]">
                       <thead>
@@ -308,11 +314,12 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
               </div>
             </>
           )}
-        </div>
-      </div>
+        
       <div className="pt-2">
         <EquipmentPanel topic="extraction" />
       </div>
+        </div>
+      </TopicLayout>
     </div>
   );
 }
