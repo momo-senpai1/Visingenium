@@ -13,12 +13,30 @@ import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { BLOCK_INFO, blockTF, type BlockSpec, type LoopBlock, type LoopSpec, type ReduceStep } from '@/engine/control/loop';
 import { bode, cTex, freq, margins, normalize, roots, routh, stepInfo, stepResponse, tfTex, type C } from '@/engine/control/poly';
 import { t } from '@/i18n';
+import { exprTex } from '@/engine/control/tfexpr';
+import { BlockGlyph } from '@/components/control/BlockGlyph';
+import { GlyphModeSwitch } from '@/components/control/GlyphModeSwitch';
 import { reduceLoopEx, usesDelay } from '@/lib/loopEx';
 import { nyquist } from '@/lib/nyquist';
 import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 
 const EXAMPLES: Record<string, { label: string; loop: LoopSpec }> = {
+  examPdAllpass: {
+    label: 'Exam: PD controller K_R(1 + T_v jω) on PT2 · all-pass (formula input)',
+    loop: {
+      sign: -1,
+      feedback: [],
+      forward: [
+        { id: 'c', name: 'R', spec: { kind: 'expr', expr: 'K_R*(1 + T_v*jw)', vars: { K_R: 0.25, T_v: 2 / 3 } } },
+        {
+          id: 'g',
+          name: 'S',
+          spec: { kind: 'expr', expr: 'K_S * w_0^2/((jw)^2 + 2*D*w_0*jw + w_0^2) * (1 - T_A*jw)/(1 + T_A*jw)', vars: { K_S: 4, w_0: 2, D: 0.5, T_A: 0.2 } },
+        },
+      ],
+    },
+  },
   piPt2: {
     label: 'Example: PI 0.25(1 + 1/(2s)) + PT2 K = 4, ω₀ = 2, D = 1',
     loop: {
@@ -145,12 +163,18 @@ const EXAMPLES: Record<string, { label: string; loop: LoopSpec }> = {
 };
 
 const useLoop = create<{ loop: LoopSpec; set: (l: LoopSpec) => void }>()(
-  persist((set) => ({ loop: EXAMPLES.pidpt3!.loop, set: (loop) => set({ loop }) }), {
-    name: 'ts-control-loop',
-    version: 1,
-    storage: createJSONStorage(() => safeStorage),
-    partialize: (s) => ({ loop: s.loop }),
-  }),
+  persist(
+    (set) => ({
+      loop: EXAMPLES.pidpt3!.loop,
+      set: (loop) => set({ loop }),
+    }),
+    {
+      name: 'ts-control-loop',
+      version: 1,
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (s) => ({ loop: s.loop }),
+    },
+  ),
 );
 
 function BlockCard({ b, onChange, onRemove }: { b: LoopBlock; onChange: (b: LoopBlock) => void; onRemove: () => void }) {
@@ -289,7 +313,7 @@ export default function ControlLoopPage() {
         </div>
         {!stable && <Notice tone="error">{t('The closed loop is unstable: at least one pole lies in the right half plane (or on the imaginary axis).')}</Notice>}
         {hasDelay && <Notice tone="info">{t('Dead time: exact in the Bode and Nyquist plots of L; the closed loop (step response, poles) uses a 3rd-order Padé approximation.')}</Notice>}
-        <Card title="Block diagram">
+        <Card title="Block diagram" aside={<GlyphModeSwitch />}>
           <LoopDiagram loop={loop} />
         </Card>
         <Card title="Block diagram reduction (solution path)">
@@ -416,8 +440,8 @@ export default function ControlLoopPage() {
         </Card>
         <Card title="Transfer functions">
           <div className="space-y-1 text-[13px] text-plant-100">
-            {loop.forward.map((b) => (
-              <Tex key={b.id} block math={`G_{${b.name}}(s) = ${tfTex(normalize(blockTF(b.spec)))}`} />
+            {[...loop.forward, ...loop.feedback].map((b) => (
+              <Tex key={b.id} block math={`${typedTex(b.name, b.spec)}G_{${b.name}}(s) = ${tfTex(normalize(blockTF(b.spec)))}`} />
             ))}
             <Tex block math={`L(s) = ${tfTex(normalize(L))}`} />
             <Tex block math={`T(s) = ${tfTex(T)}`} />
@@ -429,6 +453,17 @@ export default function ControlLoopPage() {
       </div>
     </TopicLayout>
   );
+}
+
+/** a formula block as typed, before its expanded form: G(jω) = … ⇒ */
+function typedTex(name: string, s: BlockSpec): string {
+  if (s.kind !== 'expr') return '';
+  try {
+    const { tex, usesJw } = exprTex(s.expr ?? '');
+    return `G_{${name}}(${usesJw ? 'j\\omega' : 's'}) = ${tex}\\quad\\Rightarrow\\quad `;
+  } catch {
+    return '';
+  }
 }
 
 const RULE_HINTS: Record<ReduceStep['rule'], [string, string, string]> = {
@@ -516,13 +551,14 @@ function LoopDiagram({ loop }: { loop: LoopSpec }) {
   const bw = 120;
   const gap = 40;
   const x0 = 110;
-  const y = 60;
+  const y = 80;
   const items = loop.forward;
-  const width = x0 + items.length * (bw + gap) + 120;
-  const fbY = 170;
+  const fbW = 104;
+  const width = Math.max(x0 + items.length * (bw + gap) + 120, x0 + 40 + loop.feedback.length * fbW + 40);
+  const fbY = 196;
   const label = (s: BlockSpec) => BLOCK_INFO[s.kind].label.split(' (')[0] ?? '';
   return (
-    <svg viewBox={`0 0 ${Math.max(width, 600)} 220`} className="mx-auto h-auto max-h-60 w-full" role="img" aria-label={t('Block diagram')}>
+    <svg viewBox={`0 0 ${Math.max(width, 600)} 240`} className="mx-auto h-auto max-h-72 w-full" role="img" aria-label={t('Block diagram')}>
       <defs>
         <marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="rgb(var(--plant-300))" />
@@ -548,25 +584,28 @@ function LoopDiagram({ loop }: { loop: LoopSpec }) {
           const x = x0 + i * (bw + gap);
           return (
             <g key={b.id}>
-              <rect x={x} y={y - 22} width={bw} height={44} rx={4} fill="rgb(var(--plant-900))" />
-              <text x={x + bw / 2} y={y - 4} textAnchor="middle" style={{ fill: 'rgb(var(--plant-100))', stroke: 'none' }}>
+              <rect x={x} y={y - 32} width={bw} height={64} rx={4} fill="rgb(var(--plant-900))" />
+              <text x={x + bw / 2} y={y - 19} textAnchor="middle" style={{ fill: 'rgb(var(--plant-100))', stroke: 'none' }}>
                 {b.name}
               </text>
-              <text x={x + bw / 2} y={y + 12} textAnchor="middle" style={{ fill: 'rgb(var(--plant-400))', stroke: 'none' }} className="text-[9px]">
+              <BlockGlyph spec={b.spec} x={x + bw / 2 - 24} y={y - 14} width={48} height={30} />
+              <text x={x + bw / 2} y={y + 27} textAnchor="middle" style={{ fill: 'rgb(var(--plant-400))', stroke: 'none' }} className="text-[9px]">
                 {t(label(b.spec))}
               </text>
               {b.parallel && (
                 <>
-                  <rect x={x + 10} y={y - 58} width={bw - 20} height={22} rx={3} fill="rgb(var(--plant-900))" strokeDasharray="3 2" />
-                  <text x={x + bw / 2} y={y - 43} textAnchor="middle" style={{ fill: 'rgb(var(--plant-400))', stroke: 'none' }} className="text-[9px]">
+                  <rect x={x + 10} y={y - 72} width={bw - 20} height={26} rx={3} fill="rgb(var(--plant-900))" strokeDasharray="3 2" />
+                  <BlockGlyph spec={b.parallel} x={x + 14} y={y - 70} width={26} height={22} />
+                  <text x={x + 44} y={y - 55} style={{ fill: 'rgb(var(--plant-400))', stroke: 'none' }} className="text-[9px]">
                     ∥ {t(label(b.parallel))}
                   </text>
                 </>
               )}
               {b.local && (
                 <>
-                  <path d={`M${x + bw - 10},${y + 22}V${y + 40}H${x + 10}V${y + 22}`} strokeDasharray="3 2" markerEnd="url(#la)" />
-                  <text x={x + bw / 2} y={y + 52} textAnchor="middle" style={{ fill: 'rgb(var(--plant-400))', stroke: 'none' }} className="text-[9px]">
+                  <path d={`M${x + bw - 10},${y + 32}V${y + 48}H${x + 10}V${y + 32}`} strokeDasharray="3 2" markerEnd="url(#la)" />
+                  <BlockGlyph spec={b.local.spec} x={x + 14} y={y + 50} width={22} height={16} />
+                  <text x={x + bw / 2 + 8} y={y + 62} textAnchor="middle" style={{ fill: 'rgb(var(--plant-400))', stroke: 'none' }} className="text-[9px]">
                     ↺ {t(label(b.local.spec))}
                   </text>
                 </>
@@ -580,14 +619,18 @@ function LoopDiagram({ loop }: { loop: LoopSpec }) {
         </text>
         {/* feedback path */}
         <path d={`M${x0 + items.length * (bw + gap) - gap / 2},${y}V${fbY}H${74}V${y + 12}`} markerEnd="url(#la)" />
-        {loop.feedback.length > 0 && (
-          <>
-            <rect x={x0 + 40} y={fbY - 18} width={Math.max(120, loop.feedback.length * 90)} height={36} rx={4} fill="rgb(var(--plant-900))" />
-            <text x={x0 + 40 + Math.max(120, loop.feedback.length * 90) / 2} y={fbY + 4} textAnchor="middle" style={{ fill: 'rgb(var(--plant-100))', stroke: 'none' }}>
-              {loop.feedback.map((b) => b.name).join(' · ')}
-            </text>
-          </>
-        )}
+        {loop.feedback.map((b, i) => {
+          const fx = x0 + 40 + i * fbW;
+          return (
+            <g key={b.id}>
+              <rect x={fx} y={fbY - 22} width={fbW - 12} height={44} rx={4} fill="rgb(var(--plant-900))" />
+              <text x={fx + 8} y={fbY + 4} style={{ fill: 'rgb(var(--plant-100))', stroke: 'none' }}>
+                {b.name}
+              </text>
+              <BlockGlyph spec={b.spec} x={fx + fbW - 12 - 50} y={fbY - 15} width={44} height={30} />
+            </g>
+          );
+        })}
       </g>
     </svg>
   );

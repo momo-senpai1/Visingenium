@@ -79,7 +79,7 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
           {node.data.diag?.messages.map((m) => <p key={m}>{m}</p>) ?? <p>Connect a feed stream to the column.</p>}
         </div>
       ) : (
-        <div className="grid flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(200px,1fr)_minmax(0,2.6fr)]">
+        <div data-export="flowsheet-results" className="grid flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(200px,1fr)_minmax(0,2.6fr)]">
           <div className="grid grid-cols-2 content-start gap-1.5 lg:grid-cols-1">
             <Kpi title={`Distillate purity · ${COMPONENTS[system.A].name}`} value={fmt(c.xD * 100, 2)} unit="mol %">
               <Bar value={c.xD * 100} />

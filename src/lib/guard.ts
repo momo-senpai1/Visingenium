@@ -16,6 +16,8 @@ export function sanitizeSpec(s: BlockSpec): BlockSpec {
   if (o.Tt !== undefined) o.Tt = clamp(o.Tt, 0, 1e4, 0);
   if (o.num) o.num = o.num.filter(Number.isFinite).slice(0, 21);
   if (o.den) o.den = o.den.filter(Number.isFinite).slice(0, 21);
+  if (o.expr !== undefined) o.expr = String(o.expr).slice(0, 500);
+  if (o.vars) o.vars = Object.fromEntries(Object.entries(o.vars).slice(0, 40).map(([k, v]) => [k, clamp(v, -1e12, 1e12, 1)]));
   return o;
 }
 

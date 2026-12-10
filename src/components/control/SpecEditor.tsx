@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
-import { fieldCls, Num } from '@/components/mechanics/common';
+import { fieldCls, nf, Num } from '@/components/mechanics/common';
 import { BLOCK_INFO, type BlockKind, type BlockSpec } from '@/engine/control/loop';
+import { constValue, exprParams, exprTex, exprTF, paramTex, TfExprError } from '@/engine/control/tfexpr';
+import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { BlockGlyph } from './BlockGlyph';
 import { ControllerHelp } from './ControllerHelp';
 import { sanitizeSpec } from '@/lib/guard';
 
@@ -38,17 +41,26 @@ export function SpecEditor({ spec, onChange: rawChange, kinds, extras }: { spec:
   }, [denKey]);
   return (
     <div className="space-y-1.5">
-      <select aria-label={t('Block type')} className={fieldCls} value={spec.kind} onChange={(e) => onChange({ ...defaultsFor(e.target.value as BlockKind) })}>
-        {kinds.map((k) => (
-          <option key={k} value={k}>
-            {t(BLOCK_INFO[k].label)}
-          </option>
-        ))}
-      </select>
-      <div className="text-[12px] text-plant-200">
-        <Tex math={info.tex} />
+      <div className="flex items-center gap-1.5">
+        <div className="rounded border border-white/[0.08] bg-plant-950/70 px-0.5" title={t('Step response of this block')}>
+          <BlockGlyph spec={spec} width={40} height={28} />
+        </div>
+        <select aria-label={t('Block type')} className={fieldCls} value={spec.kind} onChange={(e) => onChange({ ...defaultsFor(e.target.value as BlockKind) })}>
+          {kinds.map((k) => (
+            <option key={k} value={k}>
+              {t(BLOCK_INFO[k].label)}
+            </option>
+          ))}
+        </select>
       </div>
-      {spec.kind === 'custom' ? (
+      {spec.kind !== 'expr' && (
+        <div className="text-[12px] text-plant-200">
+          <Tex math={info.tex} />
+        </div>
+      )}
+      {spec.kind === 'expr' ? (
+        <ExprEditor spec={spec} onChange={onChange} />
+      ) : spec.kind === 'custom' ? (
         <div className="space-y-1 text-[10px] text-plant-400">
           <label className="block">
             {t('Numerator (highest power first)')}
@@ -86,7 +98,112 @@ export function SpecEditor({ spec, onChange: rawChange, kinds, extras }: { spec:
   );
 }
 
-export const ALL: BlockKind[] = ['P', 'I', 'PI', 'PD', 'PID', 'lead', 'PT1', 'PT2', 'PTn', 'IT1', 'PTt', 'D', 'custom'];
+/** Number field that also takes a constant formula: 2/3, 0,25, 1/(2*pi), 2e-3 */
+function ConstInput({ value, onChange, ariaLabel }: { value: number; onChange: (v: number) => void; ariaLabel: string }) {
+  const [text, setText] = useState(nf(value, 6));
+  useEffect(() => {
+    setText((cur) => (constValue(cur) === value ? cur : nf(value, 6)));
+  }, [value]);
+  const bad = constValue(text) === null;
+  return (
+    <input
+      aria-label={ariaLabel}
+      aria-invalid={bad}
+      className={cn(fieldCls, bad && 'border-signal-alarm/60')}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const v = constValue(e.target.value);
+        if (v !== null) onChange(v);
+      }}
+    />
+  );
+}
+
+/** A transfer function typed as a formula in s or jω, its LaTeX, and one field per parameter. */
+function ExprEditor({ spec, onChange }: { spec: BlockSpec; onChange: (s: BlockSpec) => void }) {
+  const [text, setText] = useState(spec.expr ?? '');
+  // a loaded example replaces the formula from outside
+  useEffect(() => {
+    setText((cur) => (cur === spec.expr ? cur : (spec.expr ?? '')));
+  }, [spec.expr]);
+  const vars = useMemo(() => spec.vars ?? {}, [spec.vars]);
+  const view = useMemo(() => {
+    try {
+      const { tex, usesJw } = exprTex(text);
+      const params = exprParams(text);
+      exprTF(text, vars);
+      return { tex, usesJw, params, error: null as string | null };
+    } catch (e) {
+      if (e instanceof TfExprError) {
+        let params: string[] = [];
+        try {
+          params = exprParams(text);
+        } catch {
+          /* the formula does not parse */
+        }
+        return { tex: null, usesJw: false, params, error: t(e.key, e.vars) };
+      }
+      throw e;
+    }
+  }, [text, vars]);
+  const setExpr = (expr: string) => {
+    setText(expr);
+    let params: string[] = [];
+    try {
+      params = exprParams(expr);
+    } catch {
+      /* keep the values until the formula parses again */
+    }
+    const nv = { ...vars };
+    for (const p of params) if (nv[p] === undefined) nv[p] = 1;
+    onChange({ ...spec, expr, vars: nv });
+  };
+  return (
+    <div className="space-y-1.5">
+      <label className="block text-[10px] text-plant-400">
+        {t('Transfer function (in s or jω)')}
+        <textarea
+          rows={2}
+          spellCheck={false}
+          className={cn(fieldCls, 'resize-y', view.error && 'border-signal-alarm/60')}
+          value={text}
+          placeholder="K_S*w_0^2/((jw)^2 + 2*D*w_0*jw + w_0^2)"
+          onChange={(e) => setExpr(e.target.value)}
+        />
+      </label>
+      {view.tex ? (
+        <div className="overflow-x-auto rounded border border-white/[0.06] bg-plant-950/40 px-2 py-1 text-[13px] text-plant-100">
+          <Tex math={`G(${view.usesJw ? 'j\\omega' : 's'}) = ${view.tex}`} />
+        </div>
+      ) : (
+        <p role="alert" className="text-[10px] text-signal-alarm">
+          {view.error}
+        </p>
+      )}
+      {view.params.length > 0 && (
+        <div className="grid grid-cols-3 gap-1">
+          {view.params.map((p) => (
+            <label key={p} className="text-[11px] text-plant-300">
+              <Tex math={paramTex(p)} />
+              <ConstInput ariaLabel={p} value={vars[p] ?? 1} onChange={(v) => onChange({ ...spec, vars: { ...vars, [p]: v } })} />
+            </label>
+          ))}
+        </div>
+      )}
+      <details className="text-[10px] leading-relaxed text-plant-500">
+        <summary className="cursor-pointer text-plant-400">{t('How to write formulas')}</summary>
+        <p>{t('Variable: s or jω (type jw, jω or j*w). Every other name is a parameter and gets its own field: K_S, T_A, w0 or w_0 (= ω₀), D, zeta (ζ), T_{v1}.')}</p>
+        <p>
+          {t('Operators: + − * / ^ and brackets; 2Ds or T s multiply without *, and 1/Ts means 1/(T·s). Decimal comma or point. Dead time: e^(-T_t*s). Parameter values may be fractions such as 2/3.')}
+        </p>
+        <p className="font-mono text-plant-400">K_R*(1 + T_v*jw) · 4/(s(1+2s)) · (1 - T_A jw)/(1 + T_A jw)</p>
+      </details>
+    </div>
+  );
+}
+
+export const ALL: BlockKind[] = ['P', 'I', 'PI', 'PD', 'PID', 'lead', 'PT1', 'PT2', 'PTn', 'IT1', 'PTt', 'D', 'custom', 'expr'];
 export function defaultsFor(kind: BlockKind): BlockSpec {
   const d: Record<BlockKind, BlockSpec> = {
     P: { kind, K: 1 },
@@ -102,6 +219,7 @@ export function defaultsFor(kind: BlockKind): BlockSpec {
     PTt: { kind, K: 1, T: 1, Tt: 0.5 },
     D: { kind, K: 1, T: 0.1 },
     custom: { kind, num: [1], den: [1, 1] },
+    expr: { kind, expr: 'K/(T*s + 1)', vars: { K: 1, T: 1 } },
   };
   return d[kind];
 }
