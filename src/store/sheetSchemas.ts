@@ -18,7 +18,7 @@ const small = (lo: number, hi: number) => num.min(lo).max(hi);
 // control simulator
 
 const blockSpec = z.object({
-  kind: z.enum(['P', 'I', 'PI', 'PD', 'PID', 'lead', 'PT1', 'PT2', 'PTn', 'IT1', 'PTt', 'D', 'custom']),
+  kind: z.enum(['P', 'I', 'PI', 'PD', 'PID', 'lead', 'PT1', 'PT2', 'PTn', 'IT1', 'PTt', 'D', 'custom', 'expr']),
   K: num.optional(),
   T: num.optional(),
   Ti: num.optional(),
@@ -30,6 +30,8 @@ const blockSpec = z.object({
   Tt: small(0, 1e6).optional(),
   num: z.array(num).max(30).optional(),
   den: z.array(num).max(30).optional(),
+  expr: z.string().max(500).optional(),
+  vars: z.record(z.string().max(40), num).optional(),
 });
 const simData = z.object({
   kind: z.enum(['source', 'sum', 'gain', 'tf', 'filter', 'sat', 'scope']),

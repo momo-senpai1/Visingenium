@@ -7,6 +7,9 @@ import { Tex } from '@/components/balance/Tex';
 import { SimCanvas, useSimulation } from '@/components/control/SimCanvas';
 import { SharedExamples, SheetManager } from '@/components/SheetManager';
 import { ALL, SpecEditor } from '@/components/control/SpecEditor';
+import { BlockGlyph } from '@/components/control/BlockGlyph';
+import { GlyphModeSwitch } from '@/components/control/GlyphModeSwitch';
+import { useGlyphMode } from '@/lib/glyph';
 import { LineChartBox } from '@/components/heat/charts';
 import { fieldCls, nf, Num } from '@/components/mechanics/common';
 import { Kpi, Notice } from '@/components/workbench/controls';
@@ -22,6 +25,8 @@ function Palette() {
   const load = useControlSim((s) => s.load);
   const clear = useControlSim((s) => s.clear);
   const snapshot = useControlSim((s) => s.snapshot);
+  const simFormula = useGlyphMode((s) => s.simFormula);
+  const setSimFormula = useGlyphMode((s) => s.setSimFormula);
   const loadSheet = useControlSim((s) => s.loadSheet);
   const onDragStart = (e: DragEvent, id: string) => {
     e.dataTransfer.setData(SIM_DND, id);
@@ -32,6 +37,13 @@ function Palette() {
       <div className="border-b border-white/[0.05] px-3 py-2.5">
         <p className="tag text-plant-400">{t('Blocks')}</p>
         <p className="mt-0.5 text-[10px] text-plant-500">{t('Drag in, then wire output → input')}</p>
+        <div className="mt-2 space-y-1.5">
+          <GlyphModeSwitch className="w-full" />
+          <label className="flex items-center gap-1.5 text-[10px] text-plant-400">
+            <input type="checkbox" checked={simFormula} onChange={(e) => setSimFormula(e.target.checked)} />
+            {t('Show the formula instead of the symbol in the blocks')}
+          </label>
+        </div>
       </div>
       <div className="space-y-2 p-2">
         {PRESETS.map((g) => (
@@ -43,8 +55,15 @@ function Palette() {
                   key={p.id}
                   draggable
                   onDragStart={(e) => onDragStart(e, p.id)}
-                  className="cursor-grab rounded-md border border-transparent px-2 py-1 text-xs text-plant-200 transition-colors hover:border-white/[0.06] hover:bg-white/[0.03] hover:text-signal-vapor active:cursor-grabbing"
+                  className="flex cursor-grab items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs text-plant-200 transition-colors hover:border-white/[0.06] hover:bg-white/[0.03] hover:text-signal-vapor active:cursor-grabbing"
                 >
+                  {p.data.kind === 'tf' && p.data.spec ? (
+                    <BlockGlyph spec={p.data.spec} width={26} height={18} />
+                  ) : p.data.kind === 'sat' ? (
+                    <BlockGlyph sat width={26} height={18} />
+                  ) : (
+                    <span className="w-[26px] shrink-0" />
+                  )}
                   {t(p.label)}
                 </li>
               ))}
@@ -61,11 +80,20 @@ function Palette() {
       <div className="space-y-1 border-t border-white/[0.05] p-3">
         <p className="tag mb-1 text-plant-400">{t('Examples')}</p>
         {Object.entries(SIM_EXAMPLES).map(([id, ex]) => (
-          <button key={id} type="button" onClick={() => load(id)} className="block w-full rounded border border-white/[0.08] px-2 py-1 text-left text-[11px] text-plant-200 hover:border-signal-vapor/40 hover:text-signal-vapor">
+          <button
+            key={id}
+            type="button"
+            onClick={() => load(id)}
+            className="block w-full rounded border border-white/[0.08] px-2 py-1 text-left text-[11px] text-plant-200 hover:border-signal-vapor/40 hover:text-signal-vapor"
+          >
             {t(ex.label)}
           </button>
         ))}
-        <button type="button" onClick={clear} className="block w-full rounded border border-white/[0.08] px-2 py-1 text-left text-[11px] text-plant-300 hover:border-signal-alarm/40 hover:text-signal-alarm">
+        <button
+          type="button"
+          onClick={clear}
+          className="block w-full rounded border border-white/[0.08] px-2 py-1 text-left text-[11px] text-plant-300 hover:border-signal-alarm/40 hover:text-signal-alarm"
+        >
           {t('Empty sheet')}
         </button>
       </div>
@@ -102,7 +130,11 @@ function BlockPanel({ n }: { n: SNode }) {
       <input aria-label={t('Name')} className={cn(fieldCls, 'font-sans')} value={d.name} onChange={(e) => set({ name: e.target.value })} />
       <div className="flex gap-2">
         {d.kind !== 'scope' && d.kind !== 'source' && (
-          <button type="button" onClick={() => set({ flip: !d.flip })} className="flex items-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[11px] text-plant-300 hover:text-signal-vapor">
+          <button
+            type="button"
+            onClick={() => set({ flip: !d.flip })}
+            className="flex items-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[11px] text-plant-300 hover:text-signal-vapor"
+          >
             <FlipHorizontal2 className="h-3 w-3" /> {t('Mirror')}
           </button>
         )}
@@ -267,7 +299,14 @@ function ScopeTab() {
   const describe = () =>
     blocks
       .filter((b) => b.data.kind === 'tf' || b.data.kind === 'gain')
-      .map((b) => (b.data.kind === 'gain' ? `${b.data.name}: K=${nf(b.data.K ?? 1, 3)}` : `${b.data.name}: ${Object.entries(b.data.spec ?? {}).filter(([k, v]) => k !== 'kind' && typeof v === 'number').map(([k, v]) => `${k}=${nf(v as number, 3)}`).join(' ')}`))
+      .map((b) =>
+        b.data.kind === 'gain'
+          ? `${b.data.name}: K=${nf(b.data.K ?? 1, 3)}`
+          : `${b.data.name}: ${Object.entries(b.data.spec ?? {})
+              .filter(([k, v]) => k !== 'kind' && typeof v === 'number')
+              .map(([k, v]) => `${k}=${nf(v as number, 3)}`)
+              .join(' ')}`,
+      )
       .join(' · ');
   return (
     <div className={cn('grid gap-3', r.scopes.length > 1 && 'xl:grid-cols-2')}>
@@ -281,7 +320,11 @@ function ScopeTab() {
             <div className="flex items-center gap-2">
               <p className="text-[11px] font-semibold text-plant-200">{sc.name}</p>
               {sc.traces.length > 0 && (
-                <button type="button" onClick={() => addPin(sc.id, { label: describe() || `#${old.length + 1}`, t: r.t, traces: sc.traces.slice(0, 1).map((tr) => ({ name: tr.name, data: tr.data })) })} className="flex items-center gap-1 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-300 hover:text-signal-vapor">
+                <button
+                  type="button"
+                  onClick={() => addPin(sc.id, { label: describe() || `#${old.length + 1}`, t: r.t, traces: sc.traces.slice(0, 1).map((tr) => ({ name: tr.name, data: tr.data })) })}
+                  className="flex items-center gap-1 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-300 hover:text-signal-vapor"
+                >
                   <Pin className="h-3 w-3" /> {t('Remember curve for comparison')}
                 </button>
               )}
@@ -297,9 +340,19 @@ function ScopeTab() {
                   series={[
                     ...old.map((pc, j) => {
                       const st = Math.max(1, Math.floor(pc.t.length / 800));
-                      return { name: `${pc.traces[0]!.name} (${t('remembered')} ${j + 1})`, data: pc.t.filter((_, i) => i % st === 0).map((tt, i) => ({ x: tt, y: pc.traces[0]!.data[i * st]! })), color: PIN_COLORS[j % 3], dashed: true };
+                      return {
+                        name: `${pc.traces[0]!.name} (${t('remembered')} ${j + 1})`,
+                        data: pc.t.filter((_, i) => i % st === 0).map((tt, i) => ({ x: tt, y: pc.traces[0]!.data[i * st]! })),
+                        color: PIN_COLORS[j % 3],
+                        dashed: true,
+                      };
                     }),
-                    ...sc.traces.map((tr, k) => ({ name: tr.name, data: r.t.filter((_, i) => i % step === 0).map((tt, i) => ({ x: tt, y: tr.data[i * step]! })), color: COLORS[k % 4], dashed: k === 1 })),
+                    ...sc.traces.map((tr, k) => ({
+                      name: tr.name,
+                      data: r.t.filter((_, i) => i % step === 0).map((tt, i) => ({ x: tt, y: tr.data[i * step]! })),
+                      color: COLORS[k % 4],
+                      dashed: k === 1,
+                    })),
                   ]}
                   xLabel="t [s]"
                   yLabel=""
@@ -343,11 +396,17 @@ function BodeTab() {
     const o: { id: string; label: string; open: boolean; tf: TF | null }[] = [];
     for (const b of blocks) {
       if (b.data.kind !== 'sum') continue;
-      const L = attempt(() => openLoopTF(blocks, wires, b.id), (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }));
+      const L = attempt(
+        () => openLoopTF(blocks, wires, b.id),
+        (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
+      );
       if (L.ok && L.T) o.push({ id: `L:${b.id}`, label: t('Open loop L (cut at {name})', { name: b.data.name }), open: true, tf: L.T });
     }
     if (src && out) {
-      const T = attempt(() => linearTF(blocks, wires, src.id, out.id), (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }));
+      const T = attempt(
+        () => linearTF(blocks, wires, src.id, out.id),
+        (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
+      );
       if (T.ok && T.T) o.push({ id: 'T', label: `${t('Transfer function')} ${src.data.name} → ${out.data.name}`, open: false, tf: T.T });
     }
     for (const b of blocks) if (isDyn(b.data) || b.data.kind === 'gain') o.push({ id: `G:${b.id}`, label: `${t('Block')} ${b.data.name}`, open: false, tf: blockG(b.data) });
@@ -357,7 +416,10 @@ function BodeTab() {
   const sel = (picked ?? [options.find((o) => o.open)?.id ?? options[0]?.id, options.find((o) => o.id === 'T')?.id].filter((x): x is string => !!x)).filter((id) => options.some((o) => o.id === id));
   const [hz, setHz] = useState(false);
   const curves = options.filter((o) => sel.includes(o.id) && o.tf);
-  const corners = curves.flatMap((c) => [...roots(c.tf!.den), ...roots(c.tf!.num)]).map((p) => Math.hypot(p.re, p.im)).filter((v) => v > 1e-9);
+  const corners = curves
+    .flatMap((c) => [...roots(c.tf!.den), ...roots(c.tf!.num)])
+    .map((p) => Math.hypot(p.re, p.im))
+    .filter((v) => v > 1e-9);
   const wMin = Math.max(1e-4, Math.min(1, ...corners) / 100);
   const wMax = Math.min(1e6, Math.max(1, ...corners) * 100);
   const data = curves.map((c) => ({ c, bd: bode(c.tf!, wMin, wMax, 400), mg: c.open ? margins(c.tf!, wMin, wMax) : null }));
@@ -385,7 +447,12 @@ function BodeTab() {
           <Kpi label={t('Phase margin')} value={n(loop.mg.pm, 1)} unit="°" sub={loop.mg.wc ? `${hz ? 'f_c' : 'ω_c'} = ${n(loop.mg.wc * k)}` : ''} />
           <Kpi label={t('Gain margin')} value={n(loop.mg.gm, 1)} unit="dB" sub={loop.mg.w180 ? `${hz ? 'f₁₈₀' : 'ω₁₈₀'} = ${n(loop.mg.w180 * k)}` : ''} />
           <Kpi label={t('Gain crossover ω_c')} value={n(loop.mg.wc)} unit="1/s" />
-          <Kpi label={t('Stability (Nyquist)')} value={loop.mg.pm !== null ? (loop.mg.pm > 0 && (loop.mg.gm === null || loop.mg.gm > 0) ? t('stable') : t('unstable')) : '–'} small sub={t('for a stable open loop')} />
+          <Kpi
+            label={t('Stability (Nyquist)')}
+            value={loop.mg.pm !== null ? (loop.mg.pm > 0 && (loop.mg.gm === null || loop.mg.gm > 0) ? t('stable') : t('unstable')) : '–'}
+            small
+            sub={t('for a stable open loop')}
+          />
         </div>
       )}
       {curves.length > 0 && (
@@ -415,7 +482,14 @@ function BodeTab() {
               <LineChartBox
                 series={[
                   { name: `${t('Nyquist')}: ${loop.c.label}`, data: loop.bd.filter((p) => Math.hypot(p.re, p.im) < 20).map((p) => ({ x: p.re, y: p.im })) },
-                  { name: t('critical point −1'), data: [{ x: -1, y: -0.08 }, { x: -1, y: 0.08 }], color: 'rgb(var(--sig-alarm))' },
+                  {
+                    name: t('critical point −1'),
+                    data: [
+                      { x: -1, y: -0.08 },
+                      { x: -1, y: 0.08 },
+                    ],
+                    color: 'rgb(var(--sig-alarm))',
+                  },
                 ]}
                 xLabel="Re"
                 yLabel="Im"
@@ -440,7 +514,10 @@ function pickSrcOut(blocks: ReturnType<typeof useSimulation>['blocks'], wires: R
   const sources = blocks.filter((b) => b.data.kind === 'source');
   const outs = blocks.filter((b) => hasOutput(b.data) && b.data.kind !== 'source');
   const src = sources.find((b) => b.id === settings.src) ?? sources[0];
-  const out = outs.find((b) => b.id === settings.out) ?? outs.find((b) => b.data.kind === 'tf' && !b.data.flip && wires.some((w) => w.source === b.id && blocks.find((x) => x.id === w.target)?.data.kind === 'sum')) ?? outs.at(-1);
+  const out =
+    outs.find((b) => b.id === settings.out) ??
+    outs.find((b) => b.data.kind === 'tf' && !b.data.flip && wires.some((w) => w.source === b.id && blocks.find((x) => x.id === w.target)?.data.kind === 'sum')) ??
+    outs.at(-1);
   return { sources, outs, src, out };
 }
 
@@ -449,7 +526,16 @@ function TFTab() {
   const settings = useControlSim((s) => s.settings);
   const setSettings = useControlSim((s) => s.setSettings);
   const { sources, outs, src, out } = pickSrcOut(blocks, wires, settings);
-  const lin = useMemo(() => (src && out ? attempt(() => linearTF(blocks, wires, src.id, out.id), (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] })) : null), [blocks, wires, src, out]);
+  const lin = useMemo(
+    () =>
+      src && out
+        ? attempt(
+            () => linearTF(blocks, wires, src.id, out.id),
+            (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
+          )
+        : null,
+    [blocks, wires, src, out],
+  );
   const T = lin?.T ?? null;
   const poles = useMemo(() => (T ? roots(T.den) : []), [T]);
   const stable = poles.every((p) => p.re < -1e-9);
@@ -539,7 +625,14 @@ function Results() {
             ['bode', 'Bode diagram'],
           ] as const
         ).map(([id, l]) => (
-          <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('rounded px-2.5 py-1 text-[11px] transition-colors', tab === id ? 'bg-signal-vapor/15 text-signal-vapor' : 'text-plant-300 hover:bg-white/[0.04]')}>
+          <button
+            key={id}
+            role="tab"
+            type="button"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn('rounded px-2.5 py-1 text-[11px] transition-colors', tab === id ? 'bg-signal-vapor/15 text-signal-vapor' : 'text-plant-300 hover:bg-white/[0.04]')}
+          >
             {t(l)}
           </button>
         ))}
@@ -552,7 +645,13 @@ function Results() {
           <Num ariaLabel={t('steps')} className="w-16" value={settings.steps} onChange={(v) => setSettings({ steps: v })} />
         </label>
         <span className="ml-auto pr-2 font-mono text-[10px]">
-          {r.ok ? <span className="text-signal-ok">{t('simulated')} · Δt = {nf(settings.tEnd / Math.max(100, settings.steps), 3)} s</span> : <span className="text-signal-alarm">{t('not simulated')}</span>}
+          {r.ok ? (
+            <span className="text-signal-ok">
+              {t('simulated')} · Δt = {nf(settings.tEnd / Math.max(100, settings.steps), 3)} s
+            </span>
+          ) : (
+            <span className="text-signal-alarm">{t('not simulated')}</span>
+          )}
         </span>
       </div>
       <div data-export="sim-results" className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
