@@ -457,12 +457,8 @@ export const DE: Record<string, string> = {
   'Play animations': 'Animationen abspielen',
   'Animation settings': 'Animationseinstellungen',
   Speed: 'Tempo',
-  'Animated backgrounds': 'Animierte Hintergründe',
   Everywhere: 'Überall',
-  'Start page only': 'Nur Startseite',
   Off: 'Aus',
-  'Move the mouse (or touch) over a background: the load follows it on the beam, the heat source in the temperature field, the cut-off frequency in the filter.':
-    'Maus (oder Finger) über einen Hintergrund bewegen: Die Last auf dem Balken folgt ihr, ebenso die Wärmequelle im Temperaturfeld und die Grenzfrequenz im Filter.',
   'Fluid mechanics': 'Strömungsmechanik',
   Cycles: 'Kreisprozesse',
   'upper limit for every cycle between T_L and T_H (temperatures in K)': 'Obergrenze für jeden Kreisprozess zwischen T_L und T_H (Temperaturen in K)',

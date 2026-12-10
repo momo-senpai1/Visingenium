@@ -5,7 +5,6 @@ import { Pane } from '@/components/Pane';
 import { SideNav } from '@/components/SideNav';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { routePath, SECTION_OF, SITE, useRoute, type Route } from '@/lib/route';
-import { SubjectBackdrop } from '@/components/bg/SubjectBackdrop';
 import { t, useLang } from '@/i18n';
 
 const FlowsheetPage = lazy(() => import('@/pages/FlowsheetPage'));
@@ -108,7 +107,6 @@ export default function App() {
   const workbench = WORKBENCH.includes(route);
   return (
       <div key={lang} className="relative flex h-full flex-col gap-2 p-2">
-        <SubjectBackdrop section={SECTION_OF(route)} />
         <AppHeader route={route} />
         <div className="flex min-h-0 flex-1 gap-2">
         {section && (
