@@ -5,8 +5,9 @@
  */
 
 import { feedback, mul, normalize, parallel, polyTex, pow, series, tf, tfTex, type TF } from './poly';
+import { exprTF } from './tfexpr';
 
-export type BlockKind = 'P' | 'I' | 'PI' | 'PD' | 'PID' | 'lead' | 'PT1' | 'PT2' | 'PTn' | 'IT1' | 'PTt' | 'D' | 'custom';
+export type BlockKind = 'P' | 'I' | 'PI' | 'PD' | 'PID' | 'lead' | 'PT1' | 'PT2' | 'PTn' | 'IT1' | 'PTt' | 'D' | 'custom' | 'expr';
 
 export interface BlockSpec {
   kind: BlockKind;
@@ -23,6 +24,9 @@ export interface BlockSpec {
   Tt?: number;
   num?: number[];
   den?: number[];
+  /** 'expr': the formula in s or jω, and the values of its parameters */
+  expr?: string;
+  vars?: Record<string, number>;
 }
 
 export const BLOCK_INFO: Record<BlockKind, { label: string; params: (keyof BlockSpec)[]; tex: string }> = {
@@ -39,6 +43,7 @@ export const BLOCK_INFO: Record<BlockKind, { label: string; params: (keyof Block
   PTt: { label: 'PT1 with dead time', params: ['K', 'T', 'Tt'], tex: '\\frac{K}{T s + 1}\\,e^{-T_t s}' },
   D: { label: 'D (differentiator, filtered)', params: ['K', 'T'], tex: '\\frac{K s}{T s + 1}' },
   custom: { label: 'Custom num/den', params: ['num', 'den'], tex: '\\frac{b(s)}{a(s)}' },
+  expr: { label: 'Formula (s or jω, own parameters)', params: [], tex: 'G(s)' },
 };
 
 export function blockTF(b: BlockSpec): TF {
@@ -86,6 +91,13 @@ export function blockTF(b: BlockSpec): TF {
       return tf([0, K], [1, T]);
     case 'custom':
       return tf(b.num?.length ? b.num : [1], b.den?.length ? b.den : [1]);
+    case 'expr':
+      // an invalid formula acts as 1; the editor shows the error
+      try {
+        return exprTF(b.expr ?? '1', b.vars ?? {});
+      } catch {
+        return tf([1], [1]);
+      }
   }
 }
 

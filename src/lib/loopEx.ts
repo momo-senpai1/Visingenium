@@ -6,7 +6,7 @@
  * main forward/feedback chain are added to F and H afterwards (series → delays add up).
  */
 
-import { reduceLoop, type BlockSpec, type LoopBlock, type LoopSpec } from '@/engine/control/loop';
+import { blockTF, reduceLoop, type BlockSpec, type LoopBlock, type LoopSpec } from '@/engine/control/loop';
 import { feedback, series, tf, type TF } from '@/engine/control/poly';
 
 /** extra fields the page stores on a block (ignored by the engine) */
@@ -45,8 +45,8 @@ const mapBlocks = (bs: LoopBlock[]) => {
 };
 
 /** true when a block uses one of the extras (for notices) */
-export const usesDelay = (loop: LoopSpec) =>
-  [...loop.forward, ...loop.feedback].some((b) => b.spec.kind === 'PTt' || (b.spec.kind === 'custom' && (b.spec.Tt ?? 0) > 0) || b.parallel?.kind === 'PTt' || b.local?.spec.kind === 'PTt');
+const hasDelay = (s: BlockSpec | null | undefined) => !!s && (s.kind === 'PTt' || (s.kind === 'custom' && (s.Tt ?? 0) > 0) || (s.kind === 'expr' && (blockTF(s).delay ?? 0) > 0));
+export const usesDelay = (loop: LoopSpec) => [...loop.forward, ...loop.feedback].some((b) => hasDelay(b.spec) || hasDelay(b.parallel) || hasDelay(b.local?.spec));
 
 export function reduceLoopEx(loop: LoopSpec) {
   const f = mapBlocks(loop.forward);

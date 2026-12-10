@@ -21,7 +21,10 @@ import { ExportMenu } from '@/components/ExportMenu';
 import { nf } from '@/components/mechanics/common';
 import { nInputs, type SimBlock, type SimBlockData, type SimResult, type SimWire } from '@/engine/control/blocksim';
 import { BLOCK_INFO } from '@/engine/control/loop';
+import { exprTex } from '@/engine/control/tfexpr';
 import { t } from '@/i18n';
+import { useGlyphMode } from '@/lib/glyph';
+import { BlockGlyph } from './BlockGlyph';
 import { runSimulation } from '@/lib/guard';
 import { cn } from '@/lib/utils';
 import { SIM_DND, useControlSim, type SNode } from '@/store/controlSimStore';
@@ -64,6 +67,14 @@ function WaveIcon({ wave }: { wave: SimBlockData['wave'] }) {
   );
 }
 
+/** LaTeX of a formula block for the canvas (G(s) when it does not parse) */
+const exprTexSafe = (src?: string) => {
+  try {
+    return exprTex(src ?? '1').tex;
+  } catch {
+    return 'G(s)';
+  }
+};
 const PARAM_SHORT: Record<string, string> = { K: 'K', T: 'T', Ti: 'Tᵢ', Td: 'T_d', zeta: 'D', n: 'n', alpha: 'α', Tt: 'Tₜ' };
 
 /** Handle positions (fractions of width/height) of a block's inputs. */
@@ -85,6 +96,7 @@ function inputSpots(d: SimBlockData): { pos: Position; x: number; y: number }[] 
 
 function BlockNode({ id, data: d, selected }: NodeProps<SNode>) {
   const sim = useSimulation();
+  const simFormula = useGlyphMode((s) => s.simFormula);
   const update = useUpdateNodeInternals();
   const [w, h] = SIZE[d.kind];
   const n = nInputs(d);
@@ -122,7 +134,13 @@ function BlockNode({ id, data: d, selected }: NodeProps<SNode>) {
     body = (
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 overflow-visible" style={{ transform: d.flip ? 'scaleX(-1)' : undefined }}>
         <path d={`M1 1L${w - 1} ${h / 2}L1 ${h - 1}Z`} className={cn('fill-plant-900', selected ? 'stroke-signal-liquid' : 'stroke-plant-300/70')} strokeWidth={1.2} />
-        <text x={w * 0.33} y={h / 2 + 4} textAnchor="middle" className="fill-plant-100 font-mono text-[11px]" style={{ transform: d.flip ? 'scaleX(-1)' : undefined, transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <text
+          x={w * 0.33}
+          y={h / 2 + 4}
+          textAnchor="middle"
+          className="fill-plant-100 font-mono text-[11px]"
+          style={{ transform: d.flip ? 'scaleX(-1)' : undefined, transformBox: 'fill-box', transformOrigin: 'center' }}
+        >
           {nf(d.K ?? 1, 3)}
         </text>
       </svg>
@@ -132,17 +150,32 @@ function BlockNode({ id, data: d, selected }: NodeProps<SNode>) {
     const info = BLOCK_INFO[s.kind];
     body = (
       <div className={cn(box, 'flex flex-col items-center justify-center rounded px-1 text-plant-100')}>
-        <div className="text-[11px] leading-none">
-          <Tex math={info.tex} />
-        </div>
+        {simFormula ? (
+          <div className="text-[11px] leading-none">
+            <Tex math={s.kind === 'expr' ? exprTexSafe(s.expr) : info.tex} />
+          </div>
+        ) : (
+          <BlockGlyph spec={s} width={50} height={32} />
+        )}
         <div className="mt-1 truncate font-mono text-[8px] text-plant-400">
-          {s.kind === 'custom' ? t('custom') : info.params.map((p) => `${PARAM_SHORT[p] ?? p}=${nf((s[p] as number) ?? 0, 3)}`).join(' ')}
+          {s.kind === 'custom'
+            ? t('custom')
+            : s.kind === 'expr'
+              ? Object.entries(s.vars ?? {})
+                  .map(([k, v]) => `${k}=${nf(v, 3)}`)
+                  .join(' ')
+              : info.params.map((p) => `${PARAM_SHORT[p] ?? p}=${nf((s[p] as number) ?? 0, 3)}`).join(' ')}
         </div>
       </div>
     );
   } else if (d.kind === 'filter') {
     const ft = d.ftype ?? 'lowpass';
-    const curve: Record<string, string> = { lowpass: 'M3 8H18Q24 8 30 22H37', highpass: 'M3 22H10Q16 8 22 8H37', bandpass: 'M3 22Q12 22 16 8H24Q28 22 37 22', bandstop: 'M3 8H14Q18 8 20 22Q22 8 26 8H37' };
+    const curve: Record<string, string> = {
+      lowpass: 'M3 8H18Q24 8 30 22H37',
+      highpass: 'M3 22H10Q16 8 22 8H37',
+      bandpass: 'M3 22Q12 22 16 8H24Q28 22 37 22',
+      bandstop: 'M3 8H14Q18 8 20 22Q22 8 26 8H37',
+    };
     const AP: Record<string, string> = { butterworth: 'Butterworth', chebyshev: 'Chebyshev', bessel: 'Bessel' };
     body = (
       <div className={cn(box, 'flex flex-col items-center justify-center rounded px-1')}>
@@ -186,12 +219,32 @@ function BlockNode({ id, data: d, selected }: NodeProps<SNode>) {
     <div className="relative" style={{ width: w, height: h }}>
       {body}
       {spots.map((s, k) => (
-        <Handle key={k} type="target" id={`in${k}`} position={s.pos} className="!h-2 !w-2 !border-plant-300 !bg-plant-950" style={{ left: s.x * w, top: s.y * h, right: 'auto', bottom: 'auto', transform: 'translate(-50%,-50%)' }} />
+        <Handle
+          key={k}
+          type="target"
+          id={`in${k}`}
+          position={s.pos}
+          className="!h-2 !w-2 !border-plant-300 !bg-plant-950"
+          style={{ left: s.x * w, top: s.y * h, right: 'auto', bottom: 'auto', transform: 'translate(-50%,-50%)' }}
+        />
       ))}
       {d.kind !== 'scope' && (
-        <Handle type="source" id="out" position={outPos} className="!h-2 !w-2 !border-signal-vapor !bg-signal-vapor" style={{ left: d.flip ? 0 : w, top: h / 2, right: 'auto', bottom: 'auto', transform: 'translate(-50%,-50%)' }} />
+        <Handle
+          type="source"
+          id="out"
+          position={outPos}
+          className="!h-2 !w-2 !border-signal-vapor !bg-signal-vapor"
+          style={{ left: d.flip ? 0 : w, top: h / 2, right: 'auto', bottom: 'auto', transform: 'translate(-50%,-50%)' }}
+        />
       )}
-      <div className={cn('pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-semibold text-plant-200', d.kind === 'sum' ? 'top-full mt-3' : 'top-full mt-0.5')}>{d.name}</div>
+      <div
+        className={cn(
+          'pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-semibold text-plant-200',
+          d.kind === 'sum' ? 'top-full mt-3' : 'top-full mt-0.5',
+        )}
+      >
+        {d.name}
+      </div>
     </div>
   );
 }
