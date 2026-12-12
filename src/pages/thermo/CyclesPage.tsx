@@ -1,3 +1,4 @@
+import { Link } from '@/components/Link';
 import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useRef } from 'react';
 import { create } from 'zustand';
@@ -8,7 +9,6 @@ import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { AIR, carnot, diesel, gasP, gasS, joule, otto, rankine, waterDome, waterIsobarLine, type CycleResult, type Path } from '@/engine/thermo/cycles';
 import { psat, pressureTS, satT } from '@/engine/thermo/steam';
 import { t } from '@/i18n';
-import { navigate } from '@/lib/route';
 import { cn } from '@/lib/utils';
 
 type Kind = 'carnot' | 'rankine' | 'joule' | 'otto' | 'diesel';
@@ -279,9 +279,9 @@ export default function CyclesPage() {
                 <NumRow label={t('Turbine efficiency η_T')} value={s.retaT} onChange={(v) => s.set({ retaT: v })} />
                 <NumRow label={t('Pump efficiency η_P')} value={s.retaP} onChange={(v) => s.set({ retaP: v })} />
                 <NumRow label={t('Flue gas temperature')} unit="°C" value={s.rTsrc} onChange={(v) => s.set({ rTsrc: v })} />
-                <button type="button" onClick={() => navigate('steam')} className="text-[11px] text-signal-liquid hover:underline">
+                <Link route="steam" className="text-[11px] text-signal-liquid hover:underline">
                   {t('Look up a state in the steam table')} →
-                </button>
+                </Link>
               </>
             )}
             {s.kind === 'joule' && (

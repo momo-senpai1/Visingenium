@@ -1,5 +1,5 @@
+import { Link } from '@/components/Link';
 import { EQUIPMENT, equipmentFor, TOPICS, type Equipment, type Topic } from '@/content/equipment';
-import { navigate } from '@/lib/route';
 import { Schematic } from './Schematic';
 import { t as tr } from '@/i18n';
 
@@ -35,13 +35,13 @@ export function EquipmentCard({ e, compact = false }: { e: Equipment; compact?: 
         ))}
       </ul>
       {e.tryIt && (
-        <button
-          type="button"
-          onClick={() => navigate(e.tryIt!.route, e.tryIt!.query)}
+        <Link
+          route={e.tryIt.route}
+          query={e.tryIt.query}
           className="mt-auto self-start text-[11px] text-signal-liquid hover:underline"
         >
           {tr(e.tryIt.label)} →
-        </button>
+        </Link>
       )}
     </article>
   );

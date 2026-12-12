@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { SceneId } from '@/components/bg/scenes';
-import { NAV } from '@/components/AppHeader';
+import { TopicInfo } from '@/components/InfoPopup';
+import { Link } from '@/components/Link';
 import { LaptopHero } from '@/components/home/LaptopHero';
+import { topicsOf } from '@/content/nav';
 import { MODULE_TEXT } from '@/content/modules';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
-import { navigate, type Section } from '@/lib/route';
+import { type Section } from '@/lib/route';
 
 interface Area {
   id: Section;
@@ -69,7 +71,7 @@ const AREAS: Area[] = [
 export default function HomePage() {
   const [active, setActive] = useState<Section>('thermal');
   const area = AREAS.find((a) => a.id === active)!;
-  const topics = NAV[active].flatMap((n) => ('items' in n ? n.items : [n]));
+  const topics = topicsOf(active);
   // the laptop shows the subject pointed at, else the clicked one, else the logo
   const [preview, setPreview] = useState<SceneId | null>(null);
   const [pinned, setPinned] = useState<SceneId | null>(null);
@@ -126,16 +128,16 @@ export default function HomePage() {
             {topics.map((m) => {
               const short = MODULE_TEXT[m.route]?.short;
               return (
-                <li key={m.route}>
-                  <button
-                    type="button"
+                <li key={m.route} className="flex items-center rounded-full border border-white/[0.14] transition-colors hover:border-white/[0.4]">
+                  <Link
+                    route={m.route}
                     title={short && t(short)}
-                    onClick={() => navigate(m.route)}
-                    className="group flex items-center gap-1.5 rounded-full border border-white/[0.14] px-4 py-2 text-[13px] text-plant-100 transition-colors hover:border-white/[0.4]"
+                    className="group flex items-center gap-1.5 rounded-full py-2 pl-4 pr-1.5 text-[13px] text-plant-100"
                   >
                     {t(m.label)}
                     <ArrowRight className="h-3.5 w-3.5 text-plant-500 transition-transform group-hover:translate-x-0.5" />
-                  </button>
+                  </Link>
+                  <TopicInfo route={m.route} label={m.label} className="mr-2 text-plant-400" />
                 </li>
               );
             })}
@@ -153,12 +155,12 @@ export default function HomePage() {
           {t('Third-party licenses')}
         </a>
         <span>{t('No cookies · your work stays in your browser')}</span>
-        <button type="button" onClick={() => navigate('about')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+        <Link route="about" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
           {t('About')}
-        </button>
-        <button type="button" onClick={() => navigate('privacy')} className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+        </Link>
+        <Link route="privacy" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
           {t('Privacy')}
-        </button>
+        </Link>
       </footer>
     </div>
   );

@@ -1,3 +1,4 @@
+import { Link } from '@/components/Link';
 import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
@@ -9,7 +10,7 @@ import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { DEFAULT_PLANT, ratePlant, rateLoop, simc, type PlantSpec } from '@/engine/pilotPlant';
 import { yFromAlpha } from '@/engine/thermodynamics';
 import { t } from '@/i18n';
-import { navigate, type Route } from '@/lib/route';
+import { type Route } from '@/lib/route';
 
 type View = 'process' | 'thermo' | 'electric' | 'control';
 
@@ -22,9 +23,9 @@ function Links({ items }: { items: { route: Route; label: string }[] }) {
     <div className="flex flex-wrap items-center gap-2 text-[11px] text-plant-400">
       <span>{t('Learn the background:')}</span>
       {items.map((i) => (
-        <button key={i.route} type="button" onClick={() => navigate(i.route)} className="rounded-full border border-white/[0.1] px-2.5 py-0.5 text-plant-200 hover:border-white/[0.3] hover:text-plant-100">
+        <Link key={i.route} route={i.route} className="rounded-full border border-white/[0.1] px-2.5 py-0.5 text-plant-200 hover:border-white/[0.3] hover:text-plant-100">
           {t(i.label)}
-        </button>
+        </Link>
       ))}
     </div>
   );

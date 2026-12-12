@@ -1,5 +1,5 @@
+import { Link } from '@/components/Link';
 import { t } from '@/i18n';
-import { navigate } from '@/lib/route';
 
 export default function PrivacyPage() {
   const P = ({ children }: { children: string }) => <p className="text-sm leading-relaxed text-plant-300">{t(children)}</p>;
@@ -27,9 +27,9 @@ export default function PrivacyPage() {
         <h2 className="text-sm font-semibold text-plant-100">{t('Your data, your control')}</h2>
         <P>Clearing the browser data for this site deletes everything stored locally — export sheets you want to keep ("My sheets" → "Export file").</P>
       </section>
-      <button type="button" onClick={() => navigate('home')} className="text-sm text-signal-liquid hover:underline">
+      <Link route="home" className="text-sm text-signal-liquid hover:underline">
         ← {t('Back to the start page')}
-      </button>
+      </Link>
     </div>
   );
 }

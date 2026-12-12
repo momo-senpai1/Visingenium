@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { PAGES, renderPage } from './src/content/prerender';
 
 /**
  * Content Security Policy for the production build: scripts only from this site, no inline
@@ -66,13 +67,31 @@ const spaFallback = (): Plugin => ({
   },
 });
 
+/**
+ * One HTML file per page (dist/beam/index.html) with its own title, description, text and links.
+ * Runs after spaFallback, so 404.html stays the empty app shell.
+ */
+const prerender = (): Plugin => ({
+  name: 'prerender',
+  apply: 'build',
+  closeBundle() {
+    if (!fs.existsSync('dist/index.html')) return;
+    const template = fs.readFileSync('dist/index.html', 'utf8');
+    for (const route of PAGES) {
+      const dir = route === 'home' ? 'dist' : `dist/${route}`;
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(`${dir}/index.html`, renderPage(template, route, base, 'https://www.visingenium.de'));
+    }
+  },
+});
+
 // GitHub Pages serves the site from /<repo>/ — the deploy workflow passes it in VITE_BASE.
 const base = process.env.VITE_BASE ? `${process.env.VITE_BASE.replace(/\/$/, '')}/` : '/';
 
 export default defineConfig({
   base,
   // the custom JSX runtime (src/lib/mathjsx) is app code: a root-relative path keeps Vite from pre-bundling it as a dependency
-  plugins: [react({ jsxImportSource: '/src/lib/mathjsx' }), csp(), thirdPartyLicenses(), spaFallback()],
+  plugins: [react({ jsxImportSource: '/src/lib/mathjsx' }), csp(), thirdPartyLicenses(), spaFallback(), prerender()],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   build: {
     // jsPDF (loaded only for the PDF export) is the largest chunk

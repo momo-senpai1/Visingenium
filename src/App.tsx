@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { AppHeader, NAV } from '@/components/AppHeader';
+import { AppHeader } from '@/components/AppHeader';
 import { Pane } from '@/components/Pane';
 import { SideNav } from '@/components/SideNav';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { pageMeta } from '@/content/pages';
 import { routePath, SECTION_OF, SITE, useRoute, type Route } from '@/lib/route';
 import { t, useLang } from '@/i18n';
 
@@ -81,19 +82,12 @@ const MECH_PAGES: Partial<Record<Route, LazyExoticComponent<ComponentType>>> = {
 /** pages with their own side panels: the sidebar starts closed there to leave room */
 const WORKBENCH: readonly Route[] = ['flowsheet', 'circuits', 'control-sim'];
 
-const PAGE_TITLE: Partial<Record<Route, string>> = { about: 'About', contact: 'Contact', privacy: 'Privacy' };
-const NAV_LABEL = new Map<Route, string>(
-  Object.values(NAV)
-    .flat()
-    .flatMap((n) => ('items' in n ? n.items : [n]))
-    .map((n) => [n.route, n.label]),
-);
-
-/** Each page gets its own title and canonical address (otherwise every page would claim to be the home page). */
+/** Title, description and canonical address follow the page when it changes without a reload. */
 function useDocumentMeta(route: Route) {
   useEffect(() => {
-    const label = PAGE_TITLE[route] ?? NAV_LABEL.get(route);
-    document.title = route === 'home' || !label ? 'Visingenium – Engineering Simulators in Your Browser' : `${label} – Visingenium`;
+    const { title, description } = pageMeta(route);
+    document.title = title;
+    document.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href', `${SITE}${routePath(route)}`);
   }, [route]);
 }
@@ -107,7 +101,7 @@ export default function App() {
   const workbench = WORKBENCH.includes(route);
   return (
       <div key={lang} className="relative flex h-full flex-col gap-2 p-2">
-        <AppHeader route={route} />
+        <AppHeader route={route} workbench={workbench} />
         <div className="flex min-h-0 flex-1 gap-2">
         {section && (
           <div className="hidden xl:contents">
@@ -117,6 +111,8 @@ export default function App() {
           </div>
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* the panels carry no page heading of their own */}
+        {section && <h1 className="sr-only">{t(pageMeta(route).heading)}</h1>}
         <ErrorBoundary resetKey={route}>
           {route === 'flowsheet' ? (
             <Suspense fallback={<div className="glass flex-1 animate-pulse" aria-busy="true" />}>

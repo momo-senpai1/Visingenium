@@ -3,140 +3,18 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 const FlowsheetStatus = lazy(() => import('@/components/FlowsheetStatus'));
 import { cn } from '@/lib/utils';
+import { inInfoPopup, TopicInfo } from '@/components/InfoPopup';
 import { SiteMenu } from '@/components/SiteMenu';
 import { SiteSearch } from '@/components/SiteSearch';
-import { navigate, SECTION_OF, type Route, type Section } from '@/lib/route';
+import { Link } from '@/components/Link';
+import { NAV, SECTIONS, topicsOf, type NavGroup } from '@/content/nav';
+import { SECTION_OF, type Route, type Section } from '@/lib/route';
 import { useTheme } from '@/lib/theme';
 import { LANGS, t, useLang } from '@/i18n';
 
-export type NavItem = { route: Route; label: string };
-export type NavGroup = { label: string; items: NavItem[] };
-export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
-  thermal: [
-    { route: 'flowsheet', label: 'Flowsheet' },
-    {
-      label: 'Distillation',
-      items: [
-        { route: 'mccabe-thiele', label: 'McCabe–Thiele' },
-        { route: 'batch', label: 'Batch distillation' },
-        { route: 'distillation-lines', label: 'Distillation lines' },
-      ],
-    },
-    { route: 'extraction', label: 'Extraction' },
-    { route: 'absorption', label: 'Absorption' },
-    { route: 'evaporation', label: 'Evaporation' },
-    { route: 'crystallization', label: 'Crystallization' },
-    { route: 'drying', label: 'Drying' },
-  ],
-  heat: [
-    { route: 'conduction', label: 'Conduction' },
-    { route: 'fin', label: 'Fin / rod' },
-    { route: 'transient', label: 'Transient' },
-    { route: 'convection', label: 'Convection' },
-    { route: 'radiation', label: 'Radiation' },
-    { route: 'exchanger', label: 'Heat exchanger' },
-    { route: 'diffusion', label: 'Mass transfer' },
-  ],
-  circuits: [
-    { route: 'circuits', label: 'Circuit simulator' },
-    {
-      label: 'DC basics',
-      items: [
-        { route: 'ee-ohm', label: 'Ohm & Kirchhoff' },
-        { route: 'ee-divider', label: 'Divider & bridge' },
-        { route: 'ee-rc', label: 'RC & RL switching' },
-      ],
-    },
-    {
-      label: 'AC',
-      items: [
-        { route: 'ee-phasor', label: 'AC & phasors' },
-        { route: 'ee-rlc', label: 'Resonant circuit' },
-        { route: 'ee-power', label: 'AC power' },
-        { route: 'ee-3phase', label: 'Three-phase' },
-        { route: 'ee-transformer', label: 'Transformer' },
-      ],
-    },
-    {
-      label: 'Electronics & machines',
-      items: [
-        { route: 'ee-diode', label: 'Diode & rectifier' },
-        { route: 'ee-transistor', label: 'Transistor' },
-        { route: 'ee-motor', label: 'Induction motor' },
-      ],
-    },
-  ],
-  mechanics: [
-    {
-      label: 'Statics',
-      items: [
-        { route: 'mech-forces', label: 'Force systems' },
-        { route: 'beam', label: 'Beam' },
-        { route: 'truss', label: 'Truss' },
-        { route: 'mech-centroid', label: 'Centroid & area moments' },
-        { route: 'mech-friction', label: 'Friction' },
-        { route: 'mech-virtual-work', label: 'Virtual work' },
-      ],
-    },
-    {
-      label: 'Strength of materials',
-      items: [
-        { route: 'mech-stress', label: "Stress & Mohr's circle" },
-        { route: 'mech-bar', label: 'Tension & compression' },
-        { route: 'torsion', label: 'Shaft & torsion' },
-        { route: 'mech-thinwalled', label: 'Thin-walled profiles' },
-        { route: 'mech-energy', label: 'Energy methods' },
-        { route: 'mech-buckling', label: 'Buckling' },
-      ],
-    },
-    {
-      label: 'Dynamics',
-      items: [
-        { route: 'mech-kinematics', label: 'Particle kinematics' },
-        { route: 'mech-rigid', label: 'Rigid-body kinematics' },
-        { route: 'mech-kinetics', label: 'Kinetics & rolling' },
-        { route: 'mech-impact', label: 'Impact' },
-        { route: 'mech-vibration', label: 'Vibrations' },
-      ],
-    },
-  ],
-  control: [
-    { route: 'control-sim', label: 'Simulator' },
-    { route: 'control', label: 'Control loop' },
-    { route: 'bode', label: 'Bode diagram' },
-    { route: 'filters', label: 'Filters' },
-    { route: 'kalman', label: 'Kalman filter' },
-    { route: 'fourier', label: 'Fourier / FFT' },
-  ],
-  thermo: [
-    { route: 'cycles', label: 'Cycles (T,s / p,v)' },
-    { route: 'steam', label: 'Water and steam' },
-    { route: 'realgas', label: 'Real gases' },
-    { route: 'mixtures', label: 'Mixtures' },
-    { route: 'humidair', label: 'Humid air (h,x)' },
-  ],
-  fluid: [{ route: 'pipe', label: 'Pipe flow & Bernoulli' }],
-  tools: [
-    { route: 'pilot-plant', label: 'Pilot plant' },
-    { route: 'formulas', label: 'Formula collection' },
-    { route: 'units', label: 'Unit converter' },
-  ],
-};
-
-export const SECTIONS: { id: Section; label: string; home: Route }[] = [
-  { id: 'thermal', label: 'Thermal Separation', home: 'flowsheet' },
-  { id: 'heat', label: 'Heat & Mass Transfer', home: 'conduction' },
-  { id: 'circuits', label: 'Electrical Circuits', home: 'circuits' },
-  { id: 'mechanics', label: 'Technical Mechanics', home: 'mech-forces' },
-  { id: 'control', label: 'Control Engineering', home: 'control-sim' },
-  { id: 'thermo', label: 'Thermodynamics', home: 'cycles' },
-  { id: 'fluid', label: 'Fluid Mechanics', home: 'pipe' },
-  { id: 'tools', label: 'Tools', home: 'pilot-plant' },
-];
-
 const tab = (active: boolean) =>
   cn(
-    'whitespace-nowrap rounded px-2.5 py-1 text-[11px] transition-colors',
+    'inline-block whitespace-nowrap rounded px-2.5 py-1 text-[11px] transition-colors',
     active
       ? 'bg-signal-liquid/15 text-signal-liquid shadow-[inset_0_0_0_1px_rgb(var(--sig-liquid)/0.35)]'
       : 'text-plant-300 hover:bg-white/[0.04] hover:text-plant-100',
@@ -148,7 +26,7 @@ function useDropdown() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const down = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as globalThis.Node) && setOpen(false);
+    const down = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as globalThis.Node) && !inInfoPopup(e.target) && setOpen(false);
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('pointerdown', down);
     document.addEventListener('keydown', key);
@@ -171,18 +49,17 @@ function Group({ g, route }: { g: NavGroup; route: Route }) {
       {open && (
         <div role="menu" className="glass absolute left-0 top-full z-50 mt-1 shadow-lg min-w-[190px] max-h-[70vh] overflow-y-auto !bg-plant-900/95 p-1">
           {g.items.map((i) => (
-            <button
-              key={i.route}
-              role="menuitem"
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                navigate(i.route);
-              }}
-              className={cn('block w-full rounded px-2.5 py-1.5 text-left text-[11px]', i.route === route ? 'text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.05]')}
-            >
-              {t(i.label)}
-            </button>
+            <div key={i.route} role="none" className="flex items-center">
+              <Link
+                route={i.route}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={cn('block min-w-0 flex-1 rounded px-2.5 py-1.5 text-left text-[11px]', i.route === route ? 'text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.05]')}
+              >
+                {t(i.label)}
+              </Link>
+              <TopicInfo route={i.route} label={i.label} />
+            </div>
           ))}
         </div>
       )}
@@ -190,14 +67,15 @@ function Group({ g, route }: { g: NavGroup; route: Route }) {
   );
 }
 
-export function AppHeader({ route }: { route: Route }) {
+export function AppHeader({ route, workbench = false }: { route: Route; workbench?: boolean }) {
   const section = SECTION_OF(route);
+  const current = section && topicsOf(section).find((i) => i.route === route);
   return (
     <header className="glass relative z-30 flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1">
-      <button type="button" onClick={() => navigate('home')} className="flex shrink-0 items-center gap-2.5" aria-label={t('Visingenium — home')}>
+      <Link route="home" className="flex shrink-0 items-center gap-2.5" aria-label={t('Visingenium — home')}>
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-7 w-auto dark:brightness-[1.9] dark:saturate-[1.15]" draggable={false} />
         <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-plant-100">Visingenium</span>
-      </button>
+      </Link>
       {section && <SectionMenu section={section} />}
       <nav aria-label={t('Modules')} className="hidden min-w-0 flex-wrap items-center gap-0.5 md:flex xl:hidden">
         {section &&
@@ -205,18 +83,20 @@ export function AppHeader({ route }: { route: Route }) {
             'items' in n ? (
               <Group key={n.label} g={n} route={route} />
             ) : (
-              <button key={n.route} type="button" onClick={() => navigate(n.route)} aria-current={route === n.route ? 'page' : undefined} className={tab(route === n.route)}>
+              <Link key={n.route} route={n.route} aria-current={route === n.route ? 'page' : undefined} className={tab(route === n.route)}>
                 {t(n.label)}
-              </button>
+              </Link>
             ),
           )}
       </nav>
 
       {section && (
         <div className="md:hidden">
-          <Group g={{ label: 'Topics', items: NAV[section].flatMap((n) => ('items' in n ? n.items : [n])) }} route={route} />
+          <Group g={{ label: 'Topics', items: topicsOf(section) }} route={route} />
         </div>
       )}
+      {/* the topic list beside the page has its own symbols; it is missing on smaller screens and folded on the workbench pages */}
+      {current && <TopicInfo route={route} label={current.label} className={cn('-ml-3', !workbench && 'xl:hidden')} />}
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
         <SiteSearch />
@@ -252,18 +132,15 @@ function SectionMenu({ section }: { section: Section }) {
       {open && (
         <div role="menu" className="glass absolute left-0 top-full z-50 mt-1 shadow-lg min-w-[200px] !bg-plant-900/95 p-1">
           {SECTIONS.map((s) => (
-            <button
+            <Link
               key={s.id}
+              route={s.home}
               role="menuitem"
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                navigate(s.home);
-              }}
+              onClick={() => setOpen(false)}
               className={cn('block w-full rounded px-2.5 py-1.5 text-left text-[11px]', s.id === section ? 'text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.05]')}
             >
               {t(s.label)}
-            </button>
+            </Link>
           ))}
         </div>
       )}

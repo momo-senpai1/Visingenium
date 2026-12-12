@@ -1,20 +1,15 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
+import { InfoPopup } from '@/components/InfoPopup';
 import { MathText } from '@/components/MathText';
 
-/** Background reading folded away: one line until opened, so the page stays calm. */
+/** Background reading behind an “i”: opens in a small popup, so the page stays calm and nothing moves. */
 export function Hint({ children, label = 'About this topic', className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <details className={cn('group mb-2 text-[11px] text-plant-400', className)}>
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10px] text-plant-500 hover:text-signal-liquid [&::-webkit-details-marker]:hidden">
-        <span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-current font-mono text-[8px]">i</span>
-        {t(label)}
-      </summary>
-      <div className="mt-1.5 space-y-2 leading-relaxed">
-        <MathText>{children}</MathText>
-      </div>
-    </details>
+    <div className={cn('mb-2 flex', className)}>
+      <InfoPopup label={t(label)}>{children}</InfoPopup>
+    </div>
   );
 }
 
