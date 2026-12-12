@@ -1,9 +1,10 @@
+import { Link } from '@/components/Link';
 import { ArrowRight, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { FORMULAS, type Formula } from '@/lib/formulas';
 import { t } from '@/i18n';
-import { navigate, type Route } from '@/lib/route';
+import { type Route } from '@/lib/route';
 import { cn } from '@/lib/utils';
 
 const SUBJECTS: Formula['subject'][] = ['Thermal separation', 'Heat & mass transfer', 'Thermodynamics', 'Fluid mechanics', 'Electrical circuits', 'Control engineering', 'Mechanics'];
@@ -44,9 +45,9 @@ export default function FormulasPage() {
                     <p className="text-[12px] font-medium text-plant-100">{t(f.name)}</p>
                   </div>
                   {f.route && (
-                    <button type="button" onClick={() => navigate(f.route as Route)} title={t('Open the simulator')} className="flex shrink-0 items-center gap-1 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-400 hover:text-signal-liquid">
+                    <Link route={f.route as Route} title={t('Open the simulator')} className="flex shrink-0 items-center gap-1 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-400 hover:text-signal-liquid">
                       {t('Try it')} <ArrowRight className="h-3 w-3" />
-                    </button>
+                    </Link>
                   )}
                 </div>
                 <div className="overflow-x-auto text-[13px] text-plant-100">

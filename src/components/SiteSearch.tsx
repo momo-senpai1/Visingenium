@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { NAV, SECTIONS } from '@/components/AppHeader';
+import { Link } from '@/components/Link';
+import { SECTIONS, topicsOf } from '@/content/nav';
 import { MODULE_TEXT } from '@/content/modules';
 import type { Formula } from '@/lib/formulas';
 import { navigate, type Route } from '@/lib/route';
@@ -43,7 +44,7 @@ export function SiteSearch() {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     const modules: Hit[] = SECTIONS.flatMap((s) =>
-      NAV[s.id].flatMap((n) => ('items' in n ? n.items : [n])).map((m) => {
+      topicsOf(s.id).map((m) => {
         const x = MODULE_TEXT[m.route];
         return { key: m.route, title: t(m.label), sub: t(s.label), route: m.route, text: `${t(m.label)} ${m.label} ${x ? `${t(x.short)} ${t(x.info)} ${x.short} ${x.info}` : ''}` };
       }),
@@ -55,11 +56,10 @@ export function SiteSearch() {
     return [...modules.filter(match).sort((a, b) => rank(a) - rank(b)).slice(0, 8), ...found.filter(match).sort((a, b) => rank(a) - rank(b)).slice(0, 6)];
   }, [q, formulas]);
 
-  const go = (h: Hit) => {
+  const close = () => {
     setOpen(false);
     setQ('');
     input.current?.blur();
-    navigate(h.route);
   };
 
   const keys = (e: KeyboardEvent) => {
@@ -69,7 +69,11 @@ export function SiteSearch() {
     } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
       e.preventDefault();
       setAt((a) => (a + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length);
-    } else if (e.key === 'Enter' && hits[at]) go(hits[at]);
+    } else if (e.key === 'Enter' && hits[at]) {
+      const { route } = hits[at];
+      close();
+      navigate(route);
+    }
   };
 
   return (
@@ -93,14 +97,14 @@ export function SiteSearch() {
         />
       </label>
       {open && q.trim() && (
-        <ul className="glass absolute right-0 top-full z-50 mt-1 max-h-[60vh] w-[min(20rem,80vw)] overflow-y-auto !bg-plant-900 p-1 shadow-lg">
+        <ul onMouseDown={(e) => e.preventDefault() /* keeps the focus in the box, so the list stays open for the click */} className="glass absolute right-0 top-full z-50 mt-1 max-h-[60vh] w-[min(20rem,80vw)] overflow-y-auto !bg-plant-900 p-1 shadow-lg">
           {!hits.length && <li className="px-2 py-2 text-[12px] text-plant-400">{t('No results.')}</li>}
           {hits.map((h, i) => (
             <li key={h.key}>
-              <button type="button" onClick={() => go(h)} onMouseEnter={() => setAt(i)} className={cn('block w-full rounded px-2 py-1.5 text-left', i === at && 'bg-signal-liquid/15')}>
+              <Link route={h.route} onClick={close} onMouseEnter={() => setAt(i)} className={cn('block w-full rounded px-2 py-1.5 text-left', i === at && 'bg-signal-liquid/15')}>
                 <span className="block text-[12px] text-plant-100">{h.title}</span>
                 <span className="block text-[10px] text-plant-400">{h.sub}</span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>

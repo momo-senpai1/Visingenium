@@ -37,7 +37,7 @@ export default function UnitsPage() {
         ))}
       </nav>
       <section className="glass space-y-3 p-4">
-        <h1 className="text-sm font-semibold text-plant-100">{t(q.label)}</h1>
+        <h2 className="text-sm font-semibold text-plant-100">{t(q.label)}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <input aria-label={t('Value')} className={cn(fieldCls, 'w-40 text-[13px]')} value={text} onChange={(e) => setText(e.target.value)} />
           <select aria-label={t('From unit')} className={cn(fieldCls, 'w-48 text-[13px]')} value={fromU.id} onChange={(e) => setFrom(e.target.value)}>

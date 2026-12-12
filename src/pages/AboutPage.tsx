@@ -1,5 +1,5 @@
+import { Link } from '@/components/Link';
 import { t } from '@/i18n';
-import { navigate } from '@/lib/route';
 
 /** First name shown under "Who I am" (empty: the greeting is left out). */
 const NAME = '';
@@ -27,12 +27,12 @@ export default function AboutPage() {
         <P>It is free and runs completely in your browser: no account, no installation, and everything you build stays on your device.</P>
       </section>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="button" onClick={() => navigate('contact')} className="rounded-full bg-plant-100 px-5 py-2 text-sm font-semibold text-plant-950">
+        <Link route="contact" className="inline-block rounded-full bg-plant-100 px-5 py-2 text-sm font-semibold text-plant-950">
           {t('Contact')}
-        </button>
-        <button type="button" onClick={() => navigate('home')} className="text-sm text-signal-liquid hover:underline">
+        </Link>
+        <Link route="home" className="text-sm text-signal-liquid hover:underline">
           ← {t('Back to the start page')}
-        </button>
+        </Link>
       </div>
     </div>
   );

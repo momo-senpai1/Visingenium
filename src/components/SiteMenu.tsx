@@ -1,7 +1,7 @@
 import { ChevronDown, Info, Mail, Menu, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { AnimSettingsPanel } from '@/components/bg/AnimControls';
-import { navigate } from '@/lib/route';
+import { Link } from '@/components/Link';
 import { cn } from '@/lib/utils';
 import { useAnimClock } from '@/store/animClock';
 import { t } from '@/i18n';
@@ -27,10 +27,6 @@ export function SiteMenu() {
   }, [open]);
 
   const item = 'flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-[12px] text-plant-200 hover:bg-white/[0.05]';
-  const go = (f: () => void) => () => {
-    setOpen(false);
-    f();
-  };
 
   return (
     <div ref={ref} className="relative">
@@ -46,12 +42,12 @@ export function SiteMenu() {
       </button>
       {open && (
         <div role="menu" className="glass absolute right-0 top-full z-50 mt-2 w-72 !bg-plant-900/95 p-1 shadow-lg">
-          <button type="button" role="menuitem" onClick={go(() => navigate('about'))} className={item}>
+          <Link route="about" role="menuitem" onClick={() => setOpen(false)} className={item}>
             <Info className="h-3.5 w-3.5 text-plant-400" /> {t('About')}
-          </button>
-          <button type="button" role="menuitem" onClick={go(() => navigate('contact'))} className={item}>
+          </Link>
+          <Link route="contact" role="menuitem" onClick={() => setOpen(false)} className={item}>
             <Mail className="h-3.5 w-3.5 text-plant-400" /> {t('Contact')}
-          </button>
+          </Link>
           <div className="my-1 border-t border-white/[0.07]" />
           <button type="button" role="menuitem" onClick={toggle} className={item}>
             {playing ? <Pause className="h-3.5 w-3.5 text-plant-400" /> : <Play className="h-3.5 w-3.5 text-plant-400" />}

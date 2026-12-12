@@ -133,8 +133,11 @@ export function useRoute() {
   return state;
 }
 
+/** Address of a page on the current host, for `<a href>`. */
+export const hrefOf = (route: Route, params?: Record<string, string | number>) => routePath(route, params, BASE);
+
 export function navigate(route: Route, params?: Record<string, string | number>) {
-  const url = routePath(route, params, BASE);
+  const url = hrefOf(route, params);
   if (url === window.location.pathname + window.location.search) return;
   history.pushState(null, '', url);
   window.dispatchEvent(new Event(ROUTE_EVENT));
