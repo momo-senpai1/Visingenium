@@ -15,9 +15,7 @@ import { LANGS, t, useLang } from '@/i18n';
 const tab = (active: boolean) =>
   cn(
     'inline-block whitespace-nowrap rounded px-2.5 py-1 text-[11px] transition-colors',
-    active
-      ? 'bg-signal-liquid/15 text-signal-liquid shadow-[inset_0_0_0_1px_rgb(var(--sig-liquid)/0.35)]'
-      : 'text-plant-300 hover:bg-white/[0.04] hover:text-plant-100',
+    active ? 'bg-signal-liquid/15 text-signal-liquid shadow-[inset_0_0_0_1px_rgb(var(--sig-liquid)/0.35)]' : 'text-plant-300 hover:bg-white/[0.04] hover:text-plant-100',
   );
 
 /** Dropdown state: closes on a click outside or Escape (not on mouse-leave, which fired in the gap below the button). */
@@ -127,7 +125,7 @@ function SectionMenu({ section }: { section: Section }) {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-1.5 whitespace-nowrap rounded border border-white/[0.08] px-2 py-1 text-[11px] text-plant-200 hover:border-signal-liquid/40"
       >
-        <span className="text-plant-500">/</span> {t(cur.label)} ▾
+        {t(cur.label)} ▾
       </button>
       {open && (
         <div role="menu" className="glass absolute left-0 top-full z-50 mt-1 shadow-lg min-w-[200px] !bg-plant-900/95 p-1">
@@ -161,10 +159,7 @@ function LangSwitch() {
           title={l.name}
           aria-pressed={lang === l.id}
           onClick={() => setLang(l.id)}
-          className={cn(
-            'rounded-sm px-1.5 py-0.5 font-mono text-[10px] transition-colors',
-            lang === l.id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-400 hover:text-plant-100',
-          )}
+          className={cn('rounded-sm px-1.5 py-0.5 font-mono text-[10px] transition-colors', lang === l.id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-400 hover:text-plant-100')}
         >
           {l.label}
           {l.beta && <sup className="ml-px text-[7px] text-signal-heat">β</sup>}
@@ -188,4 +183,3 @@ function ThemeToggle() {
     </button>
   );
 }
-
