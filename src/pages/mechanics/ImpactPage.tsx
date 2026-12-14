@@ -107,7 +107,7 @@ export default function ImpactPage() {
             digits={1}
           />
           <Caption>
-            {t('Momentum before / after')}: {nf(p(s.v1, s.v2), 3)} / {nf(p(r.u1, r.u2), 3)} Ns · {t('kinetic energy')}: {nf(E(s.v1, s.v2), 3)} / {nf(E(r.u1, r.u2), 3)} J
+            {t('Momentum before / after')}: {nf(p(s.v1, s.v2), 3)} / {nf(p(r.u1, r.u2), 3)} Ns, {t('kinetic energy')}: {nf(E(s.v1, s.v2), 3)} / {nf(E(r.u1, r.u2), 3)} J
           </Caption>
         </Card>
         <Card title="Energy loss over e">

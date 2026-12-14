@@ -91,7 +91,7 @@ export default function TrussPage() {
           <Kpi
             label="System"
             value={r.error === 'mechanism' ? t('unstable') : r.degree === 0 ? t('determinate') : r.degree > 0 ? t('{n}× indeterminate', { n: r.degree }) : t('unstable')}
-            sub={`2k = ${2 * r.k} · s + r = ${r.s} + ${r.r}`}
+            sub={`2k = ${2 * r.k}, s + r = ${r.s} + ${r.r}`}
             small
           />
           <Kpi label={t('max tension')} value={nf(Math.max(0, ...[...r.N.values()]), 2)} unit="kN" />
@@ -130,9 +130,11 @@ export default function TrussPage() {
             </p>
           )}
           <TrussDrawing r={r} tool={tool} sel={sel} setSel={setSel} deformed={deformed} zero={zeroBars} />
-          <p className="mt-1 text-[10px] text-plant-500">
-            <span style={{ color: VIZ.equilibrium }}>■</span> {t('tension')} · <span style={{ color: VIZ.operating }}>■</span> {t('compression')} · <span className="text-plant-500">┄</span>{' '}
-            {t('zero-force member')} · {t('green arrows: support reactions')}
+          <p className="mt-1 flex flex-wrap gap-x-4 text-[10px] text-plant-500">
+            <span><span style={{ color: VIZ.equilibrium }}>■</span> {t('tension')}</span>
+            <span><span style={{ color: VIZ.operating }}>■</span> {t('compression')}</span>
+            <span>┄ {t('zero-force member')}</span>
+            <span>{t('green arrows: support reactions')}</span>
           </p>
         </Card>
         {r.ok && <NodeEquations r={r} eqNodes={eqNodes} focus={node?.id} />}
@@ -175,7 +177,7 @@ export default function TrussPage() {
               <NumRow label={t('Load F_y (↑ +)')} unit="kN" value={node.Fy} onChange={(Fy) => st.set({ nodes: st.nodes.map((n) => (n.id === node.id ? { ...n, Fy } : n)) })} />
               {r.R.get(node.id) && (
                 <p className="font-mono text-[11px] text-signal-ok">
-                  R_x = {nf(r.R.get(node.id)!.Rx, 3)} kN · R_y = {nf(r.R.get(node.id)!.Ry, 3)} kN
+                  R_x = {nf(r.R.get(node.id)!.Rx, 3)} kN, R_y = {nf(r.R.get(node.id)!.Ry, 3)} kN
                 </p>
               )}
             </div>
@@ -184,7 +186,7 @@ export default function TrussPage() {
         {bar && (
           <Card title="Bar">
             <p className="font-mono text-[11px] text-plant-200">
-              {nameOf(st.nodes, bar.a)}–{nameOf(st.nodes, bar.b)} · L = {nf(geometry({ nodes: st.nodes, bars: st.bars, EA: st.EA }, bar).L, 3)} m
+              {nameOf(st.nodes, bar.a)}–{nameOf(st.nodes, bar.b)}, L = {nf(geometry({ nodes: st.nodes, bars: st.bars, EA: st.EA }, bar).L, 3)} m
             </p>
             {r.N.has(bar.id) && (
               <p className="mt-1 font-mono text-[12px]" style={{ color: r.N.get(bar.id)! >= 0 ? VIZ.equilibrium : VIZ.operating }}>
@@ -373,7 +375,7 @@ function LoadsCard({
                       className="w-16 rounded bg-transparent text-right text-plant-100 outline-none focus:bg-white/[0.05]"
                     />
                     <p className="font-sans text-[10px] text-plant-500">
-                      → {nameOf(st.nodes, b.a)}: {nf((1 - l.u) * F, 2)} · {nameOf(st.nodes, b.b)}: {nf(l.u * F, 2)}
+                      → {nameOf(st.nodes, b.a)}: {nf((1 - l.u) * F, 2)}, {nameOf(st.nodes, b.b)}: {nf(l.u * F, 2)}
                     </p>
                     {M > 1e-9 && <p className="font-sans text-[10px] text-signal-heat">M = {nf(M, 2)} kNm</p>}
                   </td>
@@ -412,7 +414,7 @@ function LoadsCard({
       )}
       {r.ok && (
         <p className="mt-2 font-mono text-[10px] leading-relaxed text-plant-400">
-          {t('Check (loads + reactions)')}: ΣF<sub>x</sub> = {nf(Math.abs(sx) < 1e-9 ? 0 : sx, 3)} · ΣF<sub>y</sub> = {nf(Math.abs(sy) < 1e-9 ? 0 : sy, 3)} · ΣM = {nf(Math.abs(sm) < 1e-9 ? 0 : sm, 3)}{' '}
+          {t('Check (loads + reactions)')}: ΣF<sub>x</sub> = {nf(Math.abs(sx) < 1e-9 ? 0 : sx, 3)}, ΣF<sub>y</sub> = {nf(Math.abs(sy) < 1e-9 ? 0 : sy, 3)}, ΣM = {nf(Math.abs(sm) < 1e-9 ? 0 : sm, 3)}{' '}
           kN
         </p>
       )}

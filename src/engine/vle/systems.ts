@@ -218,9 +218,9 @@ export function getSystem(id: SystemId, alpha = 2): VleSystem {
 
 export const SYSTEM_OPTIONS: { id: SystemId; label: string }[] = [
   { id: 'artificial', label: 'Artificial — constant α' },
-  { id: 'benzene-toluene', label: 'Benzene / Toluene · 1.013 bar (Raoult)' },
-  { id: 'hexane-heptane', label: 'n-Hexane / n-Heptane · 1.013 bar (Raoult)' },
-  { id: 'methanol-water', label: 'Methanol / Water · 1.013 bar (datasheet)' },
-  { id: 'ethanol-water', label: 'Ethanol / Water · 1.013 bar (Van Laar, azeotrope)' },
-  { id: 'isopropanol-water', label: 'Isopropanol / Water · 1.013 bar (Van Laar, azeotrope)' },
+  { id: 'benzene-toluene', label: 'Benzene / Toluene, 1.013 bar (Raoult)' },
+  { id: 'hexane-heptane', label: 'n-Hexane / n-Heptane, 1.013 bar (Raoult)' },
+  { id: 'methanol-water', label: 'Methanol / Water, 1.013 bar (datasheet)' },
+  { id: 'ethanol-water', label: 'Ethanol / Water, 1.013 bar (Van Laar, azeotrope)' },
+  { id: 'isopropanol-water', label: 'Isopropanol / Water, 1.013 bar (Van Laar, azeotrope)' },
 ];

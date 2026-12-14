@@ -332,7 +332,7 @@ export function BodeTab() {
         <FreqInput label="f_min" value={a.fMin ?? 1} onChange={(v) => setA({ fMin: v })} />
         <FreqInput label="f_max" value={a.fMax ?? 1e6} onChange={(v) => setA({ fMax: v })} />
         <span className="text-plant-500">
-          {traces.map((tr) => (tr.fc ? `${tr.name}: f₋₃dB ≈ ${si(tr.fc, 'Hz', 3)}` : null)).filter(Boolean).join(' · ')}
+          {traces.map((tr) => (tr.fc ? `${tr.name}: f₋₃dB ≈ ${si(tr.fc, 'Hz', 3)}` : null)).filter(Boolean).join(', ')}
         </span>
       </div>
       <div className="grid gap-2 lg:grid-cols-2">

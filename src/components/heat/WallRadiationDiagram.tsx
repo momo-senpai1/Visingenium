@@ -130,7 +130,7 @@ export function WallRadiationDiagram({ layers, temps, Ti, Ta, Gout, Gin, outer, 
                 fill="#0f172a"
                 style={{ paintOrder: 'stroke', stroke: 'rgb(255 255 255 / 0.35)', strokeWidth: 2 }}
               >
-                {t(l.name)} · {nf(l.s * 1000, 1)} mm
+                {t(l.name)}, {nf(l.s * 1000, 1)} mm
               </text>
             </g>
           ))}
@@ -173,7 +173,7 @@ export function WallRadiationDiagram({ layers, temps, Ti, Ta, Gout, Gin, outer, 
             {l}
           </span>
         ))}
-        <span className="text-plant-500">· W/m² · {t('arrow width ∝ flux')}</span>
+        <span className="text-plant-500">W/m², {t('arrow width ∝ flux')}</span>
       </div>
     </div>
   );

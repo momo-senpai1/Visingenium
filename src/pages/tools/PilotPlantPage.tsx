@@ -184,7 +184,7 @@ function ProcessView({ r, spec }: { r: R; spec: PlantSpec }) {
         <Kpi label="D / B" value={`${nf(c.D, 2)} / ${nf(c.B, 2)}`} unit="kmol/h" />
         <Kpi label="R_min" value={nf(c.Rmin, 2)} sub={`R = ${nf(spec.R / c.Rmin, 2)} × R_min`} />
         <Kpi label="N_min" value={nf(c.Nmin, 1)} sub={`α = ${nf(r.alpha, 2)}`} />
-        <Kpi label={t('Feed stage')} value={String(c.feedStage)} sub={`V = ${nf(c.V, 1)} · V′ = ${nf(c.Vp, 1)}`} />
+        <Kpi label={t('Feed stage')} value={String(c.feedStage)} sub={`V = ${nf(c.V, 1)}, V′ = ${nf(c.Vp, 1)}`} />
       </div>
       {spec.R < c.Rmin * 1.05 && <Notice tone="warning">{t('The reflux ratio is close to the minimum: the column needs very many stages for this split.')}</Notice>}
       <div className="grid gap-2 lg:grid-cols-2">
@@ -420,7 +420,7 @@ function ControlView({
               </>
             )}
             <p className="font-mono text-[11px] text-plant-300">
-              K_c = {nf(Math.abs(loop.Kc), 2)} kW/K · T_i = {nf(loop.Ti, 2)} min
+              K_c = {nf(Math.abs(loop.Kc), 2)} kW/K, T_i = {nf(loop.Ti, 2)} min
             </p>
             <Hint label="Explanation">
               {t('The controller output is the heater / steam duty in kW. The loop is a PI controller on the temperature of the controlled stage.')}

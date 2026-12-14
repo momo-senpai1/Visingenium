@@ -106,15 +106,15 @@ export default function FilterPage() {
               {d.sections.map((sec, i) => (
                 <div key={i} className="rounded border border-white/[0.06] p-1.5 font-mono text-[10px] text-plant-300">
                   <p className="text-plant-100">
-                    {t('Stage')} {i + 1}: {sec.Q === 0 ? t('1st order (RC)') : `Q = ${nf(sec.Q, 4)}`} · f₀ = {eng(sec.w0 / (2 * Math.PI), 'Hz')}
+                    {t('Stage')} {i + 1}: {sec.Q === 0 ? t('1st order (RC)') : `Q = ${nf(sec.Q, 4)}`}, f₀ = {eng(sec.w0 / (2 * Math.PI), 'Hz')}
                   </p>
                   <p>
                     R1 = {eng(sk[i]!.R1, 'Ω')}
-                    {sk[i]!.R2 !== null && ` · R2 = ${eng(sk[i]!.R2, 'Ω')}`}
+                    {sk[i]!.R2 !== null && `, R2 = ${eng(sk[i]!.R2, 'Ω')}`}
                   </p>
                   <p>
                     C1 = {eng(sk[i]!.C1, 'F')}
-                    {sk[i]!.C2 !== null && ` · C2 = ${eng(sk[i]!.C2, 'F')}`}
+                    {sk[i]!.C2 !== null && `, C2 = ${eng(sk[i]!.C2, 'F')}`}
                   </p>
                 </div>
               ))}
@@ -132,7 +132,7 @@ export default function FilterPage() {
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <Kpi label={t('Order')} value={String(d.tf.den.length - 1)} sub={`${d.sections.length} ${t('stages')}`} />
           <Kpi label={band ? '|H(f₀)|' : '|H(f_c)|'} value={nf(20 * Math.log10(atFc.mag), 2)} unit="dB" />
-          <Kpi label="f₋₃dB" value={f3.length ? f3.map((f) => eng(f, 'Hz')).join(' · ') : '–'} small />
+          <Kpi label="f₋₃dB" value={f3.length ? f3.map((f) => eng(f, 'Hz')).join(', ') : '–'} small />
           <Kpi label={band ? '|H| @ f₀/10' : s.type === 'lowpass' ? '|H| @ 10 f_c' : '|H| @ f_c/10'} value={nf(db(s.type === 'lowpass' ? s.fc * 10 : s.fc / 10), 1)} unit="dB" sub={band ? '' : `≈ −${20 * n} dB ${t('per decade')}`} />
         </div>
         <Card title="Transfer function">

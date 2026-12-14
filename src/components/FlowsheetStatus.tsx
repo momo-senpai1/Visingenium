@@ -20,8 +20,9 @@ function FlowsheetStatus() {
   const system = useFlowsheet((s) => s.system);
   return (
     <>
-      <span className="hidden font-mono text-[10px] text-plant-400 2xl:inline">
-        <Stat label="UNITS" value={nodes} /> · <Stat label="STREAMS" value={`${resolved}/${streams}`} /> ·{' '}
+      <span className="hidden gap-3 font-mono text-[10px] text-plant-400 2xl:inline-flex">
+        <Stat label="UNITS" value={nodes} />
+        <Stat label="STREAMS" value={`${resolved}/${streams}`} />
         <Stat label="SYSTEM" value={`${COMPONENTS[system.A].name} / ${COMPONENTS[system.B].name}`} />
       </span>
       <span className="flex items-center gap-1.5 font-mono text-[10px]">
@@ -90,7 +91,7 @@ function Issues({ status, label, tone }: { status: 'error' | 'warning'; label: s
           {hits.map((n) => (
             <button key={n.id} type="button" role="menuitem" onClick={() => pick(n.id)} className="block w-full rounded px-2.5 py-1.5 text-left font-sans hover:bg-white/[0.05]">
               <span className={cn('block text-[11px]', tone)}>
-                {n.data.tag} · {t(n.data.label)}
+                {n.data.tag} {t(n.data.label)}
               </span>
               <span className="block truncate text-[10px] text-plant-400">{n.data.diag?.messages[0] ? t(n.data.diag.messages[0]) : ''}</span>
             </button>

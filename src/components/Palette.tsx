@@ -20,7 +20,7 @@ const ITEMS: Item[] = [
   { type: 'splitter', tag: 'S', name: 'Splitter', desc: '1 → 2 by fraction', icon: UNIT_ICONS.splitter },
   { type: 'cooler', tag: 'E', name: 'Cooler / condenser', desc: 'Duty Q < 0', icon: UNIT_ICONS.cooler },
   { type: 'pump', tag: 'P', name: 'Pump', desc: 'Raise pressure', icon: UNIT_ICONS.pump },
-  { type: 'valve', tag: 'FV', name: 'Valve', desc: 'Let down · flash', icon: UNIT_ICONS.valve },
+  { type: 'valve', tag: 'FV', name: 'Valve', desc: 'Let down and flash', icon: UNIT_ICONS.valve },
   { type: 'evaporator', tag: 'EV', name: 'Evaporator', desc: 'Set V/F → duty', icon: UNIT_ICONS.evaporator },
   { type: 'absorber', tag: 'C', name: 'Absorber / stripper', desc: 'Gas–liquid block', icon: UNIT_ICONS.absorber },
   { type: 'extractor', tag: 'X', name: 'Extraction column', desc: 'Liquid–liquid block', icon: UNIT_ICONS.extractor },
@@ -92,9 +92,9 @@ export function Palette() {
       </div>
       <div className="border-t border-white/[0.05] p-3 text-[10px] leading-relaxed text-plant-500">
         <p className="tag mb-1 text-plant-400">Stream legend</p>
-        <Legend color="rgb(var(--sig-liquid))" label="Liquid · q ≥ 1" />
-        <Legend color="rgb(var(--sig-two))" label="Two-phase · 0 < q < 1" />
-        <Legend color="rgb(var(--sig-vapor))" label="Vapour · q ≤ 0" />
+        <Legend color="rgb(var(--sig-liquid))" label="Liquid (q ≥ 1)" />
+        <Legend color="rgb(var(--sig-two))" label="Two-phase (0 < q < 1)" />
+        <Legend color="rgb(var(--sig-vapor))" label="Vapour (q ≤ 0)" />
         <Legend color="rgb(var(--plant-500))" label="Unresolved" />
       </div>
     </aside>

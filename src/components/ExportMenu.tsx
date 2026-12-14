@@ -91,7 +91,7 @@ export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable =
         pdf.text(title, m, m + 4);
         pdf.setFontSize(9);
         pdf.setTextColor(120);
-        pdf.text(`Visingenium · ${new Date().toLocaleString()}`, m, m + 10);
+        pdf.text(`Visingenium, ${new Date().toLocaleString()}`, m, m + 10);
         // JPEG keeps the PDF small (PNG pages at 2× would be several MB each)
         const jpeg = async (url: string) => {
           const im = new Image();

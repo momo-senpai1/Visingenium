@@ -18,11 +18,11 @@ export function EquipmentCard({ e, compact = false }: { e: Equipment; compact?: 
       {!compact && (
         <dl className="space-y-1.5 text-[11px] leading-relaxed">
           <div>
-            <dt className="tag inline text-signal-ok/80">{tr('Use')} · </dt>
+            <dt className="tag inline text-signal-ok/80">{tr('Use')}: </dt>
             <dd className="inline text-plant-300">{e.use}</dd>
           </div>
           <div>
-            <dt className="tag inline text-signal-vapor/80">{tr('Limits')} · </dt>
+            <dt className="tag inline text-signal-vapor/80">{tr('Limits')}: </dt>
             <dd className="inline text-plant-300">{e.limits}</dd>
           </div>
         </dl>
@@ -40,7 +40,7 @@ export function EquipmentCard({ e, compact = false }: { e: Equipment; compact?: 
           query={e.tryIt.query}
           className="mt-auto self-start text-[11px] text-signal-liquid hover:underline"
         >
-          {tr(e.tryIt.label)} →
+          {tr(e.tryIt.label)}
         </Link>
       )}
     </article>
@@ -53,7 +53,7 @@ export function EquipmentPanel({ topic }: { topic: Topic }) {
   return (
     <section className="space-y-2">
       <div className="flex items-baseline justify-between px-1">
-        <p className="tag text-plant-400">{tr('Equipment')} · {tr(TOPICS.find((t) => t.id === topic)!.label)}</p>
+        <p className="tag text-plant-400">{tr('Equipment')}: {tr(TOPICS.find((t) => t.id === topic)!.label)}</p>
       </div>
       <div className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
         {list.map((e) => (

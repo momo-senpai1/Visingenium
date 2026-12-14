@@ -450,8 +450,8 @@ export function CircuitResults() {
             <TranStatus />
           ) : result.ok ? (
             <span className="text-signal-ok">
-              {t('solved')} · {result.nets} {t('nodes')}
-              {result.iterations > 1 ? ` · ${result.iterations} ${t('Newton iterations')}` : ''}
+              {t('solved')}, {result.nets} {t('nodes')}
+              {result.iterations > 1 ? `, ${result.iterations} ${t('Newton iterations')}` : ''}
             </span>
           ) : (
             <span className="text-signal-alarm">{t('not solvable')}</span>
@@ -479,7 +479,7 @@ export function CircuitResults() {
 function TranStatus() {
   const tr = useTransient();
   if (!tr) return null;
-  return tr.ok ? <span className="text-signal-ok">{t('transient solved')} · {tr.steps} {t('steps')}</span> : <span className="text-signal-alarm">{t('not solvable')}</span>;
+  return tr.ok ? <span className="text-signal-ok">{t('transient solved')}, {tr.steps} {t('steps')}</span> : <span className="text-signal-alarm">{t('not solvable')}</span>;
 }
 
 function Scope() {
@@ -694,7 +694,7 @@ function System() {
         {[
           ...[...Array(result.nets).keys()].filter((n) => n !== result.ground).map((n) => `φ${n} = ${si(result.potentials[n]!, 'V', 5)}`),
           ...circuit.components.filter((c) => c.kind === 'vsource' || c.kind === 'ammeter' || c.kind === 'inductor').map((c) => `I_${c.name} = ${si(result.comps.get(c.id)!.I, 'A', 5)}`),
-        ].join(' · ')}
+        ].join(', ')}
       </p>
     </div>
   );
@@ -714,7 +714,7 @@ function Power() {
       ].map((g) => (
         <div key={g.title} className="rounded-md border border-white/[0.05] p-3">
           <p className="tag mb-2 text-plant-500">
-            {t(g.title)} · {si(sum(g.list), 'W', 4)}
+            {t(g.title)}, {si(sum(g.list), 'W', 4)}
           </p>
           <ul className="space-y-0.5 font-mono text-[11px]">
             {g.list.map(({ c, r }) => (

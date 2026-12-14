@@ -139,7 +139,7 @@ export default function MotorPage() {
               B
             </Readout>
             <Readout x={200} y={312} color={EE.muted}>
-              {t('field')}: {nf(VIS * 60, 0)} {t('rpm shown')} · {t('rotor')}: {nf(VIS * 60 * (1 - slip), 1)}
+              {t('field')}: {nf(VIS * 60, 0)} {t('rpm shown')}, {t('rotor')}: {nf(VIS * 60 * (1 - slip), 1)}
             </Readout>
           </svg>
           <Hint label="Explanation" className="mt-1">

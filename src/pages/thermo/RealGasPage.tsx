@@ -106,7 +106,7 @@ export default function RealGasPage() {
               ))}
             </select>
             <p className="font-mono text-[10px] text-plant-400">
-              T_c = {nf(s.Tc, 2)} K · p_c = {nf(s.pc, 2)} bar · ω = {nf(s.omega, 3)} · M = {nf(s.M, 2)} kg/kmol
+              T_c = {nf(s.Tc, 2)} K, p_c = {nf(s.pc, 2)} bar, ω = {nf(s.omega, 3)}, M = {nf(s.M, 2)} kg/kmol
             </p>
             <div className="grid grid-cols-2 gap-1">
               {ALL_EOS.map((e) => (
@@ -118,7 +118,7 @@ export default function RealGasPage() {
             <NumRow label={t('Temperature T')} unit="K" value={st.T} onChange={(v) => st.set({ T: v })} />
             <NumRow label={t('Pressure p')} unit="bar" value={st.p} onChange={(v) => st.set({ p: v })} />
             <p className="text-[10px] text-plant-500">
-              T_r = {nf(T / s.Tc, 3)} · p_r = {nf(p / s.pc, 3)}
+              T_r = {nf(T / s.Tc, 3)}, p_r = {nf(p / s.pc, 3)}
             </p>
           </div>
         </Card>
@@ -200,7 +200,7 @@ export default function RealGasPage() {
             <Tex block math="\left(\frac{\partial s}{\partial p}\right)_T = -\left(\frac{\partial v}{\partial T}\right)_p" />
           </div>
           <p className="mt-2 text-[11px] text-plant-300">
-            {t('Check with the selected EOS at the current state')}: (∂s/∂v)_T = <span className="font-mono text-plant-100">{nf(mx.dsdv * 100, 5)}</span> kPa/K · (∂p/∂T)_v ={' '}
+            {t('Check with the selected EOS at the current state')}: (∂s/∂v)_T = <span className="font-mono text-plant-100">{nf(mx.dsdv * 100, 5)}</span> kPa/K, (∂p/∂T)_v ={' '}
             <span className="font-mono text-plant-100">{nf(mx.dpdT * 100, 5)}</span> kPa/K
           </p>
           <Hint label="Explanation">{t('Both follow from the Helmholtz energy f(T, v): the entropy change of a real gas can be computed from the measurable p,v,T behaviour.')}</Hint>

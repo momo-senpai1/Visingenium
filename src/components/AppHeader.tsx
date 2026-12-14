@@ -44,7 +44,7 @@ function Group({ g, route }: { g: NavGroup; route: Route }) {
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={tab(!!active)}>
-        {active ? `${t(g.label)} · ${t(active.label)}` : t(g.label)} ▾
+        {active ? `${t(g.label)} / ${t(active.label)}` : t(g.label)} ▾
       </button>
       {open && (
         <div role="menu" className="glass absolute left-0 top-full z-50 mt-1 shadow-lg min-w-[190px] max-h-[70vh] overflow-y-auto !bg-plant-900/95 p-1">

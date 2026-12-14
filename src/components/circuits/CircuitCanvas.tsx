@@ -47,17 +47,17 @@ export function valueLabel(kind: CKind, p: CParams): string {
     case 'speaker':
       return f(p.R, 'Ω');
     case 'pot':
-      return `${f(p.R, 'Ω')} · ${Math.round((p.pos ?? 0.5) * 100)} %`;
+      return `${f(p.R, 'Ω')}, ${Math.round((p.pos ?? 0.5) * 100)} %`;
     case 'vsource':
       return f(p.V, 'V');
     case 'battery':
-      return `${f(p.V, 'V')} · r ${f(p.r, 'Ω')}`;
+      return `${f(p.V, 'V')}, r ${f(p.r, 'Ω')}`;
     case 'acsource':
-      return `${f(p.amp, 'V')} · ${f(p.freq, 'Hz')}`;
+      return `${f(p.amp, 'V')}, ${f(p.freq, 'Hz')}`;
     case 'isource':
       return f(p.I, 'A');
     case 'led':
-      return `${f(p.Vf, 'V')} · ${f(p.Inom, 'A')}`;
+      return `${f(p.Vf, 'V')}, ${f(p.Inom, 'A')}`;
     case 'lamp':
       return `${f(p.Vnom, 'V')} / ${f(p.Pnom, 'W')}`;
     case 'capacitor':
@@ -148,9 +148,9 @@ function CompNode({ id, data, selected }: NodeProps<CNode>) {
           : k === 'probe'
             ? formatSI(r.V, 'V', 4, c)
             : r.info && !['resistor', 'lamp', 'led', 'diode'].includes(k)
-              ? r.info.split(' · ')[0]!
+              ? r.info.split('; ')[0]!
               : pins.length === 2
-                ? `${formatSI(Math.abs(r.I), 'A', 3, c)} · ${formatSI(Math.abs(r.V), 'V', 3, c)}`
+                ? `${formatSI(Math.abs(r.I), 'A', 3, c)}, ${formatSI(Math.abs(r.V), 'V', 3, c)}`
                 : ''
       : '';
   return (
@@ -264,7 +264,6 @@ export function CircuitCanvas() {
         <Background id="dots" variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,0.18)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <div className="pointer-events-none absolute left-3 top-3 font-mono text-[9px] tracking-[0.2em] text-plant-500">{t('CIRCUIT')}</div>
       <ExportMenu title={t('Circuit')} resultsSelector='[data-export="circuit-results"]' />
     </div>
   );

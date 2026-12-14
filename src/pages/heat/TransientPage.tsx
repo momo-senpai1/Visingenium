@@ -100,7 +100,7 @@ export default function TransientPage() {
               </select>
             </label>
             <p className="font-mono text-[10px] text-plant-400">
-              ρ = {m.rho} kg/m³ · c = {m.c} J/kgK · λ = {m.lambda} W/mK · a = {(a * 1e6).toFixed(2)}·10⁻⁶ m²/s
+              ρ = {m.rho} kg/m³, c = {m.c} J/kgK, λ = {m.lambda} W/mK, a = {(a * 1e6).toFixed(2)}·10⁻⁶ m²/s
             </p>
           </div>
         </Card>

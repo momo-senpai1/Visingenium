@@ -33,7 +33,7 @@ function body(route: Route, base: string): string {
     const others = topicsOf(topic.section.id).filter((i) => i.route !== route);
     if (others.length) out.push(H2(`More in ${topic.section.label}`), UL(others.map((i) => a(i.route, i.label))));
   }
-  out.push(`<p class="mt-8 text-plant-400">${(['home', 'about', 'contact', 'privacy'] as const).filter((r) => r !== route).map((r) => a(r, r === 'home' ? 'Start page' : pageMeta(r).heading)).join(' · ')}</p>`);
+  out.push(`<p class="mt-8 flex flex-wrap gap-x-4 text-plant-400">${(['home', 'about', 'contact', 'privacy'] as const).filter((r) => r !== route).map((r) => a(r, r === 'home' ? 'Start page' : pageMeta(r).heading)).join('')}</p>`);
   return `<div class="h-full overflow-y-auto"><main class="mx-auto max-w-3xl px-6 py-10 text-sm">${out.join('')}</main></div>`;
 }
 

@@ -19,7 +19,7 @@ export function Inspector() {
       <div className="border-b border-white/[0.05] px-3 py-2.5">
         <p className="tag text-plant-400">{t('Inspector')}</p>
         <p className="mt-0.5 truncate text-[10px] text-plant-500">
-          {node ? `${node.data.tag} · ${t(node.data.label)}` : edge ? `${t('Stream')} ${edge.data?.tag}` : t('Select a unit or stream')}
+          {node ? `${node.data.tag} ${t(node.data.label)}` : edge ? `${t('Stream')} ${edge.data?.tag}` : t('Select a unit or stream')}
         </p>
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto p-3">
@@ -92,7 +92,7 @@ function NodePanel({ node }: { node: UnitNode }) {
             value={f.flowRate} onChange={(v) => updateFeed(node.id, { flowRate: v })} />
           <ParamSlider label="Pressure" symbol="P" unit="kPa" min={10} max={500} step={0.5}
             value={f.pressure} onChange={(v) => updateFeed(node.id, { pressure: v })} />
-          <ParamSlider label={`Light key · ${COMPONENTS[system.A].name}`} symbol="xA" min={0.01} max={0.99} step={0.005} digits={3}
+          <ParamSlider label={`Light key: ${COMPONENTS[system.A].name}`} symbol="xA" min={0.01} max={0.99} step={0.005} digits={3}
             value={f.molarFractions.compA}
             onChange={(v) => updateFeed(node.id, { molarFractions: { compA: v, compB: 1 - v } })} />
           <div className="space-y-1.5">
@@ -113,7 +113,7 @@ function NodePanel({ node }: { node: UnitNode }) {
             computed={spec === 'T'}
             value={f.vaporFraction} onChange={(v) => updateFeed(node.id, { vaporFraction: v })} />
           <p className="readout text-[10px] text-plant-500">
-            {phaseOf(Number(f.vaporFraction.toFixed(4)))} · xB = {fmt(f.molarFractions.compB, 3)}
+            {phaseOf(Number(f.vaporFraction.toFixed(4)))}, xB = {fmt(f.molarFractions.compB, 3)}
           </p>
         </Section>
       );
@@ -168,8 +168,8 @@ function NodePanel({ node }: { node: UnitNode }) {
                 value={params.condenserType ?? 'total'}
                 onChange={(v) => updateParams(node.id, { condenserType: v })}
                 options={[
-                  { value: 'total', label: 'Total', hint: 'Saturated-liquid distillate · 0 equilibrium stages' },
-                  { value: 'partial', label: 'Partial', hint: 'Vapour distillate · +1 equilibrium stage' },
+                  { value: 'total', label: 'Total', hint: 'Saturated-liquid distillate, 0 equilibrium stages' },
+                  { value: 'partial', label: 'Partial', hint: 'Vapour distillate, +1 equilibrium stage' },
                 ]}
               />
             </div>
@@ -433,7 +433,7 @@ function OpenButton({ label, onClick }: { label: string; onClick: () => void }) 
       onClick={onClick}
       className="w-full rounded-md border border-signal-liquid/40 bg-signal-liquid/[0.07] py-1.5 text-[11px] text-signal-liquid transition-colors hover:bg-signal-liquid/15"
     >
-      {t(label)} →
+      {t(label)}
     </button>
   );
 }
@@ -459,7 +459,7 @@ function StreamPanel({ edge }: { edge: StreamEdge }) {
   const d = edge.data;
   if (!d) return null;
   return (
-    <Section title={d.resolved ? 'Stream conditions' : 'Stream conditions · unresolved'}>
+    <Section title={d.resolved ? 'Stream conditions' : 'Stream conditions (unresolved)'}>
       {d.resolved ? (
         <KV rows={streamRows(d)} />
       ) : (
@@ -473,7 +473,7 @@ function Empty() {
   return (
     <div className="space-y-2 text-[11px] leading-relaxed text-plant-500">
       <p>{t('Click a unit to edit its parameters, or a stream to read its conditions.')}</p>
-      <p className="font-mono text-[10px]">⌫ delete · drag handle → handle to connect · scroll to zoom</p>
+      <p className="font-mono text-[10px]">⌫ delete, drag from handle to handle to connect, scroll to zoom</p>
     </div>
   );
 }

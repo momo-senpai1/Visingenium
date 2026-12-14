@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import type { SceneId } from '@/components/bg/scenes';
 import { TopicInfo } from '@/components/InfoPopup';
 import { Link } from '@/components/Link';
@@ -132,10 +131,9 @@ export default function HomePage() {
                   <Link
                     route={m.route}
                     title={short && t(short)}
-                    className="group flex items-center gap-1.5 rounded-full py-2 pl-4 pr-1.5 text-[13px] text-plant-100"
+                    className="flex items-center rounded-full py-2 pl-4 pr-2 text-[13px] text-plant-100"
                   >
                     {t(m.label)}
-                    <ArrowRight className="h-3.5 w-3.5 text-plant-500 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                   <TopicInfo route={m.route} label={m.label} className="mr-2 text-plant-400" />
                 </li>
@@ -154,7 +152,7 @@ export default function HomePage() {
         <a href={`${import.meta.env.BASE_URL}third-party-licenses.txt`} target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
           {t('Third-party licenses')}
         </a>
-        <span>{t('No cookies · your work stays in your browser')}</span>
+        <span>{t('No cookies. Your work stays in your browser.')}</span>
         <Link route="about" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
           {t('About')}
         </Link>

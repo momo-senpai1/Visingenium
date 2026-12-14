@@ -251,7 +251,7 @@ export default function ConductionPage() {
                     {x.kind === 'conv' ? (x.label === 'α_i' ? t('convection inside') : t('convection outside')) : t(x.label)}
                   </span>
                   <span>
-                    R = {nf(x.R, 5)} K/W · ΔT = {nf(x.T1 - x.T2, 2)} K
+                    R = {nf(x.R, 5)} K/W, ΔT = {nf(x.T1 - x.T2, 2)} K
                   </span>
                 </p>
               ))}

@@ -49,7 +49,7 @@ export function SiteSearch() {
         return { key: m.route, title: t(m.label), sub: t(s.label), route: m.route, text: `${t(m.label)} ${m.label} ${x ? `${t(x.short)} ${t(x.info)} ${x.short} ${x.info}` : ''}` };
       }),
     );
-    const found: Hit[] = formulas.map((f) => ({ key: `f:${f.name}`, title: t(f.name), sub: `${t('Formula')} · ${t(f.topic)}`, route: (f.route ?? 'formulas') as Route, text: `${t(f.name)} ${f.name} ${t(f.topic)} ${f.topic} ${t(f.vars)} ${f.vars}` }));
+    const found: Hit[] = formulas.map((f) => ({ key: `f:${f.name}`, title: t(f.name), sub: `${t('Formula')}: ${t(f.topic)}`, route: (f.route ?? 'formulas') as Route, text: `${t(f.name)} ${f.name} ${t(f.topic)} ${f.topic} ${t(f.vars)} ${f.vars}` }));
     const match = (h: Hit) => words.every((w) => h.text.toLowerCase().includes(w));
     // titles that match come before matches in the description
     const rank = (h: Hit) => (words.every((w) => h.title.toLowerCase().includes(w)) ? 0 : 1);

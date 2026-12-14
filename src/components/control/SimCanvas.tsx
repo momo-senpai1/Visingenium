@@ -184,7 +184,7 @@ function BlockNode({ id, data: d, selected }: NodeProps<SNode>) {
           <path d={curve[ft]} className="stroke-signal-liquid" />
         </svg>
         <div className="mt-0.5 truncate font-mono text-[8px] text-plant-400">
-          {AP[d.approx ?? 'butterworth']} n={d.order ?? 2} · {nf(d.fc ?? 1, 3)} Hz
+          {AP[d.approx ?? 'butterworth']} n={d.order ?? 2}, {nf(d.fc ?? 1, 3)} Hz
         </div>
       </div>
     );
@@ -307,7 +307,6 @@ export function SimCanvas() {
         <Background id="cdots" variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,0.18)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <div className="pointer-events-none absolute left-3 top-3 font-mono text-[9px] tracking-[0.2em] text-plant-500">{t('BLOCK DIAGRAM')}</div>
       <ExportMenu title={t('Block diagram')} resultsSelector='[data-export="sim-results"]' />
     </div>
   );

@@ -98,7 +98,7 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
               </Field>
               <p className="font-mono text-[9px] leading-relaxed text-plant-500">
                 {sys.source}
-                {sys.azeotrope !== null && ` · azeotrope at x ≈ ${fmt(sys.azeotrope, 3)}`}
+                {sys.azeotrope !== null && `, azeotrope at x ≈ ${fmt(sys.azeotrope, 3)}`}
               </p>
               <Field label="Calculation target">
                 <Segmented<CalcTarget>
@@ -192,10 +192,10 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
               value={fmt(s.target === 'distillate' ? r.xD : r.xB, 4)}
               sub={s.target === 'stages' ? 'specified' : 'solved for N'}
             />
-            <Kpi label="N_min · Fenske" value={sc ? fmt(sc.Nmin, 2) : '—'} tone={sc ? 'default' : 'muted'} sub={sc ? 'total reflux' : 'needs constant α'} />
-            <Kpi label="v_min · Underwood" value={sc ? fmt(sc.vmin, 3) : '—'} tone={sc ? 'default' : 'muted'} sub={sc ? `v = ${fmt(s.v / sc.vmin, 2)} · v_min` : 'needs constant α'} />
+            <Kpi label="N_min (Fenske)" value={sc ? fmt(sc.Nmin, 2) : '—'} tone={sc ? 'default' : 'muted'} sub={sc ? 'total reflux' : 'needs constant α'} />
+            <Kpi label="v_min (Underwood)" value={sc ? fmt(sc.vmin, 3) : '—'} tone={sc ? 'default' : 'muted'} sub={sc ? `v = ${fmt(s.v / sc.vmin, 2)} · v_min` : 'needs constant α'} />
             <Kpi
-              label="N · Gilliland"
+              label="N (Gilliland)"
               value={sc?.gilliland != null ? fmt(sc.gilliland, 2) : '—'}
               tone={sc?.gilliland != null ? 'default' : 'muted'}
               sub={sc?.gilliland != null ? `staircase ${r.ok ? fmt(r.N, 2) : '—'}` : s.emOn ? 'off with E_M' : sc ? 'v ≤ v_min' : 'needs constant α'}
@@ -285,7 +285,7 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
                             <td className="py-0.5 text-plant-200">{st.stage}</td>
                             <td className="py-0.5 text-plant-300">
                               {st.isFeed ? 'feed' : st.section}
-                              {st.partial && ` · ${fmt(r.N - (st.stage - 1), 2)} of a stage`}
+                              {st.partial && `, ${fmt(r.N - (st.stage - 1), 2)} of a stage`}
                             </td>
                             <td className="py-0.5 text-right text-plant-100">{fmt(st.x, 4)}</td>
                             <td className="py-0.5 text-right text-plant-100">{fmt(st.y, 4)}</td>

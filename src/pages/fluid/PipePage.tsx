@@ -77,7 +77,7 @@ export default function PipePage() {
             <NumRow label={t('Wall roughness k')} unit="mm" value={s.k} onChange={(v) => s.set({ k: Math.max(0, v) })} />
           </div>
           <p className="mt-1.5 font-mono text-[10px] text-plant-500">
-            ρ = {nf(r.fluid.rho, 2)} kg/m³ · η = {nf(r.fluid.mu * 1000, 4)} mPa·s{r.fluid.pv > 0 ? ` · p_v = ${nf(r.fluid.pv / 1000, 3)} kPa` : ''}
+            ρ = {nf(r.fluid.rho, 2)} kg/m³, η = {nf(r.fluid.mu * 1000, 4)} mPa·s{r.fluid.pv > 0 ? `, p_v = ${nf(r.fluid.pv / 1000, 3)} kPa` : ''}
           </p>
         </Card>
         <Card title="Pipe segments">
@@ -241,10 +241,10 @@ function PipeView({ r, segs, sel, onSel }: { r: PipeResult; segs: Segment[]; sel
             {cav &&
               [0.2, 0.45, 0.7].map((f, k) => <circle key={k} cx={xs + w * f} cy={y + h * (0.3 + 0.2 * k)} r={3 + k} fill="none" stroke="rgb(var(--sig-alarm))" />)}
             <text x={xs + w / 2} y={y - 6} textAnchor="middle" className="fill-plant-300 font-mono text-[10px]">
-              #{i + 1} · d = {nf(g.d, 3)} mm
+              #{i + 1}, d = {nf(g.d, 3)} mm
             </text>
             <text x={xs + w / 2} y={y + h + 14} textAnchor="middle" className="font-mono text-[10px]" style={{ fill: REG_COLOR[sr.regime] }}>
-              {nf(sr.w, 2)} m/s · Re {nf(sr.Re, 0)}
+              {nf(sr.w, 2)} m/s, Re {nf(sr.Re, 0)}
             </text>
           </g>
         );
@@ -294,8 +294,8 @@ function ProfileView({ regime, Re, w }: { regime: Regime; Re: number; w: number 
       <p className="text-[11px] text-plant-300">
         <span className="font-semibold" style={{ color: REG_COLOR[regime] }}>
           {t(regime)}
-        </span>{' '}
-        · Re = {nf(Re, 0)} · w̄ = {nf(w, 3)} m/s · u_max = {nf(velocityProfile(regime, Re, 0) * w, 3)} m/s
+        </span>,
+        Re = {nf(Re, 0)}, w̄ = {nf(w, 3)} m/s, u_max = {nf(velocityProfile(regime, Re, 0) * w, 3)} m/s
       </p>
       <Hint label="Explanation">
         {regime === 'laminar'

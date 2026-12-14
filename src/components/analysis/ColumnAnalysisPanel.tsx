@@ -62,10 +62,10 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
     >
       <header className="flex items-start justify-between gap-3 border-b border-white/[0.05] px-4 py-2">
         <div>
-          <p className="tag text-signal-liquid">{node.data.tag} · Rectification analysis</p>
+          <p className="tag text-signal-liquid">{node.data.tag} rectification analysis</p>
           <p className="mt-0.5 font-mono text-[10px] text-plant-400">
-            {sys} · {fmt(P, 1)} kPa
-            {c && <> · α = {fmt(c.alpha, 3)}</>}
+            {sys}, {fmt(P, 1)} kPa
+            {c && <>, α = {fmt(c.alpha, 3)}</>}
           </p>
         </div>
         <button type="button" onClick={onClose} aria-label="Close analysis panel" className="rounded p-1 text-plant-400 transition-colors hover:bg-white/5 hover:text-plant-100">
@@ -81,16 +81,16 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
       ) : (
         <div data-export="flowsheet-results" className="grid flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(200px,1fr)_minmax(0,2.6fr)]">
           <div className="grid grid-cols-2 content-start gap-1.5 lg:grid-cols-1">
-            <Kpi title={`Distillate purity · ${COMPONENTS[system.A].name}`} value={fmt(c.xD * 100, 2)} unit="mol %">
+            <Kpi title={`Distillate purity: ${COMPONENTS[system.A].name}`} value={fmt(c.xD * 100, 2)} unit="mol %">
               <Bar value={c.xD * 100} />
               <Small>
-                D = {fmt(c.D, 1)} kmol/h · {fmt(kToC(D.temperature), 1)} °C
+                D = {fmt(c.D, 1)} kmol/h, {fmt(kToC(D.temperature), 1)} °C
               </Small>
             </Kpi>
-            <Kpi title={`Bottoms purity · ${COMPONENTS[system.B].name}`} value={fmt((1 - c.xB) * 100, 2)} unit="mol %">
+            <Kpi title={`Bottoms purity: ${COMPONENTS[system.B].name}`} value={fmt((1 - c.xB) * 100, 2)} unit="mol %">
               <Bar value={(1 - c.xB) * 100} />
               <Small>
-                B = {fmt(c.B, 1)} kmol/h · {fmt(kToC(B.temperature), 1)} °C
+                B = {fmt(c.B, 1)} kmol/h, {fmt(kToC(B.temperature), 1)} °C
               </Small>
             </Kpi>
             <Kpi title="Reflux / minimum" value={fmt(R / c.Rmin, 2)} unit="× Rmin">
@@ -104,12 +104,12 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
                 );
               })()}
               <Small>
-                Rmin = {fmt(c.Rmin, 3)} · Nmin = {fmt(c.Nmin, 2)}
+                Rmin = {fmt(c.Rmin, 3)}, Nmin = {fmt(c.Nmin, 2)}
               </Small>
             </Kpi>
             <Kpi title="Reboiler duty" value={fmt(c.Qr, 0)} unit="kW">
               <Small>
-                Qc = {fmt(c.Qc, 0)} kW · NF = {c.feedStage} · q = {fmt(c.q, 3)}
+                Qc = {fmt(c.Qc, 0)} kW, NF = {c.feedStage}, q = {fmt(c.q, 3)}
               </Small>
             </Kpi>
           </div>

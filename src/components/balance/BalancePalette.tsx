@@ -42,7 +42,7 @@ const GROUPS: { title: string; items: { kind: BUnitKind; desc: string }[] }[] = 
     items: [
       { kind: 'source', desc: 'Stream entering the system' },
       { kind: 'sink', desc: 'Stream leaving the system' },
-      { kind: 'mixer', desc: 'Several in · one out' },
+      { kind: 'mixer', desc: 'Several in, one out' },
       { kind: 'splitter', desc: 'Same composition in all outlets' },
     ],
   },
@@ -58,7 +58,7 @@ const GROUPS: { title: string; items: { kind: BUnitKind; desc: string }[] }[] = 
   {
     title: 'Separation',
     items: [
-      { kind: 'column', desc: 'Feeds in · distillate and bottoms · McCabe–Thiele' },
+      { kind: 'column', desc: 'Feeds in, distillate and bottoms out (McCabe–Thiele)' },
       { kind: 'flash', desc: 'Vapour and liquid out' },
       { kind: 'evaporator', desc: 'Vapour and concentrate out' },
     ],
@@ -66,10 +66,10 @@ const GROUPS: { title: string; items: { kind: BUnitKind; desc: string }[] }[] = 
   {
     title: 'Process blocks',
     items: [
-      { kind: 'absorber', desc: 'Gas and solvent in · gas and liquid out' },
-      { kind: 'extractor', desc: 'Feed and solvent in · extract and raffinate out' },
+      { kind: 'absorber', desc: 'Gas and solvent in, gas and liquid out' },
+      { kind: 'extractor', desc: 'Feed and solvent in, extract and raffinate out' },
       { kind: 'crystallizer', desc: 'Mother liquor and crystals out' },
-      { kind: 'dryer', desc: 'Wet solid and air in · exhaust and dry solid out' },
+      { kind: 'dryer', desc: 'Wet solid and air in, exhaust and dry solid out' },
       { kind: 'unit', desc: 'Only the balances' },
     ],
   },
