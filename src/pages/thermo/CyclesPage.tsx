@@ -280,7 +280,7 @@ export default function CyclesPage() {
                 <NumRow label={t('Pump efficiency η_P')} value={s.retaP} onChange={(v) => s.set({ retaP: v })} />
                 <NumRow label={t('Flue gas temperature')} unit="°C" value={s.rTsrc} onChange={(v) => s.set({ rTsrc: v })} />
                 <Link route="steam" className="text-[11px] text-signal-liquid hover:underline">
-                  {t('Look up a state in the steam table')} →
+                  {t('Look up a state in the steam table')}
                 </Link>
               </>
             )}

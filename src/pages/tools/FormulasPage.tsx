@@ -1,5 +1,5 @@
 import { Link } from '@/components/Link';
-import { ArrowRight, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { FORMULAS, type Formula } from '@/lib/formulas';
@@ -45,8 +45,8 @@ export default function FormulasPage() {
                     <p className="text-[12px] font-medium text-plant-100">{t(f.name)}</p>
                   </div>
                   {f.route && (
-                    <Link route={f.route as Route} title={t('Open the simulator')} className="flex shrink-0 items-center gap-1 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-400 hover:text-signal-liquid">
-                      {t('Try it')} <ArrowRight className="h-3 w-3" />
+                    <Link route={f.route as Route} className="shrink-0 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-400 hover:text-signal-liquid">
+                      {t('Open the simulator')}
                     </Link>
                   )}
                 </div>

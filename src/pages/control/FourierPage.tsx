@@ -117,7 +117,7 @@ export default function FourierPage() {
               </select>
             </label>
             <p className="text-[10px] text-plant-500">
-              Δf = f_s / N = {nf(fs / N, 3)} Hz · f_Nyquist = {nf(fs / 2, 4)} Hz
+              Δf = f_s / N = {nf(fs / N, 3)} Hz, f_Nyquist = {nf(fs / 2, 4)} Hz
             </p>
           </div>
         </Card>
@@ -127,7 +127,7 @@ export default function FourierPage() {
           <Kpi label={t('RMS value')} value={nf(rms, 4)} />
           <Kpi label={t('Fundamental amplitude')} value={wave.periodic ? nf(fund, 4) : '–'} />
           <Kpi label="THD" value={wave.periodic && thd !== null ? nf(thd, 2) : '–'} unit={wave.periodic ? '%' : undefined} sub={t('harmonics up to K')} />
-          <Kpi label={t('FFT peaks')} value={peaks.map((p) => nf(p.f, 4)).join(' · ')} unit="Hz" small />
+          <Kpi label={t('FFT peaks')} value={peaks.map((p) => nf(p.f, 4)).join(', ')} unit="Hz" small />
         </div>
         {aliased && <Notice tone="warning">{t('Aliasing: the signal contains frequencies above f_s/2 — they appear mirrored at wrong frequencies in the spectrum. Increase f_s (Shannon: f_s > 2 f_max).')}</Notice>}
         {wave.periodic && SERIES_TEX[s.wave] && (

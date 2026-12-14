@@ -26,7 +26,7 @@ function CornerShape(props: { cx?: number; cy?: number; payload?: StageCorner })
       <g>
         <circle cx={cx} cy={cy} r={6} fill={VIZ.qLine} stroke={VIZ.surface} strokeWidth={2} />
         <text x={cx - 10} y={cy - 10} textAnchor="end" fill={VIZ.text} fontSize={10} fontFamily="JetBrains Mono, monospace">
-          Feed · stage {payload.stage}
+          Feed, stage {payload.stage}
         </text>
       </g>
     );
@@ -51,13 +51,13 @@ function CornerTooltip({ active, payload, corners }: TipProps & { corners: Stage
     <div className="rounded border border-white/10 bg-plant-950/95 px-2.5 py-1.5 font-mono text-[10px] leading-4 shadow-glass backdrop-blur">
       <p className="font-semibold text-plant-100">
         {name}
-        {p.isFeed && <span className="text-plant-400"> · feed</span>}
+        {p.isFeed && <span className="text-plant-400">, feed</span>}
       </p>
       <p className="text-plant-400">
         {p.section} section
       </p>
       <p className="text-plant-200">
-        x <span className="text-plant-100">{fmt(p.x, 4)}</span> · y <span className="text-plant-100">{fmt(p.y, 4)}</span>
+        x <span className="text-plant-100">{fmt(p.x, 4)}</span>, y <span className="text-plant-100">{fmt(p.y, 4)}</span>
       </p>
     </div>
   );

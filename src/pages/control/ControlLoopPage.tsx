@@ -345,7 +345,7 @@ export default function ControlLoopPage() {
               <>
                 <LineChartBox series={[{ name: t('weighting function g(t) = dh/dt'), data: imp.t.map((tt, i) => ({ x: tt, y: imp.y[i]! })) }]} xLabel="t [s]" yLabel="g" digits={3} />
                 <p className="mt-1 font-mono text-[10px] text-plant-400">
-                  g(0⁺) = {n(imp.y[1] ?? imp.y[0], 4)} · {t('initial slope of h(t)')} · g(t_end) = {n(imp.y.at(-1), 4)}
+                  g(0⁺) = {n(imp.y[1] ?? imp.y[0], 4)}, {t('initial slope of h(t)')}, g(t_end) = {n(imp.y.at(-1), 4)}
                 </p>
               </>
             ) : (
@@ -409,7 +409,7 @@ export default function ControlLoopPage() {
           >
             <PZMap poles={pzPoles} zeros={pzZeros} />
             <p className="mt-1 font-mono text-[10px] text-plant-400">
-              {t('poles')}: {pzPoles.map((p) => `${nf(p.re, 3)}${p.im ? ` ${p.im > 0 ? '+' : '−'} ${nf(Math.abs(p.im), 3)}j` : ''}`).join(' · ')}
+              {t('poles')}: {pzPoles.map((p) => `${nf(p.re, 3)}${p.im ? ` ${p.im > 0 ? '+' : '−'} ${nf(Math.abs(p.im), 3)}j` : ''}`).join(', ')}
             </p>
           </Card>
         </div>
@@ -494,7 +494,7 @@ function loopTutorStep(s: ReduceStep): TutorStep {
       <>
         <p className="text-[10px] text-plant-500">
           {stepTitle(s.title)}
-          {s.rule === 'parallel' || s.rule === 'feedback' || s.rule === 'series' ? ` · ${t({ parallel: 'rule: G₁ + G₂', feedback: 'rule: G / (1 ± G·H)', series: 'rule: G₁ · G₂' }[s.rule])}` : ''}
+          {s.rule === 'parallel' || s.rule === 'feedback' || s.rule === 'series' ? `, ${t({ parallel: 'rule: G₁ + G₂', feedback: 'rule: G / (1 ± G·H)', series: 'rule: G₁ · G₂' }[s.rule])}` : ''}
         </p>
         <Tex math={s.formula} block />
       </>
@@ -540,7 +540,7 @@ function PZMap({ poles, zeros }: { poles: C[]; zeros: C[] }) {
         <path key={`p${i}`} d={`M${sx(p.re) - 5},${sy(p.im) - 5}l10,10m0,-10l-10,10`} stroke="rgb(var(--sig-vapor))" strokeWidth={2} />
       ))}
       <text x={6} y={H - 6} className="text-[10px]" style={{ fill: 'rgb(var(--plant-400))' }}>
-        × {t('poles')} · ○ {t('zeros')} · {t('axis ±')}
+        × {t('poles')}, ○ {t('zeros')}, {t('axis ±')}
         {nf(R, 2)}
       </text>
     </svg>

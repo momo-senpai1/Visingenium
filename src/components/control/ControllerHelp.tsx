@@ -16,7 +16,7 @@ export function ControllerHelp({ kind }: { kind: BlockKind }) {
       <p className="tag text-plant-500">{t('What the parameters do')}</p>
       {rows.map((r) => (
         <p key={r.param}>
-          <span className="font-mono text-signal-liquid">{r.param}</span> · {t(r.up)}
+          <span className="font-mono text-signal-liquid">{r.param}</span>: {t(r.up)}
         </p>
       ))}
       <p className="text-plant-500">{t('Aim for 45–60° phase margin.')}</p>

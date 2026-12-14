@@ -165,7 +165,7 @@ export function BlockNode({ data, selected, type }: NodeProps<UnitNode>) {
           ))}
         </div>
       </div>
-      <p className="mt-1 font-mono text-[9px] text-plant-500">standalone block · own feed spec</p>
+      <p className="mt-1 font-mono text-[9px] text-plant-500">standalone block with its own feed spec</p>
     </NodeShell>
   );
 }

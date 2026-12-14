@@ -193,7 +193,7 @@ export default function KalmanPage() {
             <ParamSlider label="Time step" symbol="k" value={k} min={0} max={steps.length - 1} step={1} digits={0} onChange={(v) => s.set({ k: Math.round(v) })} />
             <GaussianStep prior={{ m: st.xPrior, v: st.pPrior }} meas={{ m: st.z, v: rf }} post={{ m: st.xPost, v: st.pPost }} truth={st.x} />
             <div className="mt-2 space-y-1 text-[13px] text-plant-100">
-              <p className="text-[10px] text-plant-400">{t('1 · Predict with the model')}</p>
+              <p className="text-[10px] text-plant-400">{t('1. Predict with the model')}</p>
               <Tex
                 block
                 math={
@@ -202,9 +202,9 @@ export default function KalmanPage() {
                     : `\\hat x_k^- = \\hat x_{k-1} = ${nf(st.xPrior, 3)},\\quad P_k^- = P_{k-1} + q = ${nf(st.pPrior, 4)}`
                 }
               />
-              <p className="text-[10px] text-plant-400">{t('2 · Weigh prediction against measurement')}</p>
+              <p className="text-[10px] text-plant-400">{t('2. Weigh prediction against measurement')}</p>
               <Tex block math={`K_k = \\frac{P_k^-}{P_k^- + r} = \\frac{${nf(st.pPrior, 4)}}{${nf(st.pPrior, 4)} + ${nf(rf, 4)}} = ${nf(st.K, 4)}`} />
-              <p className="text-[10px] text-plant-400">{t('3 · Correct with the innovation (measurement minus prediction)')}</p>
+              <p className="text-[10px] text-plant-400">{t('3. Correct with the innovation (measurement minus prediction)')}</p>
               <Tex block math={`\\hat x_k = \\hat x_k^- + K_k\\,(z_k - \\hat x_k^-) = ${nf(st.xPrior, 3)} + ${nf(st.K, 3)}\\cdot(${nf(st.innov, 3)}) = ${nf(st.xPost, 3)}`} />
               <Tex block math={`P_k = (1 - K_k)\\,P_k^- = ${nf(st.pPost, 4)}\\qquad(\\text{${t('true')}: } x_k = ${nf(st.x, 3)})`} />
             </div>

@@ -95,7 +95,7 @@ export function HunterNashDiagram({ sys, r, layers }: { sys: LLESystem; r: HNRes
       <text x={TOP.x} y={TOP.y - 14} textAnchor="middle" fill={VIZ.text} fontSize={13} fontWeight={600} fontFamily="Inter, sans-serif">A — {sys.solute}</text>
       <text x={BL.x - 8} y={BL.y + 34} textAnchor="middle" fill={VIZ.text} fontSize={13} fontWeight={600} fontFamily="Inter, sans-serif">C — {sys.carrier}</text>
       <text x={BR.x + 8} y={BR.y + 34} textAnchor="middle" fill={VIZ.text} fontSize={13} fontWeight={600} fontFamily="Inter, sans-serif">S — {sys.solvent}</text>
-      <text x={0} y={BL.y + 34} textAnchor="middle" fill={VIZ.textMuted} fontSize={10} fontFamily="Inter, sans-serif">← solvent mass fraction →  ·  left edge: solute mass fraction</text>
+      <text x={0} y={BL.y + 34} textAnchor="middle" fill={VIZ.textMuted} fontSize={10} fontFamily="Inter, sans-serif">← solvent mass fraction →,  left edge: solute mass fraction</text>
 
       {/* binodal and tie lines */}
       <path d={d(bin)} stroke={VIZ.equilibrium} strokeWidth={2} fill="rgb(var(--viz-eq-rgb)/0.06)" />

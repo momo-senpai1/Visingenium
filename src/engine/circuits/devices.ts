@@ -411,7 +411,7 @@ function bjt(pnp: boolean): DeviceDef {
       const Ib = sg * r.Ib;
       const vce = sg * (e.v('c') - e.v('e'));
       const region = r.vbe < 0.5 ? 'cut-off' : r.vbc > 0.4 ? 'saturation' : 'active';
-      return { pinI: [Ib, Ic, -(Ic + Ib)], info: `I_C = ${fmtA(Ic)}, I_B = ${fmtA(Ib)}, U_CE = ${vce.toFixed(3)} V · ${region}` };
+      return { pinI: [Ib, Ic, -(Ic + Ib)], info: `I_C = ${fmtA(Ic)}, I_B = ${fmtA(Ib)}, U_CE = ${vce.toFixed(3)} V; ${region}` };
     },
   };
 }
@@ -463,7 +463,7 @@ function mosfet(p: boolean): DeviceDef {
       const I = sg * ids(c, vgs, vds).I * (swap ? -1 : 1);
       const vov = vgs - (c.params.Vt0 ?? 2);
       const region = vov <= 0 ? 'cut-off' : vds < vov ? 'triode' : 'saturation';
-      return { pinI: [0, I, -I], info: `I_D = ${fmtA(I)}, U_GS = ${(sg * vgs).toFixed(3)} V · ${region}` };
+      return { pinI: [0, I, -I], info: `I_D = ${fmtA(I)}, U_GS = ${(sg * vgs).toFixed(3)} V; ${region}` };
     },
   };
 }
@@ -753,7 +753,7 @@ export const DEVICES: Record<CKind, DeviceDef> = {
       const Ic = (e.v('c1') - e.v('c2')) / (c.params.Rcoil ?? 400);
       const Ino = swI(e, 'com', 'no', !!e.state.on);
       const Inc = swI(e, 'com', 'nc', !e.state.on);
-      return { pinI: [Ic, -Ic, Ino + Inc, -Ino, -Inc], info: `${e.state.on ? 'energised' : 'released'} · I_coil = ${fmtA(Ic)}` };
+      return { pinI: [Ic, -Ic, Ino + Inc, -Ino, -Inc], info: `${e.state.on ? 'energised' : 'released'}; I_coil = ${fmtA(Ic)}` };
     },
     update: (c, e) => {
       const Ic = Math.abs((e.vp('c1') - e.vp('c2')) / (c.params.Rcoil ?? 400));
@@ -934,7 +934,7 @@ export const DEVICES: Record<CKind, DeviceDef> = {
     },
     measure: (c, e) => {
       const vo = e.v('out');
-      return { pinI: [0, 0, e.br(0)], info: `U_out = ${vo.toFixed(4)} V${Math.abs(vo) > 0.98 * (c.params.Vsat ?? 13.5) ? ' · saturated' : ''}` };
+      return { pinI: [0, 0, e.br(0)], info: `U_out = ${vo.toFixed(4)} V${Math.abs(vo) > 0.98 * (c.params.Vsat ?? 13.5) ? '; saturated' : ''}` };
     },
   },
   regulator: {

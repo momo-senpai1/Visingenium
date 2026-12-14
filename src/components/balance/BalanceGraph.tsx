@@ -101,7 +101,7 @@ function BalanceNodeView({ id, data, selected }: NodeProps<BNode>) {
       <span className="tag text-[8px] text-plant-500">{kindLabel(k)}</span>
       {k === 'column' && data.column?.mt && (
         <span className="font-mono text-[10px] text-signal-liquid">
-          {col?.result?.ok ? `N = ${num(col.result.N, 2)}` : 'N = ?'} · v = {num(data.column.v, 2)}
+          {col?.result?.ok ? `N = ${num(col.result.N, 2)}` : 'N = ?'}, v = {num(data.column.v, 2)}
         </span>
       )}
       {THERMAL.includes(k) && (
@@ -227,7 +227,6 @@ export function BalanceCanvas() {
         <Background id="major" variant={BackgroundVariant.Lines} gap={100} color="rgba(148,163,184,0.07)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <div className="pointer-events-none absolute left-3 top-3 font-mono text-[9px] tracking-[0.2em] text-plant-500">{t('BALANCE TASK')}</div>
       <ExportMenu title={t('Balance task')} resultsSelector='[data-export="balance-results"]' />
     </div>
   );

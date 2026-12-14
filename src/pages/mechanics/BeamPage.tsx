@@ -210,7 +210,7 @@ export default function BeamPage() {
           <Kpi label="max |Q|" value={nf(Math.abs(r.max.Q.v), 2)} unit="kN" sub={`x = ${nf(r.max.Q.x, 2)} m`} />
           <Kpi label="max |N|" value={nf(Math.abs(r.max.N.v), 2)} unit="kN" sub={`x = ${nf(r.max.N.x, 2)} m`} />
           <Kpi label="σ_max" value={nf(sigma, 1)} unit="MPa" sub={`${t('utilisation')} ${nf((sigma / st.sigmaAllow) * 100, 0)} %`} tone={sigma > st.sigmaAllow ? 'muted' : 'default'} />
-          <Kpi label="w_max" value={nf(Math.abs(r.max.w.v) * 1000, 2)} unit="mm" sub={`x = ${nf(r.max.w.x, 2)} m · L/${nf(Math.abs(r.max.w.v) > 0 ? st.L / Math.abs(r.max.w.v) : 0, 0)}`} />
+          <Kpi label="w_max" value={nf(Math.abs(r.max.w.v) * 1000, 2)} unit="mm" sub={`x = ${nf(r.max.w.x, 2)} m, L/${nf(Math.abs(r.max.w.v) > 0 ? st.L / Math.abs(r.max.w.v) : 0, 0)}`} />
         </div>
         {r.error === 'nosupport' && <Notice tone="error">{t('Add at least one support.')}</Notice>}
         {r.error === 'mechanism' && <Notice tone="error">{t('The beam can move as a mechanism (kinematically unstable): add or change supports, or remove a hinge.')}</Notice>}
@@ -231,7 +231,7 @@ export default function BeamPage() {
               <Card title="Deflection curve">
                 <Diagram data={data} dataKey="w" label={t('Deflection w(x)')} unit="mm" color={VIZ.text} xMax={st.L} reversed height={170} />
                 <p className="mt-1 text-[10px] text-plant-500">
-                  EI = {nf(model.EI, 0)} kNm² · E = {nf(st.E, 0)} GPa · I_y = {nf(sec.I / 1e4, 1)} cm⁴
+                  EI = {nf(model.EI, 0)} kNm², E = {nf(st.E, 0)} GPa, I_y = {nf(sec.I / 1e4, 1)} cm⁴
                 </p>
               </Card>
               <Equilibrium r={r} />
@@ -306,7 +306,7 @@ function SectionCard() {
           </>
         )}
         <p className="font-mono text-[10px] text-plant-400">
-          A = {nf(p.A / 100, 2)} cm² · I_y = {nf(p.I / 1e4, 1)} cm⁴ · W_y = {nf(p.W / 1e3, 1)} cm³
+          A = {nf(p.A / 100, 2)} cm², I_y = {nf(p.I / 1e4, 1)} cm⁴, W_y = {nf(p.W / 1e3, 1)} cm³
         </p>
       </div>
     </Card>
@@ -418,8 +418,8 @@ function BeamDrawing({ r }: { r: ReturnType<typeof solveBeam> }) {
                 )}
                 <text x={x} y={Y + 102} textAnchor="middle" className="text-[11px]" style={{ fill: MECH.reaction }}>
                   {s.id}: {Math.abs(re.Fz) > 1e-9 ? `${nf(Math.abs(re.Fz), 2)} kN` : ''}
-                  {Math.abs(re.Fx) > 1e-9 ? ` · H ${nf(Math.abs(re.Fx), 2)}` : ''}
-                  {Math.abs(re.M) > 1e-9 ? ` · M ${nf(Math.abs(re.M), 2)}` : ''}
+                  {Math.abs(re.Fx) > 1e-9 ? `, H ${nf(Math.abs(re.Fx), 2)}` : ''}
+                  {Math.abs(re.M) > 1e-9 ? `, M ${nf(Math.abs(re.M), 2)}` : ''}
                 </text>
               </g>
             )}

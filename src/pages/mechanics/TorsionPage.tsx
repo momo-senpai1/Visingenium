@@ -166,7 +166,7 @@ function ShaftDrawing() {
             {s.d > 0 && <rect x={a} y={Y - h(s.d) / 2} width={b - a} height={h(s.d)} fill="rgb(var(--plant-950))" stroke={MECH.beam} strokeWidth={0.8} strokeDasharray="4 3" />}
             <text x={(a + b) / 2} y={Y + h(s.D) / 2 + 16} textAnchor="middle" className="text-[11px]" style={{ fill: 'rgb(var(--plant-400))' }}>
               ⌀{nf(s.D, 0)}
-              {s.d > 0 ? `/${nf(s.d, 0)}` : ''} · {nf(s.L, 2)} m
+              {s.d > 0 ? `/${nf(s.d, 0)}` : ''}, {nf(s.L, 2)} m
             </text>
           </g>
         );

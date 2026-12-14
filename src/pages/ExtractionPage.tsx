@@ -104,7 +104,7 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
             <div className="space-y-2">
               <Select value={sysId} options={LLE_OPTIONS} onChange={switchSystem} ariaLabel="LLE system" />
               <p className="font-mono text-[9px] leading-relaxed text-plant-500">
-                Solute {sys.solute} · carrier {sys.carrier} · solvent {sys.solvent}. {sys.note}
+                Solute {sys.solute}, carrier {sys.carrier}, solvent {sys.solvent}. {sys.note}
               </p>
             </div>
           </Panel>
@@ -180,7 +180,7 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
               {active.error && <Notice tone="error">{active.error}</Notice>}
               {sys.source === 'unifac' && <Notice tone="info">UNIFAC-predicted equilibrium: right in shape and trend, not a substitute for measured design data.</Notice>}
 
-              <Panel title={`Loading diagram · ${sys.name}`}>
+              <Panel title={`Loading diagram: ${sys.name}`}>
                 <div className="mb-2"><LoadingLegend mode={tool} limits={ll.limits} /></div>
                 <div className="mx-auto max-w-[980px]">
                   <LoadingChart mode={tool} curve={curve} X0={spec.X0} Y0={spec.Y0} XN={tool === 'counter' ? counter.XN : spec.XN} cross={cross} counter={counter} layers={ll} />
@@ -261,13 +261,13 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
                 <Kpi label="Stages N" value={hn.ok ? fmt(hn.N, 2) : '—'} tone={hn.ok ? 'default' : 'muted'} sub={hn.ok ? `${Math.ceil(hn.N - 1e-9)} real stages` : ''} />
                 <Kpi label="S/F min" value={fmt(hn.sMin, 3)} sub="tie-line pinch" />
                 <Kpi label="S/F max" value={Number.isFinite(hn.sMax) ? fmt(hn.sMax, 2) : '∞'} sub="M reaches the binodal" />
-                <Kpi small label="Extract E₁ · A/C/S" value={hn.E1 ? hn.E1.map((v) => v.toFixed(3)).join(' · ') : '—'} sub={hn.ok ? `${fmt(hn.Emass, 3)} per unit feed` : ''} />
-                <Kpi small label="Raffinate R_N · A/C/S" value={hn.RN.map((v) => v.toFixed(3)).join(' · ')} sub={hn.ok ? `${fmt(hn.Rmass, 3)} per unit feed` : ''} />
+                <Kpi small label="Extract E₁ (A/C/S)" value={hn.E1 ? hn.E1.map((v) => v.toFixed(3)).join(' / ') : '—'} sub={hn.ok ? `${fmt(hn.Emass, 3)} per unit feed` : ''} />
+                <Kpi small label="Raffinate R_N (A/C/S)" value={hn.RN.map((v) => v.toFixed(3)).join(' / ')} sub={hn.ok ? `${fmt(hn.Rmass, 3)} per unit feed` : ''} />
               </div>
               {hn.error && <Notice tone="error">{hn.error}</Notice>}
               {sys.source === 'unifac' && <Notice tone="info">UNIFAC-predicted binodal and tie lines: right in shape and trend, not a substitute for measured design data.</Notice>}
               <div className="grid gap-2 2xl:grid-cols-[minmax(0,1fr)_380px]">
-                <Panel title={`Ternary diagram (mass fractions) · ${sys.name}`}>
+                <Panel title={`Ternary diagram (mass fractions): ${sys.name}`}>
                   <ul className="mb-2 flex flex-wrap gap-x-4 text-[10px] text-plant-300">
                     <li className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full" style={{ background: VIZ.equilibrium }} />Binodal & tie lines</li>
                     <li className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full" style={{ background: VIZ.operating }} />Operating lines through the pole Δ</li>

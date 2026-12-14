@@ -13,7 +13,7 @@ const START: Record<string, { F: Vec3 }> = {
   acm: { F: [0.4, 0.08, 0.52] },
 };
 const LAYERS: Layers = { lines: true, arrows: true, borders: true, feed: true, column: true, points: true };
-const fmtX = (x: Vec3) => x.map((v) => v.toFixed(3)).join(' · ');
+const fmtX = (x: Vec3) => x.map((v) => v.toFixed(3)).join(' / ');
 
 export default function DistillationLinesPage() {
   const [sysId, setSysId] = useState('hch');
@@ -98,10 +98,10 @@ export default function DistillationLinesPage() {
         </Panel>
         <Panel title="Legend">
           <ul className="space-y-1.5 text-[10px] text-plant-300">
-            <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded-full opacity-70" style={{ background: VIZ.equilibrium }} />Distillation line · arrows towards rising T</li>
+            <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded-full opacity-70" style={{ background: VIZ.equilibrium }} />Distillation line (arrows towards rising T)</li>
             <li className="flex items-center gap-2"><span className="h-[3px] w-5 rounded-full" style={{ background: VIZ.operating }} />Border line (separatrix)</li>
-            <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded-full" style={{ background: VIZ.qLine }} />Line through F · shaded: reachable D and B</li>
-            <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded-full bg-plant-100" />Column profile · dots are stages</li>
+            <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded-full" style={{ background: VIZ.qLine }} />Line through F (shaded: reachable D and B)</li>
+            <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded-full bg-plant-100" />Column profile (dots are stages)</li>
             <li className="flex items-center gap-2">
               <svg width="20" height="12" aria-hidden><circle cx="6" cy="6" r="4.5" fill={VIZ.surface} stroke={VIZ.text} strokeWidth="1.6" /></svg>Light node — lines end here going up
             </li>
@@ -119,9 +119,9 @@ export default function DistillationLinesPage() {
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
           <Kpi label="Stages at total reflux" value={column ? fmt(column.N, 2) : '—'} tone={column?.feasible ? 'default' : 'muted'} sub="from B up to D" />
           <Kpi label="D / F" value={column ? fmt(column.DF, 3) : '—'} sub="lever rule on D–F–B" />
-          <Kpi small label="Distillate D · x₁/x₂/x₃" value={fmtX(D)} sub={`T = ${fmt(bubble(sys, D, P).T, 1)} °C`} />
-          <Kpi small label="Bottoms B · x₁/x₂/x₃" value={column ? fmtX(column.B) : '—'} sub={column ? `T = ${fmt(bubble(sys, column.B, P).T, 1)} °C` : ''} />
-          <Kpi label="Singular points" value={String(points.length)} sub={`${tern.length} azeotrope${tern.length === 1 ? '' : 's'} · ${borders.length} border branches`} />
+          <Kpi small label="Distillate D (x₁/x₂/x₃)" value={fmtX(D)} sub={`T = ${fmt(bubble(sys, D, P).T, 1)} °C`} />
+          <Kpi small label="Bottoms B (x₁/x₂/x₃)" value={column ? fmtX(column.B) : '—'} sub={column ? `T = ${fmt(bubble(sys, column.B, P).T, 1)} °C` : ''} />
+          <Kpi label="Singular points" value={String(points.length)} sub={`${tern.length} azeotrope${tern.length === 1 ? '' : 's'}, ${borders.length} border branches`} />
         </div>
 
         {column && !column.feasible && (
@@ -132,7 +132,7 @@ export default function DistillationLinesPage() {
           </Notice>
         )}
 
-        <Panel title={`${sys.name} · ${fmt(P, 3)} bar`}>
+        <Panel title={`${sys.name}, ${fmt(P, 3)} bar`}>
           <div className="mx-auto max-w-[900px]">
             <TernaryDiagram
               sys={sys}

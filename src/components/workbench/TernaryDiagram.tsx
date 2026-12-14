@@ -258,7 +258,7 @@ export function TernaryDiagram({
       {/* cursor readout */}
       {hover && (
         <text x={16} y={H - 14} fill={VIZ.textMuted} fontSize={10} fontFamily="JetBrains Mono, monospace">
-          x = ({hover.x.map((v) => v.toFixed(3)).join(', ')}) · T_bubble = {fmt(hover.T, 2)} °C
+          x = ({hover.x.map((v) => v.toFixed(3)).join(', ')}), T_bubble = {fmt(hover.T, 2)} °C
         </text>
       )}
     </svg>

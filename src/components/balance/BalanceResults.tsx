@@ -67,7 +67,7 @@ function Steps() {
             <p className="mb-1 text-[11px] text-plant-300">
               <span className="mr-2 font-mono text-plant-500">{i + 1}.</span>
               {s.how === 'system'
-                ? t('{n} equations, {n} unknowns', { n: s.eqs.length }) + ': ' + s.eqs.map((e) => eqTitle(e, problem)).join(' · ')
+                ? t('{n} equations, {n} unknowns', { n: s.eqs.length }) + ': ' + s.eqs.map((e) => eqTitle(e, problem)).join('; ')
                 : eqTitle(s.eqs[0]!, problem)}
             </p>
             <div className="grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
@@ -106,7 +106,7 @@ function Steps() {
           <ul className="mt-1 space-y-0.5 font-mono text-[10px]">
             {result.checks.map((c) => (
               <li key={c.eq.id} className={c.ok ? 'text-plant-400' : 'text-signal-alarm'}>
-                {c.ok ? '✓' : '✕'} {eqTitle(c.eq, problem)} · Δ = {num(c.residual, 6)}
+                {c.ok ? '✓' : '✕'} {eqTitle(c.eq, problem)}, Δ = {num(c.residual, 6)}
               </li>
             ))}
           </ul>
@@ -154,7 +154,7 @@ function StreamTable() {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[10px] text-plant-500">{t('White: given · coloured: computed · ?: still unknown')}</p>
+      <p className="mt-2 text-[10px] text-plant-500">{t('White: given, coloured: computed, ?: still unknown')}</p>
     </div>
   );
 }
@@ -237,7 +237,7 @@ function ColumnCard({ c, problem }: { c: ColumnAnalysis; problem: BProblem }) {
       {r?.ok && (
         <div className="mt-2 space-y-0.5 font-mono text-[10px] text-plant-400">
           <p>
-            v = {num(cs.v, 3)} · {t(cs.condenser === 'partial' ? 'partial condenser (counted as a stage)' : 'total condenser')} · {t('reboiler counted as a stage')}
+            v = {num(cs.v, 3)}, {t(cs.condenser === 'partial' ? 'partial condenser (counted as a stage)' : 'total condenser')}, {t('reboiler counted as a stage')}
           </p>
           {r.feedStages.map((fs) => (
             <p key={fs.name}>

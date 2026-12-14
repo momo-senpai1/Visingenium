@@ -17,7 +17,7 @@ function TempTip({ active, payload }: TipProps) {
   return (
     <div className="rounded border border-white/10 bg-plant-950/95 px-2 py-1 font-mono text-[10px] text-plant-200">
       <p className="text-plant-100">{p.name}</p>
-      <p>T = {fmt(p.T, 1)} °C{p.Tsat !== undefined ? ` · vapour T_sat ${fmt(p.Tsat, 1)} °C` : ''}</p>
+      <p>T = {fmt(p.T, 1)} °C{p.Tsat !== undefined ? `, vapour T_sat ${fmt(p.Tsat, 1)} °C` : ''}</p>
     </div>
   );
 }
@@ -101,7 +101,7 @@ export default function EvaporationPage() {
             <Kpi label="Area per effect" value={r.ok ? fmt(r.A, 1) : '—'} unit="m²" sub={`total ${r.ok ? fmt(r.A * N, 0) : '—'} m²`} />
             <Kpi label="BPE, product" value={fmt(bpeP, 2)} unit="K" sub="dilute estimate" />
             <Kpi label="Last effect" value={fmt(tsatWater(Plast), 1)} unit="°C" />
-            <Kpi label="MVR power" value={fmt(comp.power, 0)} unit="kW" sub={`${fmt(comp.specific, 1)} kWh/t · COP ${fmt(comp.COP, 0)}`} />
+            <Kpi label="MVR power" value={fmt(comp.power, 0)} unit="kW" sub={`${fmt(comp.specific, 1)} kWh/t, COP ${fmt(comp.COP, 0)}`} />
             <Kpi label="Steam heat" value={r.ok ? fmt(steamKW, 0) : '—'} unit="kW" sub="thermal, this design" />
           </div>
           {r.error && <Notice tone="error">{r.error}</Notice>}

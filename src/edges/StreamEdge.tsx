@@ -50,9 +50,9 @@ export function StreamEdge(props: EdgeProps<StreamEdgeT>) {
           {resolved && data ? (
             <div className="readout text-plant-300">
               {fmt(data.flowRate, 0)}
-              <span className="text-plant-500"> kmol/h · </span>
+              <span className="text-plant-500"> kmol/h, </span>
               {fmt(kToC(data.temperature), 0)}
-              <span className="text-plant-500">°C · x</span>
+              <span className="text-plant-500">°C, x</span>
               {fmt(data.molarFractions.compA, 2)}
             </div>
           ) : (

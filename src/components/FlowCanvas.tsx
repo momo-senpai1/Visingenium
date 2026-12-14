@@ -128,7 +128,6 @@ export function FlowCanvas() {
         />
       </ReactFlow>
       {/* corner registration marks */}
-      <div className="pointer-events-none absolute left-3 top-3 font-mono text-[9px] tracking-[0.2em] text-plant-500">FLOWSHEET · PFD-001</div>
       <ExportMenu title={t('Flowsheet')} resultsSelector={RESULTS} prepare={openColumnAnalysis} resultsAvailable={hasColumn} />
     </div>
   );

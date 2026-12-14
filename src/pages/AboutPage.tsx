@@ -7,10 +7,10 @@ const NAME = '';
 export default function AboutPage() {
   const P = ({ children }: { children: string }) => <p className="text-sm leading-relaxed text-plant-300">{t(children)}</p>;
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 py-10">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
       <h1 className="text-2xl font-semibold text-plant-100">{t('About')}</h1>
-      <section className="glass space-y-3 p-5">
-        <h2 className="text-sm font-semibold text-plant-100">{t('Who I am')}</h2>
+      <section className="space-y-3 border-t border-white/[0.08] pt-6">
+        <h2 className="text-base font-semibold text-plant-100">{t('Who I am')}</h2>
         {NAME && <p className="text-sm leading-relaxed text-plant-300">{t("Hi, I'm {name}.", { name: NAME })}</p>}
         <P>Visingenium is for engineering students who have the formula but cannot picture what it does.</P>
         <P>
@@ -18,8 +18,8 @@ export default function AboutPage() {
           calculated update at once.
         </P>
       </section>
-      <section className="glass space-y-3 p-5">
-        <h2 className="text-sm font-semibold text-plant-100">{t('The project')}</h2>
+      <section className="space-y-3 border-t border-white/[0.08] pt-6">
+        <h2 className="text-base font-semibold text-plant-100">{t('The project')}</h2>
         <P>
           Visingenium is a collection of interactive simulators for thermal separation, heat and mass transfer, electrical circuits, technical mechanics, control engineering, thermodynamics and fluid
           mechanics.
@@ -31,7 +31,7 @@ export default function AboutPage() {
           {t('Contact')}
         </Link>
         <Link route="home" className="text-sm text-signal-liquid hover:underline">
-          ← {t('Back to the start page')}
+          {t('Back to the start page')}
         </Link>
       </div>
     </div>

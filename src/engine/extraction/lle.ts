@@ -244,11 +244,11 @@ const predicted: { id: string; solute: Key; solvent: Key }[] = [
 const cache = new Map<string, LLESystem>();
 
 export const LLE_OPTIONS: { id: string; label: string }[] = [
-  { id: 'aa-ipe', label: 'Water / Acetic acid / Isopropyl ether · 20 °C (Treybal data)' },
-  { id: 'nicotine-kerosene', label: 'Water / Nicotine / Kerosene · 20 °C (Treybal data, loading only)' },
+  { id: 'aa-ipe', label: 'Water / Acetic acid / Isopropyl ether, 20 °C (Treybal data)' },
+  { id: 'nicotine-kerosene', label: 'Water / Nicotine / Kerosene, 20 °C (Treybal data, loading only)' },
   ...predicted.map((p) => ({
     id: p.id,
-    label: `Water / ${UC[p.solute].name} / ${UC[p.solvent].name} · 25 °C (UNIFAC)`,
+    label: `Water / ${UC[p.solute].name} / ${UC[p.solvent].name}, 25 °C (UNIFAC)`,
   })),
 ];
 

@@ -18,7 +18,7 @@ describe('i18n', () => {
   });
   it('substitutes chemical names inside system labels and keeps unknown text', () => {
     useLang.setState({ lang: 'de' });
-    expect(t('Benzene / Toluene · 1.013 bar (Raoult)')).toBe('Benzol / Toluol · 1.013 bar (Raoult)');
+    expect(t('Benzene / Toluene, 1.013 bar (Raoult)')).toBe('Benzol / Toluol, 1.013 bar (Raoult)');
     expect(t('Something new')).toBe('Something new');
     useLang.setState({ lang: 'ku' });
     expect(t('Ethanol / Water')).toBe('Etanol / Av');

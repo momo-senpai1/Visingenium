@@ -58,7 +58,7 @@ export function PilotSchematic({ r, spec }: { r: PlantResult; spec: PlantSpec })
         {t('Column')}
       </Txt>
       <Txt x={cx} y={COL.y1 + 18} anchor="middle">
-        {`N = ${n} · ${t('feed stage')} ${r.col.feedStage}`}
+        {`N = ${n}, ${t('feed stage')} ${r.col.feedStage}`}
       </Txt>
 
       {/* feed with pump and motor */}
@@ -74,7 +74,7 @@ export function PilotSchematic({ r, spec }: { r: PlantResult; spec: PlantSpec })
         {t('Feed')}
       </Txt>
       <Txt x={24} y={yF + 10}>{`F = ${d(spec.F, 1)} kmol/h`}</Txt>
-      <Txt x={24} y={yF + 24}>{`z_F = ${d(spec.zF, 2)} · q = ${d(spec.q, 2)}`}</Txt>
+      <Txt x={24} y={yF + 24}>{`z_F = ${d(spec.zF, 2)}, q = ${d(spec.q, 2)}`}</Txt>
 
       {/* condenser, drum, distillate and reflux */}
       <line x1={cx} y1={COL.y0} x2={cx} y2={COL.y0 - 22} stroke={INK} strokeWidth={1.6} />
@@ -127,7 +127,7 @@ export function PilotSchematic({ r, spec }: { r: PlantResult; spec: PlantSpec })
       <Txt x={COL.x1 + 80} y={COL.y1 + 78} bold>
         {t('Bottoms')}
       </Txt>
-      <Txt x={COL.x1 + 80} y={COL.y1 + 92}>{`B = ${d(r.col.B, 2)} kmol/h · x_B = ${d(r.col.xB, 3)}`}</Txt>
+      <Txt x={COL.x1 + 80} y={COL.y1 + 92}>{`B = ${d(r.col.B, 2)} kmol/h, x_B = ${d(r.col.xB, 3)}`}</Txt>
 
       {/* temperature control loop: TT → TC → heater */}
       <circle cx={COL.x1 + 4} cy={yS} r={4} fill={CTRL} />

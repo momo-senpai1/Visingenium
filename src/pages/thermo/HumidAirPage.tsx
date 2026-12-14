@@ -235,7 +235,7 @@ export default function HumidAirPage() {
           {res.info.map((i) => (
             <Kpi key={i.label} label={t(i.label)} value={i.value} small />
           ))}
-          <Kpi label={t('End state')} value={`${nf(E.t, 1)} °C · ${nf(E.phi * 100, 0)} %`} small />
+          <Kpi label={t('End state')} value={`${nf(E.t, 1)} °C, ${nf(E.phi * 100, 0)} %`} small />
           <Kpi label={t('Enthalpy change Δh')} value={nf(E.h - A.h, 2)} unit="kJ/kg" />
         </div>
         {E.fog && <Notice tone="warning">{t('The end state lies in the fog region: the air is supersaturated and carries liquid droplets.')}</Notice>}

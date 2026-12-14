@@ -100,7 +100,7 @@ export default function ConvectionPage() {
         <Card title="Correlation">
           <p className="font-mono text-[11px] text-plant-200">{r.correlation}</p>
           <p className="mt-1 text-[10px] text-plant-500">
-            {forced ? 'Re = u·L/ν' : 'Gr = g·β·ΔT·L³/ν²'} · Nu = α·L/λ · Q̇ = α·A·(T_W − T)
+            {forced ? 'Re = u·L/ν' : 'Gr = g·β·ΔT·L³/ν²'}, Nu = α·L/λ, Q̇ = α·A·(T_W − T)
           </p>
         </Card>
         <div className="grid gap-2 lg:grid-cols-2">

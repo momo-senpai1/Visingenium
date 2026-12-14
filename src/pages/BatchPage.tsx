@@ -27,8 +27,8 @@ import { cn, fmt } from '@/lib/utils';
 
 const MODES: { id: BatchMode; label: string; hint: string }[] = [
   { id: 'rayleigh', label: 'Open distillation (Rayleigh)', hint: 'The still is the only stage; vapour is condensed as it forms.' },
-  { id: 'constant-reflux', label: 'Batch rectification · v = const.', hint: 'Column on the still at fixed reflux — the distillate gets leaner.' },
-  { id: 'constant-purity', label: 'Batch rectification · x_D = const.', hint: 'Reflux rises to hold the product purity until it can no longer.' },
+  { id: 'constant-reflux', label: 'Batch rectification, v = const.', hint: 'Column on the still at fixed reflux — the distillate gets leaner.' },
+  { id: 'constant-purity', label: 'Batch rectification, x_D = const.', hint: 'Reflux rises to hold the product purity until it can no longer.' },
 ];
 
 const DEFAULTS = { system: 'artificial' as SystemId, alpha: 5, mode: 'rayleigh' as BatchMode, x0: 0.5, N: 5, v: 3, xD: 0.95 };
@@ -202,7 +202,7 @@ export default function BatchPage({ params }: { params: URLSearchParams }) {
             }}
           />
           <span className="readout w-56 shrink-0 text-right text-xs text-plant-100">
-            D/L₀ = {fmt(dNow, 3)} · L/L₀ = {fmt(1 - dNow, 3)}
+            D/L₀ = {fmt(dNow, 3)}, L/L₀ = {fmt(1 - dNow, 3)}
           </span>
         </div>
 

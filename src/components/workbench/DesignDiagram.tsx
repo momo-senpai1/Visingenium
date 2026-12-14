@@ -48,7 +48,7 @@ function Corner(props: { cx?: number; cy?: number; payload?: DesignStage }) {
       <g>
         <circle cx={cx} cy={cy} r={6} fill={VIZ.qLine} stroke={VIZ.surface} strokeWidth={2} />
         <text x={cx - 10} y={cy - 10} textAnchor="end" fill={VIZ.text} fontSize={10} fontFamily="JetBrains Mono, monospace">
-          feed · {payload.stage}
+          feed, {payload.stage}
         </text>
       </g>
     );
@@ -67,12 +67,12 @@ function StageTip({ active, payload, stages }: TipProps & { stages: DesignStage[
     <div className="rounded border border-white/10 bg-plant-950/95 px-2.5 py-1.5 font-mono text-[10px] leading-4 shadow-glass backdrop-blur">
       <p className="font-semibold text-plant-100">
         Stage {s.stage}
-        {s.isFeed && <span className="text-plant-400"> · feed</span>}
-        {s.partial && <span className="text-plant-400"> · partial</span>}
+        {s.isFeed && <span className="text-plant-400">, feed</span>}
+        {s.partial && <span className="text-plant-400">, partial</span>}
       </p>
       <p className="text-plant-400">{s.section} section</p>
       <p className="text-plant-200">
-        x <span className="text-plant-100">{fmt(s.x, 4)}</span> · y <span className="text-plant-100">{fmt(s.y, 4)}</span>
+        x <span className="text-plant-100">{fmt(s.x, 4)}</span>, y <span className="text-plant-100">{fmt(s.y, 4)}</span>
       </p>
     </div>
   );

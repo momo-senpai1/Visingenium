@@ -312,7 +312,7 @@ function ScopeTab() {
               .map(([k, v]) => `${k}=${nf(v as number, 3)}`)
               .join(' ')}`,
       )
-      .join(' · ');
+      .join('; ');
   return (
     <div className={cn('grid gap-3', r.scopes.length > 1 && 'xl:grid-cols-2')}>
       {r.scopes.map((sc) => {
@@ -366,10 +366,10 @@ function ScopeTab() {
                 />
                 {main && (
                   <p className="font-mono text-[10px] text-plant-400">
-                    {main.name}: {t('end value')} {nf(fin, 4)} · max {nf(Math.max(...main.data), 4)}
-                    {info && info.overshoot > 0.05 ? ` · ${t('Overshoot')} ${nf(info.overshoot, 1)} %` : ''}
-                    {info?.rise ? ` · ${t('Rise time')} ${nf(info.rise, 3)} s` : ''}
-                    {info ? ` · ${t('Settling time')} (2 %) ${nf(info.settling, 3)} s` : ''}
+                    {main.name}: {t('end value')} {nf(fin, 4)}, max {nf(Math.max(...main.data), 4)}
+                    {info && info.overshoot > 0.05 ? `, ${t('Overshoot')} ${nf(info.overshoot, 1)} %` : ''}
+                    {info?.rise ? `, ${t('Rise time')} ${nf(info.rise, 3)} s` : ''}
+                    {info ? `, ${t('Settling time')} (2 %) ${nf(info.settling, 3)} s` : ''}
                   </p>
                 )}
                 {old.map((pc, j) => (
@@ -652,7 +652,7 @@ function Results() {
         <span className="ml-auto pr-2 font-mono text-[10px]">
           {r.ok ? (
             <span className="text-signal-ok">
-              {t('simulated')} · Δt = {nf(settings.tEnd / Math.max(100, settings.steps), 3)} s
+              {t('simulated')}, Δt = {nf(settings.tEnd / Math.max(100, settings.steps), 3)} s
             </span>
           ) : (
             <span className="text-signal-alarm">{t('not simulated')}</span>

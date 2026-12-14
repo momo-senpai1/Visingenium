@@ -91,7 +91,7 @@ export default function AbsorptionPage({ params }: { params: URLSearchParams }) 
                 <Select value={gasId} options={GASES.map((g) => ({ id: g.id, label: g.name }))} onChange={setGasId} ariaLabel="Solute" />
               </Field>
               <p className="font-mono text-[9px] text-plant-500">
-                H(25 °C) = {fmt(gas.H298, gas.H298 < 10 ? 2 : 0)} bar · Sander compilation, dilute aqueous solution, physical solubility
+                H(25 °C) = {fmt(gas.H298, gas.H298 < 10 ? 2 : 0)} bar, Sander compilation, dilute aqueous solution, physical solubility
               </p>
             </div>
           </Panel>
