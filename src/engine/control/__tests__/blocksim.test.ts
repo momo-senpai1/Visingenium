@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freq } from '../poly';
+import { freq, margins, pade, roots } from '../poly';
 import { filterTF, linearTF, openLoopTF, simulate, type SimBlock, type SimWire } from '../blocksim';
 
 const loop = (ctrl: SimBlock['data'], plant: SimBlock['data']): { b: SimBlock[]; w: SimWire[] } => ({
@@ -99,5 +99,61 @@ describe('block diagram simulator', () => {
     expect(20 * Math.log10(freq(filterTF(d), 2 * Math.PI * 2).mag)).toBeCloseTo(-3.01, 1);
     const r = simulate([{ id: 'u', data: { kind: 'source', name: 'u', wave: 'step' } }, { id: 'f', data: d }], [{ source: 'u', target: 'f', targetHandle: 'in0' }], 5, 2000);
     expect(r.y.get('f')!.at(-1)!).toBeCloseTo(1, 3);
+  });
+
+  describe('parallel branches behind an integrator and a dead time', () => {
+    const src = (id: string, target: string, k = 0): SimWire => ({ source: id, target, targetHandle: `in${k}` });
+    const blocks: Record<string, SimBlock['data']> = {
+      w: { kind: 'source', name: 'w', wave: 'step' },
+      e: { kind: 'sum', name: 'e', signs: '+-' },
+      R: { kind: 'tf', name: 'GR', spec: { kind: 'I', K: 0.375 } },
+      G1: { kind: 'tf', name: 'G1', spec: { kind: 'PT1', K: 5.4, T: 0.278 } },
+      K2: { kind: 'gain', name: 'K2', K: 0.2 },
+      S1: { kind: 'sum', name: 'S1', signs: '++' },
+      Gt: { kind: 'tf', name: 'Gt', spec: { kind: 'expr', expr: 'e^(-T_t*s)', vars: { T_t: 0.43 } } },
+      K3: { kind: 'gain', name: 'K3', K: 1.6 },
+      x: { kind: 'sum', name: 'x', signs: '++' },
+      H: { kind: 'gain', name: 'H', K: 1 },
+    };
+    const w = [src('w', 'e'), src('H', 'e', 1), src('e', 'R'), src('R', 'G1'), src('R', 'K2'), src('R', 'K3'), src('G1', 'S1'), src('K2', 'S1', 1), src('S1', 'Gt'), src('Gt', 'x'), src('K3', 'x', 1), src('x', 'H')];
+    /** L(jω) = K_I/(jω)·((K1/(1 + jωT) + K2)·Padé + K3), written out by hand */
+    const byHand = (om: number) => {
+      const d = 1 + (0.278 * om) ** 2;
+      const a = { re: 5.4 / d + 0.2, im: (-5.4 * 0.278 * om) / d };
+      const p = freq(pade(0.43), om);
+      const g = { re: a.re * p.re - a.im * p.im + 1.6, im: a.re * p.im + a.im * p.re };
+      return { re: (0.375 * g.im) / om, im: (-0.375 * g.re) / om };
+    };
+    // the order of the blocks on the sheet must not matter; the first one used to give a phase margin of 215.6°
+    it.each(['w,e,R,G1,K2,S1,Gt,K3,x,H', 'H,x,K3,Gt,S1,K2,G1,R,e,w', 'K2,e,w,H,Gt,K3,G1,S1,R,x', 'x,R,w,G1,H,S1,K3,e,Gt,K2'])('order %s', (order) => {
+      const b = order.split(',').map((id) => ({ id, data: blocks[id]! }));
+      const L = openLoopTF(b, w, 'e').T!;
+      const T = linearTF(b, w, 'w', 'x').T!;
+      for (const om of [0.05, 0.5, 2, 3, 7, 20]) {
+        const l = byHand(om);
+        const f = freq(L, om);
+        expect(Math.hypot(f.re - l.re, f.im - l.im) / Math.hypot(l.re, l.im)).toBeLessThan(1e-9);
+        // T (1 + L) = L
+        const t = freq(T, om);
+        expect(t.re * (1 + l.re) - t.im * l.im).toBeCloseTo(l.re, 8);
+        expect(t.re * l.im + t.im * (1 + l.re)).toBeCloseTo(l.im, 8);
+      }
+      const m = margins(L);
+      expect(m.pm!).toBeCloseTo(28.3, 1);
+      expect(m.gm!).toBeCloseTo(6.0, 1);
+      expect(L.den.length - 1).toBe(5);
+      expect(T.den.length - 1).toBe(5);
+      expect(roots(T.den).every((p) => p.re < 0)).toBe(true);
+    });
+  });
+  it('long chain with many small loops is solved quickly', () => {
+    const b: SimBlock[] = [{ id: 'w', data: { kind: 'source', name: 'w', wave: 'step' } }];
+    const w: SimWire[] = [];
+    for (let k = 0; k < 15; k++) {
+      b.push({ id: `s${k}`, data: { kind: 'sum', name: `s${k}`, signs: '+-' } }, { id: `g${k}`, data: { kind: 'gain', name: `g${k}`, K: 1 } });
+      w.push({ source: k ? `g${k - 1}` : 'w', target: `s${k}`, targetHandle: 'in0' }, { source: `s${k}`, target: `g${k}`, targetHandle: 'in0' }, { source: `g${k}`, target: `s${k}`, targetHandle: 'in1' });
+    }
+    const T = linearTF(b, w, 'w', 'g14').T!;
+    expect(T.num[0]! / T.den[0]!).toBeCloseTo(2 ** -15, 12);
   });
 });

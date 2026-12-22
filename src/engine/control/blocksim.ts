@@ -7,13 +7,13 @@
  * plants and long dead times stay stable at any step size. Blocks with direct feed-through
  * are evaluated in dependency order; algebraic loops are solved by fixed-point iteration.
  *
- * Frequency domain: the linear part of the diagram is solved symbolically (Gaussian
- * elimination over rational functions) for the transfer function from a source to a signal.
+ * Frequency domain: the linear part of the diagram is solved symbolically (Cramer's rule with
+ * polynomial determinants) for the transfer function from a source to a signal.
  */
 
 import { designFilter, type Approx, type FType } from './filters';
 import { blockTF, type BlockSpec } from './loop';
-import { add, cabs, fromRoots, mul, normalize, pade, roots, scale, series, tf, tfTex, trim, type C, type Poly, type TF } from './poly';
+import { add, cabs, freq, fromRoots, mul, normalize, pade, roots, scale, series, tf, tfTex, trim, type C, type Poly, type TF } from './poly';
 
 export type SimKind = 'source' | 'sum' | 'gain' | 'tf' | 'filter' | 'sat' | 'scope';
 export type SrcWave = 'step' | 'ramp' | 'sine' | 'square' | 'pulse' | 'const' | 'noise';
@@ -392,17 +392,53 @@ export function simulate(blocks: SimBlock[], wires: SimWire[], tEnd: number, n =
 
 const ZERO: TF = { num: [0], den: [1] };
 const isZero = (g: TF) => trim(g.num).every((v) => v === 0);
-const sameDen = (a: Poly, b: Poly) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]!) <= 1e-12 * Math.max(1, Math.abs(v)));
-/** Scale so the denominator is monic (keeps the coefficients in range). */
-const tidy = (g: TF): TF => {
-  if (isZero(g)) return ZERO;
-  const lead = trim(g.den).at(-1)!;
-  return { num: scale(g.num, 1 / lead), den: scale(g.den, 1 / lead) };
-};
-const rAdd = (a: TF, b: TF): TF => (isZero(a) ? b : isZero(b) ? a : sameDen(a.den, b.den) ? tidy({ num: add(a.num, b.num), den: a.den }) : tidy({ num: add(mul(a.num, b.den), mul(b.num, a.den)), den: mul(a.den, b.den) }));
-const rMul = (a: TF, b: TF): TF => (isZero(a) || isZero(b) ? ZERO : tidy({ num: mul(a.num, b.num), den: mul(a.den, b.den) }));
-const rDiv = (a: TF, b: TF): TF => tidy({ num: mul(a.num, b.den), den: mul(a.den, b.num) });
-const rNeg = (a: TF): TF => ({ num: scale(a.num, -1), den: a.den });
+
+/** One row per signal: column → polynomial (missing = 0). */
+type PolyRows = Map<number, Poly>[];
+const MAX_MINORS = 20000;
+
+/**
+ * Determinant of a sparse polynomial matrix, expanded along the emptiest row or column. Nothing is divided,
+ * so parallel branches behind a common block leave no repeated factors that would have to be cancelled later.
+ */
+function polyDet(rows: PolyRows): Poly {
+  const n = rows.length;
+  const cols: number[][] = Array.from({ length: n }, () => []);
+  rows.forEach((r, i) => r.forEach((_, j) => cols[j]!.push(i)));
+  const rowOn = new Array<boolean>(n).fill(true);
+  const colOn = new Array<boolean>(n).fill(true);
+  const before = (on: boolean[], k: number) => on.reduce((c, v, i) => (v && i < k ? c + 1 : c), 0);
+  const memo = new Map<string, Poly>();
+  const det = (size: number): Poly => {
+    if (!size) return [1];
+    const key = [...rowOn, ...colOn].map(Number).join('');
+    const known = memo.get(key);
+    if (known) return known;
+    if (memo.size >= MAX_MINORS) throw new Error('The diagram has too many nested loops.');
+    let best: [number, number][] | null = null;
+    for (let k = 0; k < n && (!best || best.length > 1); k++) {
+      if (rowOn[k]) {
+        const e = [...rows[k]!.keys()].filter((j) => colOn[j]).map((j): [number, number] => [k, j]);
+        if (!best || e.length < best.length) best = e;
+      }
+      if (colOn[k]) {
+        const e = cols[k]!.filter((i) => rowOn[i]).map((i): [number, number] => [i, k]);
+        if (!best || e.length < best.length) best = e;
+      }
+    }
+    let sum: Poly = [0];
+    for (const [i, j] of best!) {
+      const sign = (before(rowOn, i) + before(colOn, j)) % 2 ? -1 : 1;
+      rowOn[i] = colOn[j] = false;
+      const minor = det(size - 1);
+      rowOn[i] = colOn[j] = true;
+      sum = add(sum, scale(mul(rows[i]!.get(j)!, minor), sign));
+    }
+    memo.set(key, sum);
+    return sum;
+  };
+  return det(n);
+}
 
 /** Remove pole-zero pairs that cancel (common factors produced by the elimination). */
 export function cancel(g: TF): TF {
@@ -424,10 +460,20 @@ export function cancel(g: TF): TF {
     if (hit >= 0) used[hit] = true;
     else keepZ.push(z);
   }
+  // nothing cancels: keep the exact coefficients instead of rebuilding them from the roots
+  if (!used.some(Boolean)) return g;
   const keepP = ps.filter((_, i) => !used[i]);
   const kn = trim(g.num).at(-1)!;
   const kd = trim(g.den).at(-1)!;
-  return { num: fromRoots(keepZ, kn / kd), den: fromRoots(keepP, 1) };
+  const out: TF = { num: fromRoots(keepZ, kn / kd), den: fromRoots(keepP, 1) };
+  // roots of high multiplicity are inexact: only accept a result that still has the same frequency response
+  const corners = [...zs, ...ps].map(cabs).filter((w) => w > 1e-9);
+  const same = [1, ...corners].every((w) => {
+    const a = freq(g, 1.1 * w);
+    const b = freq(out, 1.1 * w);
+    return Math.hypot(a.re - b.re, a.im - b.im) <= 1e-4 * a.mag;
+  });
+  return same ? out : g;
 }
 
 export interface LinearResult {
@@ -453,8 +499,8 @@ export function linearTF(blocks: SimBlock[], wires: SimWire[], srcId: string, ou
   const inp = new Map<string, string>();
   for (const w of wires) inp.set(`${w.target}:${w.targetHandle}`, w.source);
   const n = sig.length;
-  const M: TF[][] = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? tf([1], [1]) : ZERO)));
-  const r: TF[] = new Array<TF>(n).fill(ZERO);
+  // row i, multiplied by the denominator of block i: den·y_i − Σ ± num·y_j = 0 (= 1 for the source)
+  const M: PolyRows = Array.from({ length: n }, (_, i) => new Map([[i, [1]]]));
   const eqs: string[] = [];
   const linearised: string[] = [];
   const ySym = (b: SimBlock) => `y_{${symOf(b.data.name)}}`;
@@ -462,7 +508,6 @@ export function linearTF(blocks: SimBlock[], wires: SimWire[], srcId: string, ou
     const i = idx.get(b.id)!;
     const d = b.data;
     if (d.kind === 'source') {
-      if (b.id === srcId) r[i] = tf([1], [1]);
       eqs.push(`${ySym(b)} = ${b.id === srcId ? `U(s)` : '0'}`);
       continue;
     }
@@ -473,13 +518,13 @@ export function linearTF(blocks: SimBlock[], wires: SimWire[], srcId: string, ou
       linearised.push(d.name);
       g = series(tf(g.num, g.den), pade(g.delay));
     }
+    M[i]!.set(i, g.den);
     const signs = d.kind === 'sum' ? (d.signs ?? '+-') : '+';
     const terms: string[] = [];
     ins.forEach((s, k) => {
       if (!s || !idx.has(s)) return;
       const j = idx.get(s)!;
-      const c = signs[k] === '-' ? rNeg(g) : g;
-      M[i]![j] = rAdd(M[i]![j]!, rNeg(c));
+      M[i]!.set(j, add(M[i]!.get(j) ?? [0], signs[k] === '-' ? g.num : scale(g.num, -1)));
       const sb = sig[j]!;
       terms.push(`${signs[k] === '-' ? '-' : terms.length ? '+' : ''} ${ySym(sb)}`);
     });
@@ -490,40 +535,35 @@ export function linearTF(blocks: SimBlock[], wires: SimWire[], srcId: string, ou
     else eqs.push(`${ySym(b)} = G_{${symOf(d.name)}}(s)\\,${terms.length > 1 ? `(${inner})` : inner},\\quad G_{${symOf(d.name)}} = ${tfTex(normalize(g))}`);
   }
   if (!idx.has(srcId) || !idx.has(outId)) return { ok: false, error: 'missing', T: null, eqs, linearised };
-  // Gaussian elimination with rational entries
-  const A = M.map((row) => [...row]);
-  const b = [...r];
-  for (let c = 0; c < n; c++) {
-    let p = -1;
-    let best = -1;
-    for (let i = c; i < n; i++) {
-      if (isZero(A[i]![c]!)) continue;
-      const sc = Math.max(...A[i]![c]!.num.map(Math.abs));
-      if (sc > best) {
-        best = sc;
-        p = i;
-      }
-    }
-    if (p < 0) return { ok: false, error: 'singular', T: null, eqs, linearised };
-    [A[c], A[p]] = [A[p]!, A[c]!];
-    [b[c], b[p]] = [b[p]!, b[c]!];
-    for (let i = c + 1; i < n; i++) {
-      if (isZero(A[i]![c]!)) continue;
-      const f = rDiv(A[i]![c]!, A[c]![c]!);
-      for (let j = c; j < n; j++) if (!isZero(A[c]![j]!)) A[i]![j] = rAdd(A[i]![j]!, rNeg(rMul(f, A[c]![j]!)));
-      b[i] = rAdd(b[i]!, rNeg(rMul(f, b[c]!)));
-    }
-  }
-  const x = new Array<TF>(n).fill(ZERO);
-  for (let i = n - 1; i >= 0; i--) {
-    let s = b[i]!;
-    for (let j = i + 1; j < n; j++) if (!isZero(A[i]![j]!)) s = rAdd(s, rNeg(rMul(A[i]![j]!, x[j]!)));
-    x[i] = rDiv(s, A[i]![i]!);
-  }
-  // rows were swapped, but the unknowns (columns) were not: x[j] is the signal of column j
-  const T = x[idx.get(outId)!]!;
-  if (trim(T.den).every((v) => Math.abs(v) < 1e-300)) return { ok: false, error: 'singular', T: null, eqs, linearised };
-  const Tc = isZero(T) ? ZERO : normalize(cancel(T));
+  // only signals between the source and the output matter
+  const reach = (start: number, next: (i: number) => number[]) => {
+    const seen = new Set([start]);
+    for (const i of seen) next(i).forEach((j) => seen.add(j));
+    return seen;
+  };
+  const from = idx.get(srcId)!;
+  const to = idx.get(outId)!;
+  const inputsOf = (i: number) => [...M[i]!.keys()];
+  const readers: number[][] = Array.from({ length: n }, () => []);
+  M.forEach((_, i) => inputsOf(i).forEach((j) => readers[j]!.push(i)));
+  const down = reach(from, (i) => readers[i]!);
+  const used = [...reach(to, inputsOf)].filter((i) => down.has(i));
+  if (!used.includes(from)) return { ok: true, T: ZERO, eqs, linearised: [...new Set(linearised)] };
+  const at = new Map(used.map((i, k) => [i, k]));
+  const A: PolyRows = used.map((i) => new Map([...M[i]!].filter(([j]) => at.has(j)).map(([j, p]) => [at.get(j)!, p])));
+  // Cramer's rule: the column of the output is replaced by the right-hand side
+  const den = polyDet(A);
+  if (den.every((v) => Math.abs(v) < 1e-300)) return { ok: false, error: 'singular', T: null, eqs, linearised };
+  const num = polyDet(
+    A.map((row, k) => {
+      const c = new Map(row);
+      c.delete(at.get(to)!);
+      if (k === at.get(from)) c.set(at.get(to)!, [1]);
+      return c;
+    }),
+  );
+  const T: TF = { num, den };
+  const Tc = isZero(T) ? ZERO : normalize(cancel(normalize(T)));
   return { ok: true, T: Tc, eqs, linearised: [...new Set(linearised)] };
 }
 
