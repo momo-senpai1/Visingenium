@@ -1,7 +1,7 @@
 import { AnimatedCanvas } from '@/components/bg/AnimatedCanvas';
 import type { SceneId } from '@/components/bg/scenes';
 
-/** Home page picture: a laptop showing the logo (or the picture of the pointed-at subject), with a slowly turning gear behind its corner. */
+/** Home page picture: a laptop showing the animated logo (or the picture of the pointed-at subject), with a slowly turning gear behind its corner. */
 
 const TEETH = 14;
 
@@ -41,7 +41,16 @@ export function LaptopHero({ scene }: { scene: SceneId | null }) {
               <AnimatedCanvas key={scene} scene={scene} pointer="none" labels={false} />
             </div>
           ) : (
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="w-[66%] dark:brightness-[1.9] dark:saturate-[1.15]" draggable={false} />
+            // made from animation/animation_logo.gif, with the white paper transparent and a pause on the finished logo
+            <picture className="contents">
+              <source media="(prefers-reduced-motion: reduce)" srcSet={`${import.meta.env.BASE_URL}logo.png`} />
+              <img
+                src={`${import.meta.env.BASE_URL}logo-animation.webp`}
+                alt=""
+                className="h-full w-full object-cover motion-reduce:h-auto motion-reduce:w-[66%] dark:brightness-[1.9] dark:saturate-[1.15]"
+                draggable={false}
+              />
+            </picture>
           )}
         </div>
       </div>
