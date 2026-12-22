@@ -41,16 +41,17 @@ export function LaptopHero({ scene }: { scene: SceneId | null }) {
               <AnimatedCanvas key={scene} scene={scene} pointer="none" labels={false} />
             </div>
           ) : (
-            // made from animation/animation_logo.gif, with the white paper transparent and a pause on the finished logo
-            <picture className="contents">
-              <source media="(prefers-reduced-motion: reduce)" srcSet={`${import.meta.env.BASE_URL}logo.png`} />
+            // made from animation/animation_logo.gif, with the white paper transparent; loops without a pause.
+            // Two plain images instead of <picture>: Firefox never starts an animation inside a <picture> built by React
+            <>
               <img
                 src={`${import.meta.env.BASE_URL}logo-animation.webp`}
                 alt=""
-                className="h-full w-full object-cover motion-reduce:h-auto motion-reduce:w-[66%] dark:brightness-[1.9] dark:saturate-[1.15]"
+                className="h-full w-full object-cover motion-reduce:hidden dark:brightness-[1.9] dark:saturate-[1.15]"
                 draggable={false}
               />
-            </picture>
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="hidden w-[66%] motion-reduce:block dark:brightness-[1.9] dark:saturate-[1.15]" draggable={false} />
+            </>
           )}
         </div>
       </div>
