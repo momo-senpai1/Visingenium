@@ -1,10 +1,12 @@
 import { RotateCw, Trash2 } from 'lucide-react';
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { Hint, Notice } from '@/components/workbench/controls';
 import { diodeParams, lampR, type CKind, type CParams } from '@/engine/circuits/solver';
 import { formatSI, parseSI } from '@/engine/circuits/units';
 import { t, useLang } from '@/i18n';
+import type { ReportParts } from '@/components/report/exportReport';
+import { useSharedState } from '@/lib/sharedState';
 import { cn } from '@/lib/utils';
 import { EXAMPLES, useCircuit, useCircuitSolution, useTransient, type CNode, type ExampleId } from '@/store/circuitStore';
 import { SharedExamples, SheetManager } from '@/components/SheetManager';
@@ -411,6 +413,81 @@ function TimeInput({ value, onChange }: { value: number; onChange: (v: number) =
   );
 }
 
+/** nodal equations with their solution, then the curves of the chosen analysis, for the PDF report */
+export function circuitReport(): ReportParts {
+  const { mode } = useCircuit.getState().analysis;
+  return {
+    equations: (
+      <>
+        <Messages />
+        <SolvedOnly>
+          <System />
+          <Nodes />
+          <Table />
+        </SolvedOnly>
+      </>
+    ),
+    diagrams:
+      mode === 'tran' ? (
+        <Scope />
+      ) : mode === 'ac' ? (
+        <BodeTab />
+      ) : (
+        <SolvedOnly>
+          <OperatingPointBars />
+        </SolvedOnly>
+      ),
+  };
+}
+
+function SolvedOnly({ children }: { children: ReactNode }) {
+  const { result } = useCircuitSolution();
+  return result.ok ? (
+    <div data-report-flow className="space-y-3">
+      {children}
+    </div>
+  ) : (
+    <Notice tone="error">{t('not solvable')}</Notice>
+  );
+}
+
+/** A DC operating point has no curves: its voltages, currents and powers as bars. */
+function OperatingPointBars() {
+  const { result, circuit } = useCircuitSolution();
+  const items = circuit.components.filter((c) => c.kind !== 'ground').map((c) => ({ name: c.name, two: pinsOf(c).length === 2, r: result.comps.get(c.id)! }));
+  const groups = [
+    { title: 'Voltage U', unit: 'V', rows: items.filter((i) => i.two).map((i) => ({ name: i.name, v: i.r.V })) },
+    { title: 'Current I', unit: 'A', rows: items.filter((i) => i.two).map((i) => ({ name: i.name, v: i.r.I })) },
+    { title: 'Power P', unit: 'W', rows: items.map((i) => ({ name: i.name, v: i.r.P })) },
+  ];
+  return (
+    <div data-report-flow className="space-y-3">
+      {groups.map((g) => {
+        const max = Math.max(...g.rows.map((r) => Math.abs(r.v)), 1e-15);
+        return (
+          <div key={g.title}>
+            <p className="mb-1 text-[12px] font-semibold text-plant-100">{t(g.title)}</p>
+            {g.rows.map((r) => (
+              <div key={r.name} className="grid grid-cols-[90px_1fr_110px] items-center gap-2 py-0.5 font-mono text-[11px] text-plant-200">
+                <span className="truncate">{r.name}</span>
+                {/* zero in the middle: negative values (delivered power) run to the left */}
+                <span className="relative h-3 border-x border-white/[0.1]">
+                  <span className="absolute inset-y-0 left-1/2 w-px bg-plant-500" />
+                  <span
+                    className={cn('absolute inset-y-0', r.v < 0 ? 'right-1/2 bg-signal-vapor' : 'left-1/2 bg-signal-liquid')}
+                    style={{ width: `${(50 * Math.abs(r.v)) / max}%` }}
+                  />
+                </span>
+                <span className="text-right">{si(r.v, g.unit, 4)}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CircuitResults() {
   const [tab, setTab] = useState<Tab>('table');
   const { result } = useCircuitSolution();
@@ -485,7 +562,7 @@ function TranStatus() {
 function Scope() {
   const tr = useTransient();
   const { circuit } = useCircuitSolution();
-  const [extra, setExtra] = useState<string[]>([]);
+  const [extra, setExtra] = useSharedState<string[]>('circuit-scope-extra', []);
   if (!tr) return null;
   if (!tr.ok) return <Notice tone="error">{t('The transient analysis failed: the circuit has no unique solution at some time step.')}</Notice>;
   const step = Math.max(1, Math.floor(tr.t.length / 800));
@@ -538,20 +615,20 @@ function Scope() {
         </div>
       )}
       {!series.length && !channels.length && <Notice tone="info">{t('Place scope probes, voltmeters or ammeters to see waveforms, or add component currents below.')}</Notice>}
-      <div className="flex flex-wrap items-center gap-1 text-[10px] text-plant-400">
+      <div data-no-report className="flex flex-wrap items-center gap-1 text-[10px] text-plant-400">
         <span>{t('Add current of')}:</span>
         {candidates.map((c) => (
           <button
             key={c.id}
             type="button"
-            onClick={() => setExtra((x) => (x.includes(c.id) ? x.filter((i) => i !== c.id) : [...x, c.id]))}
+            onClick={() => setExtra(extra.includes(c.id) ? extra.filter((i) => i !== c.id) : [...extra, c.id])}
             className={cn('rounded border px-1.5 py-0.5', extra.includes(c.id) ? 'border-signal-vapor/50 text-signal-vapor' : 'border-white/[0.08] hover:text-plant-100')}
           >
             {c.name}
           </button>
         ))}
       </div>
-      <p className="text-[10px] text-plant-500">{t('Backward-Euler integration with {n} steps of {h}; values at the end are in the table tab.', { n: tr.steps, h: si(tr.t[1] ?? 0, 's') })}</p>
+      <p data-no-report className="text-[10px] text-plant-500">{t('Backward-Euler integration with {n} steps of {h}; values at the end are in the table tab.', { n: tr.steps, h: si(tr.t[1] ?? 0, 's') })}</p>
     </div>
   );
 }

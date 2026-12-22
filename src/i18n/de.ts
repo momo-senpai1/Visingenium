@@ -5,6 +5,19 @@ import { DE_PILOT } from './de-pilot';
 import { DE_MODULES } from './de-modules';
 
 export const DE: Record<string, string> = {
+  // PDF report
+  'Equations and solution': 'Gleichungen und Lösung',
+  'Diagrams': 'Diagramme',
+  'Creating the PDF…': 'PDF wird erstellt…',
+  'PDF report': 'PDF-Bericht',
+  'not solved': 'nicht gelöst',
+  'Rectifying line': 'Verstärkungsgerade',
+  'Stripping line': 'Abtriebsgerade',
+  'q-line': 'q-Gerade',
+  'Given': 'Gegeben',
+  'Heat conduction': 'Wärmeleitung',
+  'Nu over Re': 'Nu über Re',
+  'Nu over Ra': 'Nu über Ra',
   // Engineering Mechanics 1–3 explainers (entries below win on duplicates)
   ...DE_MODULES, // first, so existing translations win
   ...DE_MECH,
@@ -1076,7 +1089,6 @@ export const DE: Record<string, string> = {
   'No cookies. Your work stays in your browser.': 'Keine Cookies. Deine Arbeit bleibt in deinem Browser.',
   'Diagram as PNG': 'Diagramm als PNG',
   'Results as PNG': 'Ergebnisse als PNG',
-  'PDF report (diagram + results)': 'PDF-Bericht (Diagramm + Ergebnisse)',
   'Export failed': 'Export fehlgeschlagen',
   results: 'Ergebnisse',
   'Shared examples': 'Geteilte Beispiele',

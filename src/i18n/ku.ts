@@ -5,6 +5,20 @@
  */
 
 export const KU: Record<string, string> = {
+  // PDF report
+  "System": "Sîstem",
+  "Equations and solution": "Hevkêşe û çareserî",
+  "Diagrams": "Diyagram",
+  "Creating the PDF…": "PDF tê çêkirin…",
+  "PDF report": "Rapora PDF",
+  "not solved": "nehatiye çareserkirin",
+  "Rectifying line": "Xeta rektîfîkasyonê",
+  "Stripping line": "Xeta derxistinê",
+  "q-line": "Xeta q",
+  "Given": "Dayî",
+  "Heat conduction": "Guhastina germê bi rêveçûnê",
+  "Nu over Re": "Nu li ser Re",
+  "Nu over Ra": "Nu li ser Ra",
   // navigation & shell
   "DC basics": "Bingehên DC",
   "AC": "AC",
@@ -32,7 +46,6 @@ export const KU: Record<string, string> = {
   "Back to the start page": "Vegere rûpela destpêkê",
   "Export": "Derxistin",
   "Diagram as PNG": "Diyagram wek PNG",
-  "PDF report (diagram + results)": "Rapora PDF",
   "Save": "Tomar bike",
   "My sheets": "Rûpelên min",
   "Simulator": "Simulator",

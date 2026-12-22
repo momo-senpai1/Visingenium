@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CartesianGrid, ComposedChart, Label, Line, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { axisTick, VIZ } from '@/components/analysis/vizTokens';
+import type { ReportParts } from '@/components/report/exportReport';
 import { Notice } from '@/components/workbench/controls';
 import type { ColumnAnalysis } from '@/engine/balance/columns';
 import { curveFn } from '@/engine/balance/columnMT';
@@ -8,11 +9,22 @@ import { nKey, qKey, xKey } from '@/engine/balance/solver';
 import type { BProblem } from '@/engine/balance/types';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { useBalanceSolution } from '@/store/balanceStore';
+import { useBalance, useBalanceSolution } from '@/store/balanceStore';
 import { Tex } from './Tex';
 import { compTex, eqTex, eqTitle, num, resultTex, varName } from './texFormat';
 
 type Tab = 'steps' | 'streams' | 'columns';
+
+/** solution path and stream table, then the stage constructions, for the PDF report */
+export const balanceReport = (): ReportParts => ({
+  equations: (
+    <>
+      <Steps />
+      <StreamTable />
+    </>
+  ),
+  diagrams: useBalance.getState().nodes.some((n) => n.data.column?.mt) ? <Columns /> : null,
+});
 
 export function BalanceResults() {
   const [tab, setTab] = useState<Tab>('steps');
@@ -60,8 +72,8 @@ function Steps() {
   const { problem, result } = useBalanceSolution();
   if (!problem.streams.length) return <Notice tone="info">{t('Draw the process first: drag units onto the sheet and connect them.')}</Notice>;
   return (
-    <div className="space-y-2">
-      <ol className="space-y-2">
+    <div data-report-flow className="space-y-2">
+      <ol data-report-flow className="space-y-2">
         {result.steps.map((s, i) => (
           <li key={i} className="rounded-md border border-white/[0.05] bg-white/[0.015] px-3 py-2">
             <p className="mb-1 text-[11px] text-plant-300">
@@ -154,7 +166,7 @@ function StreamTable() {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[10px] text-plant-500">{t('White: given, coloured: computed, ?: still unknown')}</p>
+      <p data-no-report className="mt-2 text-[10px] text-plant-500">{t('White: given, coloured: computed, ?: still unknown')}</p>
     </div>
   );
 }
@@ -179,7 +191,7 @@ function Columns() {
   const { columns, problem } = useBalanceSolution();
   if (!columns.length) return <Notice tone="info">{t('Select a column and enable McCabe–Thiele to construct its stages.')}</Notice>;
   return (
-    <div className="grid gap-3 xl:grid-cols-2">
+    <div data-report-flow className="grid gap-3 xl:grid-cols-2">
       {columns.map((c) => (
         <ColumnCard key={c.unitId} c={c} problem={problem} />
       ))}

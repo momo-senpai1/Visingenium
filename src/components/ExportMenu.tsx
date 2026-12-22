@@ -1,28 +1,21 @@
 /** Export a React Flow sheet (and its result panel) as PNG or PDF. */
 
-import { getNodesBounds, getViewportForBounds, useReactFlow } from '@xyflow/react';
+import { useReactFlow } from '@xyflow/react';
 import { FileDown, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { ReportParts } from '@/components/report/exportReport';
 import { t } from '@/i18n';
+import { captureFlow, download, fileName, pageBackground } from '@/lib/captureFlow';
+import { captureOptions } from '@/lib/captureStyles';
 import { cn } from '@/lib/utils';
-
-const bg = () => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--plant-950').trim().replace(/\s+/g, ',')})`;
-
-function download(url: string, name: string) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-}
-
-const fileName = (s: string) => s.replace(/[^\w\- ]+/g, '_').trim() || 'sheet';
 
 /**
  * resultsSelector: CSS selector of the element holding the results (captured at its full height).
  * prepare: runs before the capture (e.g. to open a results panel that is closed); resultsAvailable: the results
  * can be produced by prepare even though the panel is not on screen yet.
+ * report: equations and diagrams of the PDF report (the sheet itself is its first part).
  */
-export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable = false }: { title: string; resultsSelector: string; prepare?: () => Promise<void>; resultsAvailable?: boolean }) {
+export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable = false, report }: { title: string; resultsSelector: string; prepare?: () => Promise<void>; resultsAvailable?: boolean; report: () => ReportParts }) {
   const { getNodes } = useReactFlow();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,34 +30,13 @@ export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable =
     return () => document.removeEventListener('pointerdown', down);
   }, [open]);
 
-  /** The whole diagram (not just the visible part) as a PNG data URL, at 2× resolution. */
-  const diagram = async () => {
-    const { toPng } = await import('html-to-image');
-    const nodes = getNodes();
-    if (!nodes.length) return null;
-    const b = getNodesBounds(nodes);
-    const pad = 40;
-    const width = Math.min(4000, Math.max(400, Math.ceil(b.width + 2 * pad + 120)));
-    const height = Math.min(3000, Math.max(250, Math.ceil(b.height + 2 * pad + 60)));
-    const vp = getViewportForBounds(b, width, height, 0.2, 2, 0.08);
-    const el = document.querySelector<HTMLElement>('.react-flow__viewport');
-    if (!el) return null;
-    const url = await toPng(el, {
-      backgroundColor: bg(),
-      width,
-      height,
-      pixelRatio: 2,
-      style: { width: `${width}px`, height: `${height}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
-    });
-    return { url, width, height };
-  };
   const results = async () => {
     const { toPng } = await import('html-to-image');
     const el = document.querySelector<HTMLElement>(resultsSelector);
     if (!el) return null;
     const width = el.scrollWidth;
     const height = el.scrollHeight;
-    const url = await toPng(el, { backgroundColor: bg(), width, height, pixelRatio: 2, style: { height: `${height}px`, maxHeight: 'none', overflow: 'visible' } });
+    const url = await toPng(el, { ...(await captureOptions()), backgroundColor: pageBackground(), width, height, pixelRatio: 2, style: { height: `${height}px`, maxHeight: 'none', overflow: 'visible' } });
     return { url, width, height };
   };
 
@@ -73,66 +45,16 @@ export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable =
     setErr(null);
     setOpen(false);
     try {
-      await prepare?.();
-      const d = await diagram();
-      if (kind === 'png') {
+      if (kind === 'pdf') {
+        const { exportReport } = await import('@/components/report/exportReport');
+        await exportReport({ title, system: () => captureFlow(getNodes()), ...report() });
+      } else if (kind === 'png') {
+        const d = await captureFlow(getNodes());
         if (d) download(d.url, `${fileName(title)}.png`);
-      } else if (kind === 'png-results') {
+      } else {
+        await prepare?.();
         const r = await results();
         if (r) download(r.url, `${fileName(title)} – ${t('results')}.png`);
-      } else {
-        const r = await results();
-        const { jsPDF } = await import('jspdf');
-        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const W = pdf.internal.pageSize.getWidth();
-        const H = pdf.internal.pageSize.getHeight();
-        const m = 12;
-        pdf.setFontSize(16);
-        pdf.text(title, m, m + 4);
-        pdf.setFontSize(9);
-        pdf.setTextColor(120);
-        pdf.text(`Visingenium, ${new Date().toLocaleString()}`, m, m + 10);
-        // JPEG keeps the PDF small (PNG pages at 2× would be several MB each)
-        const jpeg = async (url: string) => {
-          const im = new Image();
-          im.src = url;
-          await im.decode();
-          const c = document.createElement('canvas');
-          c.width = im.naturalWidth;
-          c.height = im.naturalHeight;
-          const g = c.getContext('2d')!;
-          g.fillStyle = '#fff';
-          g.fillRect(0, 0, c.width, c.height);
-          g.drawImage(im, 0, 0);
-          return c.toDataURL('image/jpeg', 0.88);
-        };
-        const place = async (img: { url: string; width: number; height: number }, top: number) => {
-          const maxW = W - 2 * m;
-          const maxH = H - top - m;
-          const s = Math.min(maxW / img.width, maxH / img.height);
-          pdf.addImage(await jpeg(img.url), 'JPEG', m, top, img.width * s, img.height * s);
-        };
-        if (d) await place(d, m + 16);
-        if (r) {
-          // the results may be long: slice them over as many pages as needed
-          const pageW = W - 2 * m;
-          const scale = pageW / r.width;
-          const sliceH = (H - 2 * m) / scale; // in CSS pixels
-          const img = new Image();
-          img.src = r.url;
-          await img.decode();
-          const px = img.naturalWidth / r.width;
-          for (let y = 0; y < r.height; y += sliceH) {
-            const h = Math.min(sliceH, r.height - y);
-            const c = document.createElement('canvas');
-            c.width = img.naturalWidth;
-            c.height = Math.ceil(h * px);
-            c.getContext('2d')!.drawImage(img, 0, -y * px);
-            pdf.addPage();
-            pdf.addImage(c.toDataURL('image/jpeg', 0.88), 'JPEG', m, m, pageW, h * scale);
-          }
-        }
-        pdf.save(`${fileName(title)}.pdf`);
       }
     } catch (e) {
       setErr(String((e as Error)?.message ?? e));
@@ -167,7 +89,7 @@ export function ExportMenu({ title, resultsSelector, prepare, resultsAvailable =
             </button>
           )}
           <button role="menuitem" type="button" className={item} onClick={() => run('pdf')}>
-            <FileDown className="h-3 w-3" /> {hasResults ? t('PDF report (diagram + results)') : t('PDF report (diagram)')}
+            <FileDown className="h-3 w-3" /> {t('PDF report')}
           </button>
         </div>
       )}

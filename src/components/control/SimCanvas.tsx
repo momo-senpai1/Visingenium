@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, type DragEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Tex } from '@/components/balance/Tex';
 import { ExportMenu } from '@/components/ExportMenu';
+import type { ReportParts } from '@/components/report/exportReport';
 import { nf } from '@/components/mechanics/common';
 import { nInputs, type SimBlock, type SimBlockData, type SimResult, type SimWire } from '@/engine/control/blocksim';
 import { BLOCK_INFO } from '@/engine/control/loop';
@@ -256,7 +257,7 @@ function SigEdge(props: EdgeProps) {
 const nodeTypes = { cblock: BlockNode };
 const edgeTypes = { sig: SigEdge };
 
-export function SimCanvas() {
+export function SimCanvas({ report }: { report: () => ReportParts }) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addBlock } = useControlSim(
     useShallow((s) => ({ nodes: s.nodes, edges: s.edges, onNodesChange: s.onNodesChange, onEdgesChange: s.onEdgesChange, onConnect: s.onConnect, addBlock: s.addBlock })),
   );
@@ -307,7 +308,7 @@ export function SimCanvas() {
         <Background id="cdots" variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,0.18)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <ExportMenu title={t('Block diagram')} resultsSelector='[data-export="sim-results"]' />
+      <ExportMenu title={t('Block diagram')} resultsSelector='[data-export="sim-results"]' report={report} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { AnalysisDock } from '@/components/analysis/AnalysisDock';
 import { BalanceCanvas } from '@/components/balance/BalanceGraph';
 import { BalanceInspector } from '@/components/balance/BalanceInspector';
 import { BalancePalette } from '@/components/balance/BalancePalette';
-import { BalanceResults } from '@/components/balance/BalanceResults';
+import { balanceReport, BalanceResults } from '@/components/balance/BalanceResults';
 import { FlowCanvas } from '@/components/FlowCanvas';
 import { Inspector } from '@/components/Inspector';
 import { Palette } from '@/components/Palette';
@@ -29,7 +29,7 @@ function Flowsheet() {
         <BalancePalette />
       </Pane>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <BalanceCanvas />
+        <BalanceCanvas report={balanceReport} />
         <Pane id="task-bottom" side="bottom" label={t('Results')} size={320} min={160} max={640}>
           <BalanceResults />
         </Pane>

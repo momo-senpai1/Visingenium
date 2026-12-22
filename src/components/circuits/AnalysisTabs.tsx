@@ -319,7 +319,7 @@ export function BodeTab() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-[11px] text-plant-300">
-        <label className="flex items-center gap-1">
+        <label data-no-report className="flex items-center gap-1">
           {t('Input')}
           <select className="rounded border border-white/[0.08] bg-plant-950/70 px-1 py-0.5 text-plant-100" value={input.id} onChange={(e) => setA({ acInput: e.target.value })}>
             {sources.map((c) => (
@@ -347,7 +347,7 @@ export function BodeTab() {
 function FreqInput({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const [text, setText] = useState(si(value, '', 3).trim());
   return (
-    <label className="flex items-center gap-1">
+    <label data-no-report className="flex items-center gap-1">
       {label}
       <input
         aria-label={label}

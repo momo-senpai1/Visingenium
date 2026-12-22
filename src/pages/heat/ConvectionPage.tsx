@@ -1,6 +1,9 @@
 import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { ConvectionDiagram } from '@/components/heat/ConvectionDiagram';
+import { ConvectionEquations } from '@/components/report/ConvectionReport';
+import type { ReportSpec } from '@/components/report/exportReport';
+import { ReportButton } from '@/components/report/ReportButton';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, fieldCls, nf, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
@@ -36,6 +39,42 @@ export default function ConvectionPage() {
       return { x: forced ? rr.Re : rr.Ra, y: rr.Nu };
     });
   }, [kind, fluid, Tf, Tw, L, Lpipe, b, forced, u]);
+  // the pieces shown on the page and in the PDF report
+  const picture = (
+    <ConvectionDiagram kind={kind} Tw={Tw} Tf={Tf} u={forced ? u : 0.5} Re={r.Re} Ra={r.Ra} deltaEnd={r.local?.at(-1)?.delta} />
+  );
+  const alongPlate = r.local && (
+    <LineChartBox
+      series={[{ name: t('local α(x) [W/m²K]'), data: r.local.map((p) => ({ x: p.x, y: p.alpha })) }, { name: t('boundary layer δ(x) [mm]'), data: r.local.map((p) => ({ x: p.x, y: p.delta })) }]}
+      xLabel="x [m]"
+      yLabel=""
+      digits={2}
+    />
+  );
+  const nusselt = (
+    <LineChartBox series={[{ name: 'Nu', data: sweep }]} xLabel={forced ? 'Re' : 'Ra'} yLabel="Nu" logX logY refX={[{ x: forced ? r.Re : Math.max(r.Ra, 1), label: t('now') }]} />
+  );
+  const heading = 'mb-1 text-[13px] font-semibold text-plant-100';
+  const report = (): ReportSpec => ({
+    title: t(c.label),
+    system: picture,
+    equations: <ConvectionEquations s={{ kind, fluid, Tf, Tw, u, L, Lpipe, b }} r={r} />,
+    diagrams: (
+      <div data-report-flow className="space-y-3">
+        {alongPlate && (
+          <div>
+            <p className={heading}>{t('Along the plate')}</p>
+            {alongPlate}
+          </div>
+        )}
+        <div>
+          <p className={heading}>{t(forced ? 'Nu over Re' : 'Nu over Ra')}</p>
+          {nusselt}
+        </div>
+      </div>
+    ),
+  });
+
   return (
     <TopicLayout size={340}>
       <aside className="space-y-2">
@@ -84,6 +123,7 @@ export default function ConvectionPage() {
         </Card>
       </aside>
       <div className="min-w-0 space-y-2">
+        <ReportButton report={report} />
         <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           {forced ? <Kpi label="Re" value={r.Re.toExponential(3)} sub={t(r.regime)} /> : <Kpi label="Ra = Gr·Pr" value={r.Ra.toExponential(3)} sub={t(r.regime)} />}
           <Kpi label="Pr" value={nf(r.p.Pr, 3)} />
@@ -92,7 +132,7 @@ export default function ConvectionPage() {
           <Kpi label={t('Heat flow Q̇')} value={nf(r.Q, 1)} unit="W" />
         </div>
         <Card title="What it looks like">
-          <ConvectionDiagram kind={kind} Tw={Tw} Tf={Tf} u={forced ? u : 0.5} Re={r.Re} Ra={r.Ra} deltaEnd={r.local?.at(-1)?.delta} />
+          {picture}
           <Hint label="Explanation">
             {forced ? t('Dots follow the flow; colour = temperature between fluid and wall. The dashed line is the boundary layer δ(x).') : t('Buoyancy drives the flow: the fluid heated at the wall rises (cooled fluid sinks) and forms the boundary layer or plume.')}
           </Hint>
@@ -104,18 +144,13 @@ export default function ConvectionPage() {
           </p>
         </Card>
         <div className="grid gap-2 lg:grid-cols-2">
-          {r.local && (
+          {alongPlate && (
             <Card title="Along the plate">
-              <LineChartBox
-                series={[{ name: t('local α(x) [W/m²K]'), data: r.local.map((p) => ({ x: p.x, y: p.alpha })) }, { name: t('boundary layer δ(x) [mm]'), data: r.local.map((p) => ({ x: p.x, y: p.delta })) }]}
-                xLabel="x [m]"
-                yLabel=""
-                digits={2}
-              />
+              {alongPlate}
             </Card>
           )}
           <Card title={forced ? 'Nu over Re' : 'Nu over Ra'}>
-            <LineChartBox series={[{ name: 'Nu', data: sweep }]} xLabel={forced ? 'Re' : 'Ra'} yLabel="Nu" logX logY refX={[{ x: forced ? r.Re : Math.max(r.Ra, 1), label: t('now') }]} />
+            {nusselt}
           </Card>
         </div>
       </div>
