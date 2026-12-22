@@ -1255,6 +1255,10 @@ export const DE: Record<string, string> = {
   Overshoot: 'Überschwingen',
   'Rise time': 'Anstiegszeit',
   'Settling time': 'Ausregelzeit',
+  'counted from the step at t = {t0} s': 'gezählt ab dem Sprung bei t = {t0} s',
+  'before the next step at t = {t1} s': 'vor dem nächsten Sprung bei t = {t1} s',
+  'Voltages, currents and powers are the instantaneous values at the end of the simulation (t = {t}), not the DC operating point.':
+    'Spannungen, Ströme und Leistungen sind Momentanwerte am Ende der Simulation (t = {t}), nicht der Gleichstrom-Arbeitspunkt.',
   'Phase margin': 'Phasenreserve',
   'Gain margin': 'Amplitudenreserve',
   'The closed loop is unstable: at least one pole lies in the right half plane (or on the imaginary axis).':

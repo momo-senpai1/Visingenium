@@ -421,6 +421,7 @@ export function circuitReport(): ReportParts {
       <>
         <Messages />
         <SolvedOnly>
+          <SnapshotNote />
           <System />
           <Nodes />
           <Table />
@@ -438,6 +439,14 @@ export function circuitReport(): ReportParts {
         </SolvedOnly>
       ),
   };
+}
+
+/** In transient analysis the tables show one instant, not the resting operating point. */
+function SnapshotNote() {
+  const { mode, tEnd } = useCircuit((s) => s.analysis);
+  return mode === 'tran' ? (
+    <Notice tone="info">{t('Voltages, currents and powers are the instantaneous values at the end of the simulation (t = {t}), not the DC operating point.', { t: si(tEnd, 's', 4) })}</Notice>
+  ) : null;
 }
 
 function SolvedOnly({ children }: { children: ReactNode }) {
@@ -545,6 +554,7 @@ export function CircuitResults() {
         ) : (
           <>
             <Messages />
+            {result.ok && <SnapshotNote />}
             {result.ok && (tab === 'table' ? <Table /> : tab === 'nodes' ? <Nodes /> : tab === 'system' ? <System /> : <Power />)}
           </>
         )}

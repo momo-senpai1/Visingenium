@@ -13,7 +13,7 @@
 
 import { designFilter, type Approx, type FType } from './filters';
 import { blockTF, type BlockSpec } from './loop';
-import { add, cabs, freq, fromRoots, mul, normalize, pade, roots, scale, series, tf, tfTex, trim, type C, type Poly, type TF } from './poly';
+import { add, cabs, freq, fromRoots, mul, normalize, pade, roots, scale, series, tf, tfTex, trim, type C, type Poly, type TF, stepInfo } from './poly';
 
 export type SimKind = 'source' | 'sum' | 'gain' | 'tf' | 'filter' | 'sat' | 'scope';
 export type SrcWave = 'step' | 'ramp' | 'sine' | 'square' | 'pulse' | 'const' | 'noise';
@@ -211,6 +211,50 @@ export interface SimResult {
 
 /** Name of a block output for traces and equations. */
 const labelOf = (b: SimBlock) => b.data.name;
+
+/**
+ * Part of a simulated signal that is a pure step response: from the first step that reaches it to the next one
+ * (e.g. a disturbance). null when another kind of source reaches the signal, where step figures mean nothing.
+ */
+export function stepWindow(blocks: SimBlock[], wires: SimWire[], from: string): { t0: number; t1: number } | null {
+  const byId = new Map(blocks.map((b) => [b.id, b]));
+  const seen = new Set([from]);
+  for (const id of seen) for (const w of wires) if (w.target === id && byId.has(w.source)) seen.add(w.source);
+  const sources = [...seen].map((id) => byId.get(id)?.data).filter((d): d is SimBlockData => d?.kind === 'source' && d.amp !== 0);
+  if (!sources.length || sources.some((d) => !['step', 'const'].includes(d.wave ?? 'step'))) return null;
+  const times = [...new Set(sources.map((d) => (d.wave === 'const' ? 0 : Math.max(0, d.t0 ?? 0))))].sort((a, b) => a - b);
+  return { t0: times[0]!, t1: times[1] ?? Infinity };
+}
+
+/** Rise time, overshoot and settling time inside a step window, counted from the step; null if the signal does not settle on a value there. */
+export function windowInfo(t: number[], y: number[], win: { t0: number; t1: number }) {
+  const eps = 1e-9 * Math.max(1, t.at(-1) ?? 1);
+  const idx = t.map((_, i) => i).filter((i) => t[i]! >= win.t0 - eps && t[i]! < win.t1 - eps);
+  if (idx.length < 20) return null;
+  const ys = idx.map((i) => y[i]!);
+  const final = ys.at(-1)!;
+  const peak = Math.max(...ys.map(Math.abs));
+  const tail = ys.slice(-Math.ceil(ys.length / 20));
+  if (Math.abs(final) < 0.01 * peak || tail.some((v) => Math.abs(v - final) > 0.02 * Math.abs(final))) return null;
+  return stepInfo(idx.map((i) => t[i]! - win.t0), ys, final);
+}
+
+/** At most about n points for drawing; keeps the smallest and largest value of every section, so short peaks stay visible. */
+export function thinCurve(t: number[], y: number[], n = 800): { x: number; y: number }[] {
+  const size = Math.max(1, Math.ceil((2 * t.length) / n));
+  if (size <= 2) return t.map((x, i) => ({ x, y: y[i]! }));
+  const keep = new Set([0, t.length - 1]);
+  for (let a = 0; a < t.length; a += size) {
+    let lo = a;
+    let hi = a;
+    for (let i = a; i < Math.min(a + size, t.length); i++) {
+      if (y[i]! < y[lo]!) lo = i;
+      if (y[i]! > y[hi]!) hi = i;
+    }
+    keep.add(lo).add(hi);
+  }
+  return [...keep].sort((a, b) => a - b).map((i) => ({ x: t[i]!, y: y[i]! }));
+}
 
 export function simulate(blocks: SimBlock[], wires: SimWire[], tEnd: number, n = 2000, seed = 1): SimResult {
   const h = tEnd / n;

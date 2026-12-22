@@ -14,9 +14,9 @@ import { useGlyphMode } from '@/lib/glyph';
 import { LineChartBox } from '@/components/heat/charts';
 import { fieldCls, nf, Num } from '@/components/mechanics/common';
 import { Kpi, Notice } from '@/components/workbench/controls';
-import { blockG, filterTF, hasOutput, isDyn, linearTF, openLoopTF, type SimBlockData, type SrcWave } from '@/engine/control/blocksim';
+import { blockG, filterTF, hasOutput, isDyn, linearTF, openLoopTF, stepWindow, thinCurve, windowInfo, type SimBlockData, type SrcWave } from '@/engine/control/blocksim';
 import type { Approx, FType } from '@/engine/control/filters';
-import { bode, cTex, margins, roots, stepInfo, stepResponse, tfTex, type TF } from '@/engine/control/poly';
+import { bode, cTex, margins, roots, stepResponse, tfTex, type TF } from '@/engine/control/poly';
 import { t } from '@/i18n';
 import { attempt } from '@/lib/guard';
 import { useSharedState } from '@/lib/sharedState';
@@ -295,13 +295,12 @@ const usePinned = create<{ pins: Record<string, Pinned[]>; add: (id: string, p: 
 }));
 
 function ScopeTab() {
-  const { r, blocks } = useSimulation();
+  const { r, blocks, wires } = useSimulation();
   const pins = usePinned((s) => s.pins);
   const addPin = usePinned((s) => s.add);
   const clearPins = usePinned((s) => s.clear);
   if (!r.ok) return null;
   if (!r.scopes.length) return <Notice tone="info">{t('Place a scope and wire the signals you want to see into it.')}</Notice>;
-  const step = Math.max(1, Math.floor(r.t.length / 800));
   /** short description of the current parameters, used as the label of a remembered curve */
   const describe = () =>
     blocks
@@ -320,7 +319,8 @@ function ScopeTab() {
       {r.scopes.map((sc) => {
         const main = sc.traces[0];
         const fin = main?.data.at(-1) ?? 0;
-        const info = main ? stepInfo(r.t, main.data, fin) : null;
+        const win = main ? stepWindow(blocks, wires, main.from) : null;
+        const info = main && win ? windowInfo(r.t, main.data, win) : null;
         const old = pins[sc.id] ?? [];
         return (
           <div key={sc.id} className="space-y-1">
@@ -345,18 +345,15 @@ function ScopeTab() {
               <>
                 <LineChartBox
                   series={[
-                    ...old.map((pc, j) => {
-                      const st = Math.max(1, Math.floor(pc.t.length / 800));
-                      return {
-                        name: `${pc.traces[0]!.name} (${t('remembered')} ${j + 1})`,
-                        data: pc.t.filter((_, i) => i % st === 0).map((tt, i) => ({ x: tt, y: pc.traces[0]!.data[i * st]! })),
-                        color: PIN_COLORS[j % 3],
-                        dashed: true,
-                      };
-                    }),
+                    ...old.map((pc, j) => ({
+                      name: `${pc.traces[0]!.name} (${t('remembered')} ${j + 1})`,
+                      data: thinCurve(pc.t, pc.traces[0]!.data),
+                      color: PIN_COLORS[j % 3],
+                      dashed: true,
+                    })),
                     ...sc.traces.map((tr, k) => ({
                       name: tr.name,
-                      data: r.t.filter((_, i) => i % step === 0).map((tt, i) => ({ x: tt, y: tr.data[i * step]! })),
+                      data: thinCurve(r.t, tr.data),
                       color: COLORS[k % 4],
                       dashed: k === 1,
                     })),
@@ -372,6 +369,7 @@ function ScopeTab() {
                     {info && info.overshoot > 0.05 ? `, ${t('Overshoot')} ${nf(info.overshoot, 1)} %` : ''}
                     {info?.rise ? `, ${t('Rise time')} ${nf(info.rise, 3)} s` : ''}
                     {info ? `, ${t('Settling time')} (2 %) ${nf(info.settling, 3)} s` : ''}
+                    {info && win && (win.t0 > 0 || win.t1 < r.t.at(-1)!) ? ` (${t('counted from the step at t = {t0} s', { t0: nf(win.t0, 3) })}${win.t1 < r.t.at(-1)! ? `, ${t('before the next step at t = {t1} s', { t1: nf(win.t1, 3) })}` : ''})` : ''}
                   </p>
                 )}
                 {old.map((pc, j) => (
