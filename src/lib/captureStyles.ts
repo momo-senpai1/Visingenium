@@ -39,6 +39,19 @@ function themeVariables(): string {
   return `:root{${[...names].map((n) => `${n}:${now.getPropertyValue(n)}`).join(';')}}`;
 }
 
+/** the rules of the utility classes that colour shapes and set text inside drawings (fill-…, stroke-…, text-…, font-…) */
+function drawingClasses(): string {
+  const out: string[] = [];
+  for (const s of document.styleSheets) {
+    try {
+      for (const r of s.cssRules) if (r instanceof CSSStyleRule && /^\.(fill|stroke|text|font)-[^\s:>+~,]+$/.test(r.selectorText.replace(/\\./g, '_'))) out.push(r.cssText);
+    } catch {
+      /* not readable, see above */
+    }
+  }
+  return out.join('\n');
+}
+
 const files = new Map<string, Promise<string>>();
 const dataUrl = (url: string) => {
   let f = files.get(url);
@@ -93,13 +106,13 @@ async function loadedFonts(): Promise<string> {
 
 /**
  * html-to-image keeps the first property list it gets for all later pictures, so every caller uses this one.
- * It copies no styles into drawings (SVG); their colours come from the theme variables, which are therefore
- * added to the font style sheet. The hidden MathML copy of each formula is left out.
+ * It copies no styles into drawings (SVG); their colours come from the theme variables and utility classes,
+ * which are therefore added to the font style sheet. The hidden MathML copy of each formula is left out.
  */
 export async function captureOptions() {
   return {
     includeStyleProperties: usedProperties(),
     filter: (n: Node) => !(n instanceof Element && n.classList.contains('katex-mathml')),
-    fontEmbedCSS: `${await loadedFonts()}\n${themeVariables()}`,
+    fontEmbedCSS: `${await loadedFonts()}\n${themeVariables()}\n${drawingClasses()}`,
   };
 }
