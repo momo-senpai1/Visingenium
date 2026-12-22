@@ -2,6 +2,8 @@ import { TopicLayout } from '@/components/TopicLayout';
 import { useMemo, useState } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { LineChartBox } from '@/components/heat/charts';
+import { ReportButton } from '@/components/report/ReportButton';
+import type { ReportSpec } from '@/components/report/exportReport';
 import { WallRadiationDiagram } from '@/components/heat/WallRadiationDiagram';
 import { Card, fieldCls, ListEditor, newId, nf, Num, NumRow } from '@/components/mechanics/common';
 import { Segmented } from '@/components/ui/segmented';
@@ -118,6 +120,108 @@ export default function ConductionPage() {
   const fluidI = geometry === 'plane' ? [{ x: -20, y: Ti }, { x: 0, y: r.temps[0]! }] : [];
   const fluidA = [{ x: r.pos.at(-1)! * 1000, y: r.temps.at(-1)! }, { x: r.pos.at(-1)! * 1000 + 20, y: Ta }];
 
+  // the pieces shown on the page and in the PDF report
+  const wall = (
+    <WallRadiationDiagram layers={layers} temps={r.temps} Ti={Ti} Ta={Ta} Gout={Gout} Gin={Gin} outer={outer} inner={inner} />
+  );
+  const radiation = (
+    <div className="mt-3 grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
+      <div>
+        <Tex block math={'G = \\rho G + \\alpha G + \\tau G \\qquad \\alpha + \\rho + \\tau = 1 \\qquad \\alpha = \\varepsilon'} />
+        <Tex block math={'E = \\varepsilon\\,\\sigma\\,T_s^4 \\qquad \\dot q_{rad} = \\alpha G - \\varepsilon\\sigma T_s^4'} />
+      </div>
+      <div>
+        <Tex block math={`\\text{${t('outside')}}:\\ E_a = ${tn(outer.eps)}\\cdot 5{,}67\\cdot10^{-8}\\,(${tn(r.temps.at(-1)! + 273.15, 1)})^4 = ${tn(fo.emis, 1)}\\ \\mathrm{W/m^2}`} />
+        <Tex block math={`\\dot q_{rad,a} = ${tn(fo.abs, 1)} - ${tn(fo.emis, 1)} = ${tn(fo.net, 1)}\\ \\mathrm{W/m^2}`} />
+        <Tex block math={`\\text{${t('inside')}}:\\ G_i = \\sigma T_i^4 = ${tn(Gin, 1)}\\ \\mathrm{W/m^2}\\ ,\\quad \\dot q_{rad,i} = ${tn(fi.net, 1)}\\ \\mathrm{W/m^2}`} />
+      </div>
+    </div>
+  );
+  const profileChart = (
+    <LineChartBox
+      series={[
+        { name: t('wall'), data: prof },
+        ...(fluidI.length ? [{ name: t('boundary layer inside'), data: fluidI, dashed: true }] : []),
+        { name: t('boundary layer outside'), data: fluidA, dashed: true },
+      ]}
+      xLabel={xUnit}
+      yLabel="T [°C]"
+      xDomain={[geometry === 'plane' ? -25 : Math.round(r.pos[0]! * 1000), Math.ceil(r.pos.at(-1)! * 1000 + 25)]}
+      refX={r.pos.slice(1, -1).map((p, i) => ({ x: p * 1000, label: `${i + 1}|${i + 2}` }))}
+      digits={1}
+    />
+  );
+  const lossChart = (
+    <LineChartBox series={[{ name: 'Q̇', data: curve }]} xLabel={`s ${t('outer layer')} [mm]`} yLabel="Q̇ [W]" refX={geometry !== 'plane' && rc > di / 2 ? [{ x: (rc - (ra - (insul?.s ?? 0))) * 1000, label: 'r_krit' }] : undefined} digits={1} />
+  );
+  const resistances = (
+    <div className="grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
+      <div className="space-y-1">
+        {r.res.map((x, i) => (
+          <p key={i} className="flex justify-between font-mono text-[11px]">
+            <span className="text-plant-300">
+              {x.kind === 'conv' ? (x.label === 'α_i' ? t('convection inside') : t('convection outside')) : t(x.label)}
+            </span>
+            <span>
+              R = {nf(x.R, 5)} K/W, ΔT = {nf(x.T1 - x.T2, 2)} K
+            </span>
+          </p>
+        ))}
+      </div>
+      <div>
+        <Tex
+          block
+          math={
+            geometry === 'plane'
+              ? 'R = \\frac{1}{\\alpha_i A} + \\sum \\frac{s_j}{\\lambda_j A} + \\frac{1}{\\alpha_a A}'
+              : geometry === 'cylinder'
+                ? 'R = \\frac{1}{\\alpha_i 2\\pi r_i L} + \\sum \\frac{\\ln(r_{j+1}/r_j)}{2\\pi\\lambda_j L} + \\frac{1}{\\alpha_a 2\\pi r_a L}'
+                : 'R = \\frac{1}{\\alpha_i 4\\pi r_i^2} + \\sum \\frac{1/r_j - 1/r_{j+1}}{4\\pi\\lambda_j} + \\frac{1}{\\alpha_a 4\\pi r_a^2}'
+          }
+        />
+        <Tex block math={`\\dot Q = \\frac{T_i - T_a}{R} = \\frac{${nf(Ti - Ta, 2).replace(',', '{,}')}\\ \\mathrm{K}}{${nf(r.Rtot, 5).replace(',', '{,}')}\\ \\mathrm{K/W}} = ${nf(r.Q, 2).replace(',', '{,}')}\\ \\mathrm{W}`} />
+        {geometry !== 'plane' && <Tex block math={`r_{krit} = ${geometry === 'sphere' ? '\\frac{2\\lambda_{iso}}{\\alpha_a}' : '\\frac{\\lambda_{iso}}{\\alpha_a}'} = ${nf(rc * 1000, 2).replace(',', '{,}')}\\ \\mathrm{mm}`} />}
+      </div>
+    </div>
+  );
+  const heading = 'mb-1 text-[13px] font-semibold text-plant-100';
+  const report = (): ReportSpec => ({
+    title: t('Heat conduction'),
+    system: wall,
+    equations: (
+      <div data-report-flow className="space-y-3">
+        <div className="text-[13px] text-plant-100">
+          <p className={heading}>{t('Given')}</p>
+          <Tex block math={`T_i = ${tn(Ti, 2)}\\,^\\circ\\mathrm{C},\\quad T_a = ${tn(Ta, 2)}\\,^\\circ\\mathrm{C},\\quad \\alpha_i = ${tn(ai)}\\,\\tfrac{\\mathrm{W}}{\\mathrm{m^2K}},\\quad \\alpha_a = ${tn(aa)}\\,\\tfrac{\\mathrm{W}}{\\mathrm{m^2K}}${geometry === 'plane' ? `,\\quad A = ${tn(A)}\\,\\mathrm{m^2}` : `,\\quad d_i = ${tn(di, 4)}\\,\\mathrm{m}`}${geometry === 'cylinder' ? `,\\quad L = ${tn(L)}\\,\\mathrm{m}` : ''}`} />
+          {layers.map((l, i) => (
+            <Tex key={l.id} block math={`\\text{${i + 1}. ${t(l.name)}}:\\quad s = ${tn(l.s * 1000, 2)}\\,\\mathrm{mm},\\quad \\lambda = ${tn(l.lambda, 4)}\\,\\tfrac{\\mathrm{W}}{\\mathrm{m\\,K}}`} />
+          ))}
+        </div>
+        {!r.ok && <Notice tone="error">{t('Every layer needs a positive thickness and conductivity.')}</Notice>}
+        <div>
+          <p className={heading}>{t('Thermal resistances in series (solution path)')}</p>
+          {resistances}
+        </div>
+        <div>
+          <p className={heading}>{t('Radiation at the surfaces')}</p>
+          {radiation}
+        </div>
+      </div>
+    ),
+    diagrams: (
+      <div data-report-flow className="space-y-3">
+        <div>
+          <p className={heading}>{t('Temperature profile T(x)')}</p>
+          {profileChart}
+        </div>
+        <div>
+          <p className={heading}>{t('Heat loss vs. thickness of the outer layer')}</p>
+          {lossChart}
+        </div>
+      </div>
+    ),
+  });
+
   return (
     <TopicLayout size={340}>
       <aside className="space-y-2">
@@ -189,6 +293,7 @@ export default function ConductionPage() {
       </aside>
 
       <div className="min-w-0 space-y-2">
+        <ReportButton report={report} />
         <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           <Kpi label={t('Heat flow Q̇')} value={nf(r.Q, 1)} unit="W" />
           <Kpi label={t('Total resistance R')} value={nf(r.Rtot, 5)} unit="K/W" />
@@ -207,70 +312,22 @@ export default function ConductionPage() {
           </Notice>
         )}
         <Card title="Layers and radiation (inside → outside)">
-          <WallRadiationDiagram layers={layers} temps={r.temps} Ti={Ti} Ta={Ta} Gout={Gout} Gin={Gin} outer={outer} inner={inner} />
-          <div className="mt-3 grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
-            <div>
-              <Tex block math={'G = \\rho G + \\alpha G + \\tau G \\qquad \\alpha + \\rho + \\tau = 1 \\qquad \\alpha = \\varepsilon'} />
-              <Tex block math={'E = \\varepsilon\\,\\sigma\\,T_s^4 \\qquad \\dot q_{rad} = \\alpha G - \\varepsilon\\sigma T_s^4'} />
-            </div>
-            <div>
-              <Tex block math={`\\text{${t('outside')}}:\\ E_a = ${tn(outer.eps)}\\cdot 5{,}67\\cdot10^{-8}\\,(${tn(r.temps.at(-1)! + 273.15, 1)})^4 = ${tn(fo.emis, 1)}\\ \\mathrm{W/m^2}`} />
-              <Tex block math={`\\dot q_{rad,a} = ${tn(fo.abs, 1)} - ${tn(fo.emis, 1)} = ${tn(fo.net, 1)}\\ \\mathrm{W/m^2}`} />
-              <Tex block math={`\\text{${t('inside')}}:\\ G_i = \\sigma T_i^4 = ${tn(Gin, 1)}\\ \\mathrm{W/m^2}\\ ,\\quad \\dot q_{rad,i} = ${tn(fi.net, 1)}\\ \\mathrm{W/m^2}`} />
-            </div>
-          </div>
+          {wall}
+          {radiation}
         </Card>
         <div className="grid gap-2 lg:grid-cols-2">
           <Card title="Temperature profile T(x)">
-            <LineChartBox
-              series={[
-                { name: t('wall'), data: prof },
-                ...(fluidI.length ? [{ name: t('boundary layer inside'), data: fluidI, dashed: true }] : []),
-                { name: t('boundary layer outside'), data: fluidA, dashed: true },
-              ]}
-              xLabel={xUnit}
-              yLabel="T [°C]"
-              xDomain={[geometry === 'plane' ? -25 : Math.round(r.pos[0]! * 1000), Math.ceil(r.pos.at(-1)! * 1000 + 25)]}
-              refX={r.pos.slice(1, -1).map((p, i) => ({ x: p * 1000, label: `${i + 1}|${i + 2}` }))}
-              digits={1}
-            />
+            {profileChart}
             <p className="text-[10px] text-plant-500">
               {geometry === 'plane' ? t('Plane wall: straight lines, steeper where λ is small.') : geometry === 'cylinder' ? t('Pipe: logarithmic profile T ∝ ln r.') : t('Sphere: T ∝ 1/r.')}
             </p>
           </Card>
           <Card title="Heat loss vs. thickness of the outer layer">
-            <LineChartBox series={[{ name: 'Q̇', data: curve }]} xLabel={`s ${t('outer layer')} [mm]`} yLabel="Q̇ [W]" refX={geometry !== 'plane' && rc > di / 2 ? [{ x: (rc - (ra - (insul?.s ?? 0))) * 1000, label: 'r_krit' }] : undefined} digits={1} />
+            {lossChart}
           </Card>
         </div>
         <Card title="Thermal resistances in series (solution path)">
-          <div className="grid gap-x-6 text-[13px] text-plant-100 md:grid-cols-2">
-            <div className="space-y-1">
-              {r.res.map((x, i) => (
-                <p key={i} className="flex justify-between font-mono text-[11px]">
-                  <span className="text-plant-300">
-                    {x.kind === 'conv' ? (x.label === 'α_i' ? t('convection inside') : t('convection outside')) : t(x.label)}
-                  </span>
-                  <span>
-                    R = {nf(x.R, 5)} K/W, ΔT = {nf(x.T1 - x.T2, 2)} K
-                  </span>
-                </p>
-              ))}
-            </div>
-            <div>
-              <Tex
-                block
-                math={
-                  geometry === 'plane'
-                    ? 'R = \\frac{1}{\\alpha_i A} + \\sum \\frac{s_j}{\\lambda_j A} + \\frac{1}{\\alpha_a A}'
-                    : geometry === 'cylinder'
-                      ? 'R = \\frac{1}{\\alpha_i 2\\pi r_i L} + \\sum \\frac{\\ln(r_{j+1}/r_j)}{2\\pi\\lambda_j L} + \\frac{1}{\\alpha_a 2\\pi r_a L}'
-                      : 'R = \\frac{1}{\\alpha_i 4\\pi r_i^2} + \\sum \\frac{1/r_j - 1/r_{j+1}}{4\\pi\\lambda_j} + \\frac{1}{\\alpha_a 4\\pi r_a^2}'
-                }
-              />
-              <Tex block math={`\\dot Q = \\frac{T_i - T_a}{R} = \\frac{${nf(Ti - Ta, 2).replace(',', '{,}')}\\ \\mathrm{K}}{${nf(r.Rtot, 5).replace(',', '{,}')}\\ \\mathrm{K/W}} = ${nf(r.Q, 2).replace(',', '{,}')}\\ \\mathrm{W}`} />
-              {geometry !== 'plane' && <Tex block math={`r_{krit} = ${geometry === 'sphere' ? '\\frac{2\\lambda_{iso}}{\\alpha_a}' : '\\frac{\\lambda_{iso}}{\\alpha_a}'} = ${nf(rc * 1000, 2).replace(',', '{,}')}\\ \\mathrm{mm}`} />}
-            </div>
-          </div>
+          {resistances}
         </Card>
       </div>
     </TopicLayout>

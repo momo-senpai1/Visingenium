@@ -2,7 +2,7 @@ import { Pane } from '@/components/Pane';
 import { t } from '@/i18n';
 import { ReactFlowProvider } from '@xyflow/react';
 import { CircuitCanvas } from '@/components/circuits/CircuitCanvas';
-import { CircuitInspector, CircuitPalette, CircuitResults } from '@/components/circuits/CircuitPanels';
+import { CircuitInspector, CircuitPalette, circuitReport, CircuitResults } from '@/components/circuits/CircuitPanels';
 
 export default function CircuitsPage() {
   return (
@@ -13,7 +13,7 @@ export default function CircuitsPage() {
         </Pane>
         {/* canvas on top, results underneath: drag the border between them up or down */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-          <CircuitCanvas />
+          <CircuitCanvas report={circuitReport} />
           <Pane id="circ-bottom" side="bottom" label={t('Results')} size={360} min={140} max={900}>
             <CircuitResults />
           </Pane>

@@ -110,6 +110,42 @@
   }
 }
 
+/* PDF report: the same components on white paper, without controls; one column, because the
+   breakpoints look at the window and not at the sheet */
+.report-sheet {
+  background: #fff;
+  color: rgb(var(--plant-100));
+}
+.report-sheet :is(button, select, input, [data-no-report]) {
+  display: none;
+}
+.report-sheet .glass {
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+.report-sheet .overflow-x-auto {
+  overflow: visible;
+}
+.report-sheet ul.flex > li {
+  white-space: nowrap;
+}
+.report-sheet summary {
+  list-style: none;
+}
+/* the switch to the light theme must be complete when the picture is taken */
+html.report-busy * {
+  transition: none !important;
+}
+.report-sheet .grid:is([class*='md:grid-cols-2'], [class*='lg:grid-cols-2'], [class*='xl:grid-cols-2']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.report-sheet .tex-block {
+  overflow: hidden;
+}
+.report-sheet .tex-block .katex-display {
+  margin: 0.35em 0;
+}
+
 /* home page: plain ground, no tint */
 body:has(.home) .backdrop-idle {
   display: none;

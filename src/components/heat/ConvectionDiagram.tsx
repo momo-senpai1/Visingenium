@@ -50,7 +50,13 @@ export function ConvectionDiagram(props: Props) {
       cv.height = H * dpr;
     };
     resize();
-    const ro = new ResizeObserver(resize);
+    // setting the size clears the canvas, so only when it really changed, and then draw again at once
+    const ro = new ResizeObserver(() => {
+      if (Math.max(280, cv.clientWidth) === W) return;
+      resize();
+      cancelAnimationFrame(raf);
+      frame(performance.now());
+    });
     ro.observe(cv);
 
     const kind0 = pr.current.kind;
@@ -379,11 +385,12 @@ export function ConvectionDiagram(props: Props) {
       ctx.globalAlpha = 1;
       if (!reduce) raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
     if (reduce) {
       // static picture: let the particles settle once, then draw a single frame
       for (let i = 0; i < 40; i++) ps.forEach((p) => step(p, 0.05, { W, hot: pr.current.Tw >= pr.current.Tf, u: Math.max(pr.current.u, 0.01), Re: pr.current.Re, Ra: pr.current.Ra }));
     }
+    // the first picture at once: a tab in the background gets no animation frames (PDF report)
+    frame(performance.now());
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();

@@ -1,4 +1,5 @@
 import { ExportMenu } from '@/components/ExportMenu';
+import { flowsheetReport } from '@/components/report/FlowsheetReport';
 import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, useReactFlow } from '@xyflow/react';
 import { useCallback, type DragEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -42,7 +43,7 @@ const RESULTS = '[data-export="flowsheet-results"]';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * The PDF report includes the McCabe–Thiele analysis of a column, which only exists while a column is
+ * The results picture shows the McCabe–Thiele analysis of a column, which only exists while a column is
  * selected: open it (the selected column, else the first one) and wait until it has been drawn.
  */
 async function openColumnAnalysis() {
@@ -128,7 +129,7 @@ export function FlowCanvas() {
         />
       </ReactFlow>
       {/* corner registration marks */}
-      <ExportMenu title={t('Flowsheet')} resultsSelector={RESULTS} prepare={openColumnAnalysis} resultsAvailable={hasColumn} />
+      <ExportMenu title={t('Flowsheet')} resultsSelector={RESULTS} prepare={openColumnAnalysis} resultsAvailable={hasColumn} report={flowsheetReport} />
     </div>
   );
 }

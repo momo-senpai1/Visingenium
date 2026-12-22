@@ -1,6 +1,7 @@
 /** Canvas pieces for task mode: unit node, stream edge, canvas. */
 
 import { ExportMenu } from '@/components/ExportMenu';
+import type { ReportParts } from '@/components/report/exportReport';
 import {
   Background,
   BackgroundVariant,
@@ -166,7 +167,7 @@ export const balanceEdgeTypes = { bstream: BalanceEdgeView };
 
 const KINDS: readonly string[] = Object.keys(KIND_LABEL);
 
-export function BalanceCanvas() {
+export function BalanceCanvas({ report }: { report: () => ReportParts }) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, isValidConnection, addUnit } = useBalance(
     useShallow((s) => ({
       nodes: s.nodes,
@@ -227,7 +228,7 @@ export function BalanceCanvas() {
         <Background id="major" variant={BackgroundVariant.Lines} gap={100} color="rgba(148,163,184,0.07)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <ExportMenu title={t('Balance task')} resultsSelector='[data-export="balance-results"]' />
+      <ExportMenu title={t('Balance task')} resultsSelector='[data-export="balance-results"]' report={report} />
     </div>
   );
 }

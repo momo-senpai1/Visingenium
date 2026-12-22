@@ -5,6 +5,7 @@ import { useMemo, useState, type DragEvent } from 'react';
 import { create } from 'zustand';
 import { Tex } from '@/components/balance/Tex';
 import { SimCanvas, useSimulation } from '@/components/control/SimCanvas';
+import type { ReportParts } from '@/components/report/exportReport';
 import { SharedExamples, SheetManager } from '@/components/SheetManager';
 import { ALL, SpecEditor } from '@/components/control/SpecEditor';
 import { BlockGlyph, SignalGlyph } from '@/components/control/BlockGlyph';
@@ -18,6 +19,7 @@ import type { Approx, FType } from '@/engine/control/filters';
 import { bode, cTex, margins, roots, stepInfo, stepResponse, tfTex, type TF } from '@/engine/control/poly';
 import { t } from '@/i18n';
 import { attempt } from '@/lib/guard';
+import { useSharedState } from '@/lib/sharedState';
 import { cn } from '@/lib/utils';
 import { PRESETS, SIM_DND, SIM_EXAMPLES, useControlSim, type SNode } from '@/store/controlSimStore';
 
@@ -314,7 +316,7 @@ function ScopeTab() {
       )
       .join('; ');
   return (
-    <div className={cn('grid gap-3', r.scopes.length > 1 && 'xl:grid-cols-2')}>
+    <div data-report-flow className={cn('grid gap-3', r.scopes.length > 1 && 'xl:grid-cols-2')}>
       {r.scopes.map((sc) => {
         const main = sc.traces[0];
         const fin = main?.data.at(-1) ?? 0;
@@ -417,9 +419,9 @@ function BodeTab() {
     for (const b of blocks) if (isDyn(b.data) || b.data.kind === 'gain') o.push({ id: `G:${b.id}`, label: `${t('Block')} ${b.data.name}`, open: false, tf: blockG(b.data) });
     return o;
   }, [blocks, wires, src, out]);
-  const [picked, setPicked] = useState<string[] | null>(null);
+  const [picked, setPicked] = useSharedState<string[] | null>('sim-bode-picked', null);
   const sel = (picked ?? [options.find((o) => o.open)?.id ?? options[0]?.id, options.find((o) => o.id === 'T')?.id].filter((x): x is string => !!x)).filter((id) => options.some((o) => o.id === id));
-  const [hz, setHz] = useState(false);
+  const [hz, setHz] = useSharedState('sim-bode-hz', false);
   const curves = options.filter((o) => sel.includes(o.id) && o.tf);
   const corners = curves
     .flatMap((c) => [...roots(c.tf!.den), ...roots(c.tf!.num)])
@@ -433,8 +435,8 @@ function BodeTab() {
   const n = (v: number | null | undefined, d = 3) => (v === null || v === undefined || !Number.isFinite(v) ? '–' : nf(v, d));
   const loop = data.find((d) => d.mg);
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-plant-300">
+    <div data-report-flow className="space-y-3">
+      <div data-no-report className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-plant-300">
         {options.map((o) => (
           <label key={o.id} className="flex items-center gap-1">
             <input type="checkbox" checked={sel.includes(o.id)} onChange={(e) => setPicked(e.target.checked ? [...sel, o.id] : sel.filter((x) => x !== o.id))} />
@@ -461,8 +463,8 @@ function BodeTab() {
         </div>
       )}
       {curves.length > 0 && (
-        <div className="grid gap-3 xl:grid-cols-2">
-          <div className="space-y-2">
+        <div data-report-flow className="grid gap-3 xl:grid-cols-2">
+          <div data-report-flow className="space-y-2">
             <LineChartBox
               series={data.map((d, i) => ({ name: d.c.label, data: d.bd.map((p) => ({ x: p.w * k, y: Math.max(p.db, -200) })), color: CURVE_COLORS[i % 5] }))}
               xLabel={xl}
@@ -482,7 +484,7 @@ function BodeTab() {
               digits={0}
             />
           </div>
-          <div className="space-y-2">
+          <div data-report-flow className="space-y-2">
             {loop && (
               <LineChartBox
                 series={[
@@ -502,7 +504,7 @@ function BodeTab() {
                 digits={2}
               />
             )}
-            <div className="space-y-0.5 text-[12px] text-plant-100">
+            <div data-no-report className="space-y-0.5 text-[12px] text-plant-100">
               {curves.map((c) => (
                 <Tex key={c.id} block math={`${c.open ? 'L(s)' : 'G(s)'} = ${tfTex(c.tf!)}`} />
               ))}
@@ -526,7 +528,8 @@ function pickSrcOut(blocks: ReturnType<typeof useSimulation>['blocks'], wires: R
   return { sources, outs, src, out };
 }
 
-function TFTab() {
+/** charts = false: only the equations and key figures (PDF report) */
+function TFTab({ charts = true }: { charts?: boolean }) {
   const { blocks, wires } = useSimulation();
   const settings = useControlSim((s) => s.settings);
   const setSettings = useControlSim((s) => s.setSettings);
@@ -550,8 +553,8 @@ function TFTab() {
   if (!src || !out) return <Notice tone="info">{t('Add a source and at least one block.')}</Notice>;
   const sel = 'rounded border border-white/[0.08] bg-plant-950/70 px-2 py-1 text-[11px] text-plant-100';
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-plant-300">
+    <div data-report-flow className="space-y-3">
+      <div data-no-report className="flex flex-wrap items-center gap-2 text-[11px] text-plant-300">
         {t('from')}
         <select aria-label={t('Input signal')} className={sel} value={src.id} onChange={(e) => setSettings({ src: e.target.value })}>
           {sources.map((b) => (
@@ -586,6 +589,21 @@ function TFTab() {
               <Tex block math={`G_{${src.data.name.replace(/\W/g, '')}\\to ${out.data.name.replace(/\W/g, '')}}(s) = \\frac{Y_{${out.data.name.replace(/\W/g, '')}}(s)}{U(s)} = ${tfTex(T)}`} />
             </div>
           )}
+          {!charts &&
+            blocks
+              .filter((b) => b.data.kind === 'sum')
+              .map((b) => {
+                const L = attempt(
+                  () => openLoopTF(blocks, wires, b.id),
+                  (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
+                );
+                return L.ok && L.T ? (
+                  <div key={b.id} className="text-[13px] text-plant-100">
+                    <p className="text-[11px]">{t('Open loop L (cut at {name})', { name: b.data.name })}</p>
+                    <Tex block math={`L(s) = ${tfTex(L.T)}`} />
+                  </div>
+                ) : null;
+              })}
           {T && (
             <p className="font-mono text-[10px] text-plant-400">
               {t('poles')}: {poles.length ? poles.map((p) => cTex(p).replace(/\\,/g, ' ')).join(', ') : '–'}
@@ -599,10 +617,10 @@ function TFTab() {
               <Kpi label={t('Gain at s = 0')} value={T.den[0] ? nf(T.num[0]! / T.den[0]!, 4) : '∞'} small />
               <Kpi label={t('Order')} value={String(T.den.length - 1)} small />
             </div>
-            {sr && sr.t.length > 0 && (
+            {charts && sr && sr.t.length > 0 && (
               <LineChartBox series={[{ name: t('step response of G(s)'), data: sr.t.map((tt, i) => ({ x: tt, y: sr.y[i]! })) }]} xLabel="t [s]" yLabel="" height={150} digits={2} />
             )}
-            {bd.length > 0 && (
+            {charts && bd.length > 0 && (
               <>
                 <LineChartBox series={[{ name: '|G| [dB]', data: bd.map((p) => ({ x: p.w, y: p.db })) }]} xLabel="ω [1/s]" yLabel="dB" logX height={130} digits={0} />
                 <LineChartBox series={[{ name: 'φ [°]', data: bd.map((p) => ({ x: p.w, y: p.deg })), color: 'rgb(var(--sig-vapor))' }]} xLabel="ω [1/s]" yLabel="°" logX height={130} digits={0} />
@@ -614,6 +632,30 @@ function TFTab() {
     </div>
   );
 }
+
+function Warnings() {
+  const { r } = useSimulation();
+  return r.warnings.map((w, i) => (
+    <Notice key={i} tone={/unstable|improper/.test(w.key) ? 'error' : 'warning'}>
+      {t(w.key, w.vars)}
+    </Notice>
+  ));
+}
+
+const simReport = (): ReportParts => ({
+  equations: (
+    <>
+      <Warnings />
+      <TFTab charts={false} />
+    </>
+  ),
+  diagrams: (
+    <>
+      <ScopeTab />
+      <BodeTab />
+    </>
+  ),
+});
 
 function Results() {
   const [tab, setTab] = useState<'scope' | 'tf' | 'bode'>('scope');
@@ -660,11 +702,7 @@ function Results() {
         </span>
       </div>
       <div data-export="sim-results" className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-        {r.warnings.map((w, i) => (
-          <Notice key={i} tone={/unstable|improper/.test(w.key) ? 'error' : 'warning'}>
-            {t(w.key, w.vars)}
-          </Notice>
-        ))}
+        <Warnings />
         {tab === 'scope' ? <ScopeTab /> : tab === 'bode' ? <BodeTab /> : <TFTab />}
       </div>
     </section>
@@ -686,7 +724,7 @@ function Simulator() {
         <Palette />
       </Pane>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        <SimCanvas />
+        <SimCanvas report={simReport} />
         {/* drag the border up or down, or fold the results away */}
         <Pane id="ctl-bottom" side="bottom" label={t('Results')} size={380} min={140} max={900}>
           <Results />

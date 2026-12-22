@@ -1,6 +1,7 @@
 /** Circuit component node, wire edge and canvas. */
 
 import { ExportMenu } from '@/components/ExportMenu';
+import type { ReportParts } from '@/components/report/exportReport';
 import {
   Background,
   BackgroundVariant,
@@ -212,7 +213,7 @@ function WireEdge(props: EdgeProps) {
 const nodeTypes = { ccomp: CompNode };
 const edgeTypes = { wire: WireEdge };
 
-export function CircuitCanvas() {
+export function CircuitCanvas({ report }: { report: () => ReportParts }) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addComponent } = useCircuit(
     useShallow((s) => ({ nodes: s.nodes, edges: s.edges, onNodesChange: s.onNodesChange, onEdgesChange: s.onEdgesChange, onConnect: s.onConnect, addComponent: s.addComponent })),
   );
@@ -264,7 +265,7 @@ export function CircuitCanvas() {
         <Background id="dots" variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,0.18)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <ExportMenu title={t('Circuit')} resultsSelector='[data-export="circuit-results"]' />
+      <ExportMenu title={t('Circuit')} resultsSelector='[data-export="circuit-results"]' report={report} />
     </div>
   );
 }
