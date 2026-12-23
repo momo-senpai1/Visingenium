@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { freq, margins, pade, roots } from '../poly';
-import { filterTF, linearTF, openLoopTF, simulate, type SimBlock, type SimWire } from '../blocksim';
+import { filterTF, linearTF, openLoopTF, simulate, stepWindow, thinCurve, windowInfo, type SimBlock, type SimWire } from '../blocksim';
 
 const loop = (ctrl: SimBlock['data'], plant: SimBlock['data']): { b: SimBlock[]; w: SimWire[] } => ({
   b: [
@@ -18,6 +18,47 @@ const loop = (ctrl: SimBlock['data'], plant: SimBlock['data']): { b: SimBlock[];
     { source: 'g', target: 'sc', targetHandle: 'in0' },
     { source: 'w', target: 'sc', targetHandle: 'in1' },
   ],
+});
+
+describe('step figures of a scope signal', () => {
+  // y = PT1(T = 1) of w (step at t = 1) plus z (step at t = 11)
+  const b = (wave: 'step' | 'sine' = 'step'): SimBlock[] => [
+    { id: 'w', data: { kind: 'source', name: 'w', wave: 'step', amp: 1, t0: 1 } },
+    { id: 'z', data: { kind: 'source', name: 'z', wave, amp: 0.5, t0: 11 } },
+    { id: 's', data: { kind: 'sum', name: 's', signs: '++' } },
+    { id: 'g', data: { kind: 'tf', name: 'G', spec: { kind: 'PT1', K: 1, T: 1 } } },
+    { id: 'o', data: { kind: 'gain', name: 'o', K: 1 } },
+  ];
+  const w: SimWire[] = [
+    { source: 'w', target: 's', targetHandle: 'in0' },
+    { source: 'z', target: 's', targetHandle: 'in1' },
+    { source: 's', target: 'g', targetHandle: 'in0' },
+    { source: 'w', target: 'o', targetHandle: 'in0' },
+  ];
+  it('counts from the step and stops before the disturbance', () => {
+    const r = simulate(b(), w, 21, 21000);
+    const win = stepWindow(b(), w, 'g')!;
+    expect(win).toEqual({ t0: 1, t1: 11 });
+    const info = windowInfo(r.t, r.y.get('g')!, win)!;
+    expect(info.settling).toBeCloseTo(Math.log(50), 2);
+    expect(info.rise!).toBeCloseTo(Math.log(9), 2);
+    expect(info.overshoot).toBeLessThan(0.01);
+  });
+  it('ignores sources that do not reach the signal, and gives nothing for other waveforms', () => {
+    expect(stepWindow(b('sine'), w, 'o')).toEqual({ t0: 1, t1: Infinity });
+    expect(stepWindow(b('sine'), w, 'g')).toBeNull();
+  });
+  it('gives nothing while the signal is still moving', () => {
+    const r = simulate(b(), w, 2, 2000);
+    expect(windowInfo(r.t, r.y.get('g')!, { t0: 1, t1: Infinity })).toBeNull();
+  });
+  it('keeps a peak of a single sample when thinning a curve', () => {
+    const t = Array.from({ length: 5001 }, (_, i) => i / 100);
+    const p = thinCurve(t, t.map((_, i) => (i === 1003 ? 13.2 : 0)));
+    expect(p.length).toBeLessThan(900);
+    expect(p.find((q) => q.y === 13.2)?.x).toBeCloseTo(10.03, 6);
+    expect(p.at(-1)!.x).toBe(50);
+  });
 });
 
 describe('block diagram simulator', () => {
