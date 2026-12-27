@@ -1089,6 +1089,8 @@ export const DE: Record<string, string> = {
   'No cookies. Your work stays in your browser.': 'Keine Cookies. Deine Arbeit bleibt in deinem Browser.',
   'Diagram as PNG': 'Diagramm als PNG',
   'Results as PNG': 'Ergebnisse als PNG',
+  'Send to myPen': 'An myPen senden',
+  'There is no result to send yet.': 'Es gibt noch kein Ergebnis zum Senden.',
   'Export failed': 'Export fehlgeschlagen',
   results: 'Ergebnisse',
   'Shared examples': 'Geteilte Beispiele',

@@ -5,9 +5,10 @@ import { Tex } from '@/components/balance/Tex';
 import { StepTutor, type TutorStep } from '@/components/StepTutor';
 import { LineChartBox } from '@/components/heat/charts';
 import { Notice } from '@/components/workbench/controls';
+import { bodeInputs, bodeOutputs, bodeSweep, bodeTraces } from '@/engine/circuits/curves';
 import { lampR, ldrR, ntcR, pinsOf, type CComponent } from '@/engine/circuits/devices';
 import { cabs, reduceNetwork, type Cx, type RStep } from '@/engine/circuits/reduce';
-import { acSweep, solveCircuit } from '@/engine/circuits/solver';
+import { solveCircuit } from '@/engine/circuits/solver';
 import { formatSI, parseSI } from '@/engine/circuits/units';
 import { t, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -285,37 +286,14 @@ export function BodeTab() {
   const { circuit } = useCircuitSolution();
   const a = useCircuit((s) => s.analysis);
   const setA = useCircuit((s) => s.setAnalysis);
-  const sources = circuit.components.filter((c) => ['vsource', 'acsource', 'battery', 'isource'].includes(c.kind));
-  const outs = circuit.components.filter((c) => ['probe', 'voltmeter'].includes(c.kind));
+  const sources = bodeInputs(circuit);
+  const outs = bodeOutputs(circuit);
   const input = sources.find((c) => c.id === a.acInput) ?? sources[0];
-  const r = useMemo(() => (input ? acSweep(circuit, input.id, a.fMin ?? 1, a.fMax ?? 1e6, 241) : null), [circuit, input, a.fMin, a.fMax]);
+  const r = useMemo(() => (input ? bodeSweep(circuit, input.id, a.fMin, a.fMax) : null), [circuit, input, a.fMin, a.fMax]);
   if (!input) return <Notice tone="info">{t('Add a voltage or AC source as the input.')}</Notice>;
   if (!r?.ok) return <Notice tone="error">{t('The AC analysis failed: the linearised circuit has no unique solution.')}</Notice>;
   if (!outs.length) return <Notice tone="info">{t('Place scope probes or voltmeters at the outputs whose frequency response you want.')}</Notice>;
-  const traces = outs.map((o) => {
-    const pins = pinsOf(o);
-    const n1 = r.nets[r.netOf.get(`${o.id}:${pins[0]}`)!]!;
-    const n2 = pins.length > 1 ? r.nets[r.netOf.get(`${o.id}:${pins[1]}`)!]! : null;
-    const H = r.f.map((_, i) => ({ re: n1.re[i]! - (n2?.re[i] ?? 0), im: n1.im[i]! - (n2?.im[i] ?? 0) }));
-    let off = 0;
-    let prev = 0;
-    const ph = H.map((h, i) => {
-      const p = (Math.atan2(h.im, h.re) * 180) / Math.PI;
-      if (i) {
-        while (p + off - prev > 180) off -= 360;
-        while (p + off - prev < -180) off += 360;
-      }
-      prev = p + off;
-      return prev;
-    });
-    const db = H.map((h) => 20 * Math.log10(Math.max(Math.hypot(h.re, h.im), 1e-12)));
-    const maxDb = Math.max(...db);
-    const lv = maxDb - 3.0103;
-    const i3 = db.findIndex((v, i) => i > 0 && (db[i - 1]! - lv) * (v - lv) < 0);
-    // log-frequency interpolation between the two grid points around the −3 dB level
-    const fc = i3 > 0 ? r.f[i3 - 1]! * (r.f[i3]! / r.f[i3 - 1]!) ** ((db[i3 - 1]! - lv) / (db[i3 - 1]! - db[i3]!)) : undefined;
-    return { name: o.name, db, ph, fc, maxDb };
-  });
+  const traces = bodeTraces(r, outs);
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-[11px] text-plant-300">

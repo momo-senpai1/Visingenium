@@ -27,6 +27,7 @@ import { t } from '@/i18n';
 import { useGlyphMode } from '@/lib/glyph';
 import { BlockGlyph } from './BlockGlyph';
 import { runSimulation } from '@/lib/guard';
+import type { MyPenResult } from '@/lib/toMyPen';
 import { cn } from '@/lib/utils';
 import { SIM_DND, useControlSim, type SNode } from '@/store/controlSimStore';
 
@@ -35,7 +36,9 @@ import { SIM_DND, useControlSim, type SNode } from '@/store/controlSimStore';
 
 let cache: { key: string; r: SimResult; blocks: SimBlock[]; wires: SimWire[] } | null = null;
 export function useSimulation() {
-  const { nodes, edges, settings } = useControlSim(useShallow((s) => ({ nodes: s.nodes, edges: s.edges, settings: s.settings })));
+  return simulationOf(useControlSim(useShallow((s) => ({ nodes: s.nodes, edges: s.edges, settings: s.settings }))));
+}
+export function simulationOf({ nodes, edges, settings }: Pick<ReturnType<typeof useControlSim.getState>, 'nodes' | 'edges' | 'settings'>) {
   const blocks: SimBlock[] = nodes.map((n) => ({ id: n.id, data: n.data }));
   const wires: SimWire[] = edges.filter((e) => e.targetHandle).map((e) => ({ source: e.source, target: e.target, targetHandle: e.targetHandle! }));
   const key = JSON.stringify([blocks, wires, settings.tEnd, settings.steps]);
@@ -257,7 +260,7 @@ function SigEdge(props: EdgeProps) {
 const nodeTypes = { cblock: BlockNode };
 const edgeTypes = { sig: SigEdge };
 
-export function SimCanvas({ report }: { report: () => ReportParts }) {
+export function SimCanvas({ report, forMyPen }: { report: () => ReportParts; forMyPen: () => MyPenResult | null }) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addBlock } = useControlSim(
     useShallow((s) => ({ nodes: s.nodes, edges: s.edges, onNodesChange: s.onNodesChange, onEdgesChange: s.onEdgesChange, onConnect: s.onConnect, addBlock: s.addBlock })),
   );
@@ -308,7 +311,7 @@ export function SimCanvas({ report }: { report: () => ReportParts }) {
         <Background id="cdots" variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,0.18)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <ExportMenu title={t('Block diagram')} resultsSelector='[data-export="sim-results"]' report={report} />
+      <ExportMenu title={t('Block diagram')} resultsSelector='[data-export="sim-results"]' report={report} forMyPen={forMyPen} />
     </div>
   );
 }
