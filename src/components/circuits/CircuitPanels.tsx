@@ -2,13 +2,15 @@ import { RotateCw, Trash2 } from 'lucide-react';
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { Hint, Notice } from '@/components/workbench/controls';
-import { diodeParams, lampR, type CKind, type CParams } from '@/engine/circuits/solver';
+import { bodeInputs, bodeOutputs, bodeSweep, bodeTraces, meterCurves } from '@/engine/circuits/curves';
+import { diodeParams, lampR, simulateTransient, solveCircuit, type CKind, type CParams } from '@/engine/circuits/solver';
 import { formatSI, parseSI } from '@/engine/circuits/units';
 import { t, useLang } from '@/i18n';
 import type { ReportParts } from '@/components/report/exportReport';
-import { useSharedState } from '@/lib/sharedState';
+import { sharedValue, useSharedState } from '@/lib/sharedState';
+import { thinned, type MyPenResult } from '@/lib/toMyPen';
 import { cn } from '@/lib/utils';
-import { EXAMPLES, useCircuit, useCircuitSolution, useTransient, type CNode, type ExampleId } from '@/store/circuitStore';
+import { EXAMPLES, toCircuit, useCircuit, useCircuitSolution, useTransient, type CNode, type ExampleId } from '@/store/circuitStore';
 import { SharedExamples, SheetManager } from '@/components/SheetManager';
 import { CIRCUIT_DND, SymbolIcon, valueLabel } from './CircuitCanvas';
 import { BodeTab, SimplifyTab } from './AnalysisTabs';
@@ -413,6 +415,47 @@ function TimeInput({ value, onChange }: { value: number; onChange: (v: number) =
   );
 }
 
+/** the curves of the chosen analysis and the values of every component, for the myPen app; null when nothing is solved */
+export function circuitForMyPen(): MyPenResult | null {
+  const { nodes, edges, analysis: a } = useCircuit.getState();
+  const circuit = toCircuit(nodes, edges);
+  const out: MyPenResult = { v: 1, title: t('Circuit'), charts: [], table: [], notes: [] };
+  if (a.mode === 'ac') {
+    const input = bodeInputs(circuit).find((c) => c.id === a.acInput) ?? bodeInputs(circuit)[0];
+    const r = input ? bodeSweep(circuit, input.id, a.fMin, a.fMax) : null;
+    if (!r?.ok) return null;
+    const traces = bodeTraces(r, bodeOutputs(circuit));
+    if (!traces.length) return null;
+    out.charts = [
+      { x: 'f [Hz]', y: '|H| [dB]', log: true, curves: traces.map((tr) => thinned(tr.name, r.f, tr.db)) },
+      { x: 'f [Hz]', y: 'φ [°]', log: true, curves: traces.map((tr) => thinned(tr.name, r.f, tr.ph)) },
+    ];
+    out.notes = traces.filter((tr) => tr.fc).map((tr) => `${tr.name}: f₋₃dB ≈ ${si(tr.fc!, 'Hz')}`);
+    return out;
+  }
+  const tr = a.mode === 'tran' ? simulateTransient(circuit, a.tEnd, a.steps, a.fromDC) : null;
+  const result = tr ? tr.final : solveCircuit(circuit);
+  if ((tr && !tr.ok) || !result?.ok) return null;
+  if (tr) {
+    const all = meterCurves(circuit, tr, sharedValue<string[]>('circuit-scope-extra', []));
+    // volts and amperes do not share an axis on paper
+    for (const unit of ['V', 'A'] as const) {
+      const curves = all.filter((m) => m.unit === unit);
+      if (curves.length) out.charts.push({ x: 't [ms]', y: unit === 'V' ? 'u [V]' : 'i [A]', curves: curves.map((m) => thinned(m.component.name, tr.t.map((s) => s * 1000), m.y)) });
+    }
+    out.notes = all.map((m) => `${m.component.name}: max ${si(Math.max(...m.y), m.unit)}, min ${si(Math.min(...m.y), m.unit)}`);
+    return out.charts.length ? out : null;
+  }
+  const rows = circuit.components.filter((c) => c.kind !== 'ground');
+  if (!rows.length) return null;
+  out.table = [['', 'U', 'I', 'P'], ...rows.map((c) => {
+    const r = result.comps.get(c.id)!;
+    const two = pinsOf(c).length === 2;
+    return [c.name, two ? si(r.V, 'V', 4) : '–', two ? si(r.I, 'A', 4) : '–', si(r.P, 'W', 4)];
+  })];
+  return out;
+}
+
 /** nodal equations with their solution, then the curves of the chosen analysis, for the PDF report */
 export function circuitReport(): ReportParts {
   const { mode } = useCircuit.getState().analysis;
@@ -577,23 +620,7 @@ function Scope() {
   if (!tr.ok) return <Notice tone="error">{t('The transient analysis failed: the circuit has no unique solution at some time step.')}</Notice>;
   const step = Math.max(1, Math.floor(tr.t.length / 800));
   const pick = (arr: number[]) => tr.t.filter((_, i) => i % step === 0).map((x, k) => ({ x: x * 1000, y: arr[k * step]! }));
-  const meters = circuit.components.filter((c) => ['probe', 'voltmeter', 'ammeter'].includes(c.kind) || extra.includes(c.id));
-  const series = meters.map((c) => {
-    const pins = pinsOf(c);
-    const net = (p: string) => tr.netOf.get(`${c.id}:${p}`);
-    let arr: number[];
-    let unit = 'V';
-    if (c.kind === 'ammeter' || (extra.includes(c.id) && !['probe', 'voltmeter'].includes(c.kind))) {
-      arr = tr.currents.get(c.id) ?? [];
-      unit = 'A';
-    } else if (pins.length === 1) arr = tr.nets[net(pins[0]!)!] ?? [];
-    else {
-      const a = tr.nets[net('a')!] ?? [];
-      const b = tr.nets[net('b')!] ?? [];
-      arr = a.map((v, i) => v - (b[i] ?? 0));
-    }
-    return { name: `${c.name} [${unit}]`, data: pick(arr) };
-  });
+  const series = meterCurves(circuit, tr, extra).map((m) => ({ name: `${m.component.name} [${m.unit}]`, data: pick(m.y) }));
   // logic channels: one strip per logic output / clock, like a logic analyser
   const channels = circuit.components
     .filter((c) => c.kind === 'logicOut' || c.kind === 'clock')

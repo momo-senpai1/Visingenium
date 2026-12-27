@@ -22,6 +22,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { DEVICES, type CKind, type CParams } from '@/engine/circuits/devices';
 import { formatSI } from '@/engine/circuits/units';
 import { t, useLang } from '@/i18n';
+import type { MyPenResult } from '@/lib/toMyPen';
 import { cn } from '@/lib/utils';
 import { useCircuit, useCircuitSolution, type CNode, type Rot } from '@/store/circuitStore';
 import { shapeOf } from './shapes';
@@ -213,7 +214,7 @@ function WireEdge(props: EdgeProps) {
 const nodeTypes = { ccomp: CompNode };
 const edgeTypes = { wire: WireEdge };
 
-export function CircuitCanvas({ report }: { report: () => ReportParts }) {
+export function CircuitCanvas({ report, forMyPen }: { report: () => ReportParts; forMyPen: () => MyPenResult | null }) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addComponent } = useCircuit(
     useShallow((s) => ({ nodes: s.nodes, edges: s.edges, onNodesChange: s.onNodesChange, onEdgesChange: s.onEdgesChange, onConnect: s.onConnect, addComponent: s.addComponent })),
   );
@@ -265,7 +266,7 @@ export function CircuitCanvas({ report }: { report: () => ReportParts }) {
         <Background id="dots" variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,0.18)" />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
-      <ExportMenu title={t('Circuit')} resultsSelector='[data-export="circuit-results"]' report={report} />
+      <ExportMenu title={t('Circuit')} resultsSelector='[data-export="circuit-results"]' report={report} forMyPen={forMyPen} />
     </div>
   );
 }

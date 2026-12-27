@@ -2,6 +2,7 @@ import { Download, FolderOpen, Link2, Save, Trash2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@/i18n';
 import { ROUTE_EVENT } from '@/lib/route';
+import { takeTicket } from '@/lib/toMyPen';
 import { sharedExamples } from '@/examples';
 import { decodeSheet, downloadSheet, encodeSheet, parseSheet, useSheets, type SheetApp } from '@/store/sheetsStore';
 
@@ -24,6 +25,7 @@ export function SheetManager({ app, current, apply }: { app: SheetApp; current: 
       const code = q.get('sheet');
       if (!code) return;
       q.delete('sheet');
+      takeTicket(q, window.location.pathname);
       history.replaceState(null, '', `${window.location.pathname}${q.size ? `?${q}` : ''}${window.location.hash}`);
       void decodeSheet(code).then((p) => flash(p && apply(p) ? t('Opened the shared sheet.') : t('The shared link is damaged; nothing was changed.')));
     };

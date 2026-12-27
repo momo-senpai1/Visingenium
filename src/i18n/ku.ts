@@ -11,6 +11,8 @@ export const KU: Record<string, string> = {
   "Diagrams": "Diyagram",
   "Creating the PDF…": "PDF tê çêkirin…",
   "PDF report": "Rapora PDF",
+  "Send to myPen": "Ji myPen re bişîne",
+  "There is no result to send yet.": "Hîn encamek ji bo şandinê tune ye.",
   "not solved": "nehatiye çareserkirin",
   "Rectifying line": "Xeta rektîfîkasyonê",
   "Stripping line": "Xeta derxistinê",

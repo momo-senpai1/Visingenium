@@ -1,10 +1,10 @@
 import { Pane } from '@/components/Pane';
 import { ReactFlowProvider } from '@xyflow/react';
 import { FlipHorizontal2, Pin, Trash2 } from 'lucide-react';
-import { useMemo, useState, type DragEvent } from 'react';
+import { useMemo, type DragEvent } from 'react';
 import { create } from 'zustand';
 import { Tex } from '@/components/balance/Tex';
-import { SimCanvas, useSimulation } from '@/components/control/SimCanvas';
+import { SimCanvas, simulationOf, useSimulation } from '@/components/control/SimCanvas';
 import type { ReportParts } from '@/components/report/exportReport';
 import { SharedExamples, SheetManager } from '@/components/SheetManager';
 import { ALL, SpecEditor } from '@/components/control/SpecEditor';
@@ -14,12 +14,13 @@ import { useGlyphMode } from '@/lib/glyph';
 import { LineChartBox } from '@/components/heat/charts';
 import { fieldCls, nf, Num } from '@/components/mechanics/common';
 import { Kpi, Notice } from '@/components/workbench/controls';
-import { blockG, filterTF, hasOutput, isDyn, linearTF, openLoopTF, stepWindow, thinCurve, windowInfo, type SimBlockData, type SrcWave } from '@/engine/control/blocksim';
+import { blockG, filterTF, hasOutput, isDyn, linearTF, openLoopTF, stepWindow, thinCurve, windowInfo, type SimBlock, type SimBlockData, type SrcWave } from '@/engine/control/blocksim';
 import type { Approx, FType } from '@/engine/control/filters';
 import { bode, cTex, margins, roots, stepResponse, tfTex, type TF } from '@/engine/control/poly';
 import { t } from '@/i18n';
 import { attempt } from '@/lib/guard';
-import { useSharedState } from '@/lib/sharedState';
+import { sharedValue, useSharedState } from '@/lib/sharedState';
+import { thinned, type MyPenResult } from '@/lib/toMyPen';
 import { cn } from '@/lib/utils';
 import { PRESETS, SIM_DND, SIM_EXAMPLES, useControlSim, type SNode } from '@/store/controlSimStore';
 
@@ -392,34 +393,35 @@ const PIN_COLORS = ['rgb(var(--plant-400))', 'rgb(var(--sig-heat))', 'rgb(var(--
 
 const CURVE_COLORS = ['rgb(var(--sig-liquid))', 'rgb(var(--sig-vapor))', 'rgb(var(--sig-heat))', 'rgb(var(--sig-alarm))', 'rgb(var(--plant-300))'];
 
-/** Bode (and Nyquist) of the open loop at a summing point, the selected transfer function, or single blocks. */
-function BodeTab() {
-  const { blocks, wires } = useSimulation();
-  const settings = useControlSim((s) => s.settings);
-  const { src, out } = pickSrcOut(blocks, wires, settings);
-  const options = useMemo(() => {
-    const o: { id: string; label: string; open: boolean; tf: TF | null }[] = [];
-    for (const b of blocks) {
-      if (b.data.kind !== 'sum') continue;
-      const L = attempt(
-        () => openLoopTF(blocks, wires, b.id),
-        (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
-      );
-      if (L.ok && L.T) o.push({ id: `L:${b.id}`, label: t('Open loop L (cut at {name})', { name: b.data.name }), open: true, tf: L.T });
-    }
-    if (src && out) {
-      const T = attempt(
-        () => linearTF(blocks, wires, src.id, out.id),
-        (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
-      );
-      if (T.ok && T.T) o.push({ id: 'T', label: `${t('Transfer function')} ${src.data.name} → ${out.data.name}`, open: false, tf: T.T });
-    }
-    for (const b of blocks) if (isDyn(b.data) || b.data.kind === 'gain') o.push({ id: `G:${b.id}`, label: `${t('Block')} ${b.data.name}`, open: false, tf: blockG(b.data) });
-    return o;
-  }, [blocks, wires, src, out]);
-  const [picked, setPicked] = useSharedState<string[] | null>('sim-bode-picked', null);
-  const sel = (picked ?? [options.find((o) => o.open)?.id ?? options[0]?.id, options.find((o) => o.id === 'T')?.id].filter((x): x is string => !!x)).filter((id) => options.some((o) => o.id === id));
-  const [hz, setHz] = useSharedState('sim-bode-hz', false);
+type Sim = ReturnType<typeof useSimulation>;
+
+const pickedCurves = (options: ReturnType<typeof bodeOptions>, picked: string[] | null) =>
+  (picked ?? [options.find((o) => o.open)?.id ?? options[0]?.id, options.find((o) => o.id === 'T')?.id].filter((x): x is string => !!x)).filter((id) => options.some((o) => o.id === id));
+
+/** Every transfer function with a Bode diagram: open loops, the selected one, and single blocks. */
+function bodeOptions(blocks: Sim['blocks'], wires: Sim['wires'], src?: SimBlock, out?: SimBlock) {
+  const o: { id: string; label: string; open: boolean; tf: TF | null }[] = [];
+  for (const b of blocks) {
+    if (b.data.kind !== 'sum') continue;
+    const L = attempt(
+      () => openLoopTF(blocks, wires, b.id),
+      (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
+    );
+    if (L.ok && L.T) o.push({ id: `L:${b.id}`, label: t('Open loop L (cut at {name})', { name: b.data.name }), open: true, tf: L.T });
+  }
+  if (src && out) {
+    const T = attempt(
+      () => linearTF(blocks, wires, src.id, out.id),
+      (msg) => ({ ok: false, error: msg, T: null, eqs: [], linearised: [] }),
+    );
+    if (T.ok && T.T) o.push({ id: 'T', label: `${t('Transfer function')} ${src.data.name} → ${out.data.name}`, open: false, tf: T.T });
+  }
+  for (const b of blocks) if (isDyn(b.data) || b.data.kind === 'gain') o.push({ id: `G:${b.id}`, label: `${t('Block')} ${b.data.name}`, open: false, tf: blockG(b.data) });
+  return o;
+}
+
+/** Bode curves of the picked transfer functions, over a range that shows all their corners. */
+function bodeData(options: ReturnType<typeof bodeOptions>, sel: string[]) {
   const curves = options.filter((o) => sel.includes(o.id) && o.tf);
   const corners = curves
     .flatMap((c) => [...roots(c.tf!.den), ...roots(c.tf!.num)])
@@ -427,7 +429,20 @@ function BodeTab() {
     .filter((v) => v > 1e-9);
   const wMin = Math.max(1e-4, Math.min(1, ...corners) / 100);
   const wMax = Math.min(1e6, Math.max(1, ...corners) * 100);
-  const data = curves.map((c) => ({ c, bd: bode(c.tf!, wMin, wMax, 400), mg: c.open ? margins(c.tf!, wMin, wMax) : null }));
+  return curves.map((c) => ({ c, bd: bode(c.tf!, wMin, wMax, 400), mg: c.open ? margins(c.tf!, wMin, wMax) : null }));
+}
+
+/** Bode (and Nyquist) of the open loop at a summing point, the selected transfer function, or single blocks. */
+function BodeTab() {
+  const { blocks, wires } = useSimulation();
+  const settings = useControlSim((s) => s.settings);
+  const { src, out } = pickSrcOut(blocks, wires, settings);
+  const options = useMemo(() => bodeOptions(blocks, wires, src, out), [blocks, wires, src, out]);
+  const [picked, setPicked] = useSharedState<string[] | null>('sim-bode-picked', null);
+  const sel = pickedCurves(options, picked);
+  const [hz, setHz] = useSharedState('sim-bode-hz', false);
+  const data = bodeData(options, sel);
+  const curves = data.map((d) => d.c);
   const k = hz ? 1 / (2 * Math.PI) : 1;
   const xl = hz ? 'f [Hz]' : 'ω [1/s]';
   const n = (v: number | null | undefined, d = 3) => (v === null || v === undefined || !Number.isFinite(v) ? '–' : nf(v, d));
@@ -655,8 +670,53 @@ const simReport = (): ReportParts => ({
   ),
 });
 
+/** what the open tab shows, as curves and figures for the myPen app; null when nothing is simulated */
+function simForMyPen(): MyPenResult | null {
+  const state = useControlSim.getState();
+  const { r, blocks, wires } = simulationOf(state);
+  if (!r.ok) return null;
+  const { src, out } = pickSrcOut(blocks, wires, state.settings);
+  const options = bodeOptions(blocks, wires, src, out);
+  const result: MyPenResult = { v: 1, title: t('Block diagram'), charts: [], table: [], notes: [] };
+  const inBode = sharedValue<string>('sim-tab', 'scope') === 'bode';
+  const data = bodeData(options, inBode ? pickedCurves(options, sharedValue<string[] | null>('sim-bode-picked', null)) : options.filter((o) => o.open).map((o) => o.id));
+  if (inBode) {
+    if (!data.length) return null;
+    const hz = sharedValue('sim-bode-hz', false);
+    const x = data[0]!.bd.map((p) => (hz ? p.w / (2 * Math.PI) : p.w));
+    result.charts = [
+      { x: hz ? 'f [Hz]' : 'ω [1/s]', y: '|G| [dB]', log: true, curves: data.map((d) => thinned(d.c.label, x, d.bd.map((p) => Math.max(p.db, -200)))) },
+      { x: hz ? 'f [Hz]' : 'ω [1/s]', y: 'φ [°]', log: true, curves: data.map((d) => thinned(d.c.label, x, d.bd.map((p) => p.deg))) },
+    ];
+  } else {
+    for (const sc of r.scopes) {
+      const main = sc.traces[0];
+      if (!main) continue;
+      result.charts.push({ x: 't [s]', y: '', curves: sc.traces.map((tr) => thinned(tr.name, r.t, tr.data)) });
+      const win = stepWindow(blocks, wires, main.from);
+      const info = win && windowInfo(r.t, main.data, win);
+      result.notes.push(
+        [
+          `${main.name}: ${t('end value')} ${nf(main.data.at(-1) ?? 0, 4)}`,
+          info && info.overshoot > 0.05 ? `${t('Overshoot')} ${nf(info.overshoot, 1)} %` : '',
+          info?.rise ? `${t('Rise time')} ${nf(info.rise, 3)} s` : '',
+          info ? `${t('Settling time')} (2 %) ${nf(info.settling, 3)} s` : '',
+        ]
+          .filter(Boolean)
+          .join(', '),
+      );
+    }
+    if (!result.charts.length) return null;
+  }
+  for (const { mg } of data) {
+    if (!mg || mg.pm === null) continue;
+    result.notes.push([`${t('Phase margin')} ${nf(mg.pm, 1)}°`, mg.gm !== null ? `${t('Gain margin')} ${nf(mg.gm, 1)} dB` : ''].filter(Boolean).join(', '));
+  }
+  return result;
+}
+
 function Results() {
-  const [tab, setTab] = useState<'scope' | 'tf' | 'bode'>('scope');
+  const [tab, setTab] = useSharedState<'scope' | 'tf' | 'bode'>('sim-tab', 'scope');
   const { r } = useSimulation();
   const settings = useControlSim((s) => s.settings);
   const setSettings = useControlSim((s) => s.setSettings);
@@ -722,7 +782,7 @@ function Simulator() {
         <Palette />
       </Pane>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        <SimCanvas report={simReport} />
+        <SimCanvas report={simReport} forMyPen={simForMyPen} />
         {/* drag the border up or down, or fold the results away */}
         <Pane id="ctl-bottom" side="bottom" label={t('Results')} size={380} min={140} max={900}>
           <Results />
