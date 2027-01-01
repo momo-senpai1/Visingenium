@@ -25,7 +25,7 @@ export function ModeSwitch() {
             onClick={() => setMode(o.id)}
             className={cn(
               'rounded px-2 py-1 text-[11px] transition-colors',
-              mode === o.id ? 'bg-signal-liquid/15 text-signal-liquid shadow-[inset_0_0_0_1px_rgb(var(--sig-liquid)/0.4)]' : 'text-plant-400 hover:text-plant-200',
+              mode === o.id ? 'bg-plant-100 text-plant-900' : 'text-plant-400 hover:text-plant-200',
             )}
           >
             {t(o.label)}
@@ -113,7 +113,7 @@ export function BalancePalette() {
             </li>
           ))}
         </ul>
-        <button type="button" onClick={addComponent} className="flex items-center gap-1 text-[11px] text-signal-liquid hover:underline">
+        <button type="button" onClick={addComponent} className="flex items-center gap-1 text-[11px] text-signal-brand hover:underline">
           <Plus className="h-3 w-3" /> {t('Add component')}
         </button>
       </div>

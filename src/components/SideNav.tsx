@@ -12,7 +12,7 @@ export function SideNav({ section, route }: { section: Section; route: Route }) 
       <Link
         route={i.route}
         aria-current={route === i.route ? 'page' : undefined}
-        className={cn('block min-w-0 flex-1 rounded px-2 py-1.5 text-left text-[12px]', route === i.route ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.05]')}
+        className={cn('block min-w-0 flex-1 rounded px-2 py-1.5 text-left text-[12px]', route === i.route ? 'bg-plant-100 text-plant-900' : 'text-plant-200 hover:bg-white/[0.05]')}
       >
         {t(i.label)}
       </Link>

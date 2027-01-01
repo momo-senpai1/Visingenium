@@ -61,7 +61,7 @@ export default function PipePage() {
           <div className="mt-2 space-y-1.5">
             <label className="block text-[11px] text-plant-300">
               {t('Volume flow Q')}: <span className="font-mono text-plant-100">{nf(s.Q, 4)} L/s</span>
-              <input aria-label={t('Volume flow Q')} type="range" min={-3} max={2} step={0.01} value={logQ} onChange={(e) => s.set({ Q: Number((10 ** Number(e.target.value)).toPrecision(3)) })} className="mt-1 w-full accent-[rgb(var(--sig-liquid))]" />
+              <input aria-label={t('Volume flow Q')} type="range" min={-3} max={2} step={0.01} value={logQ} onChange={(e) => s.set({ Q: Number((10 ** Number(e.target.value)).toPrecision(3)) })} className="mt-1 w-full accent-[rgb(var(--sig-brand))]" />
             </label>
             <NumRow label={t('Volume flow Q')} unit="L/s" value={s.Q} onChange={(v) => s.set({ Q: Math.max(1e-4, v) })} />
             <label className="grid grid-cols-[minmax(0,1fr)_120px] items-center gap-2 text-[11px] text-plant-300">
@@ -83,7 +83,7 @@ export default function PipePage() {
         <Card title="Pipe segments">
           <div className="space-y-1.5">
             {s.segments.map((g, i) => (
-              <div key={g.id} className={cn('space-y-1 rounded border p-1.5', i === sel ? 'border-signal-liquid/40' : 'border-white/[0.06]')} onClick={() => s.set({ sel: i })}>
+              <div key={g.id} className={cn('space-y-1 rounded border p-1.5', i === sel ? 'border-signal-brand/40' : 'border-white/[0.06]')} onClick={() => s.set({ sel: i })}>
                 <div className="flex items-center gap-1 text-[10px] text-plant-400">
                   <span className="font-mono text-plant-200">#{i + 1}</span>
                   {i > 0 && (
@@ -117,7 +117,7 @@ export default function PipePage() {
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => s.set({ segments: [...s.segments, seg(1, s.segments.at(-1)?.d ?? 50)] })} className="flex items-center gap-1 text-[11px] text-signal-heat hover:underline">
+            <button type="button" onClick={() => s.set({ segments: [...s.segments, seg(1, s.segments.at(-1)?.d ?? 50)] })} className="flex items-center gap-1 text-[11px] text-signal-brand hover:underline">
               <Plus className="h-3 w-3" /> {t('Add segment')}
             </button>
           </div>
@@ -174,7 +174,7 @@ export default function PipePage() {
                 </thead>
                 <tbody className="divide-y divide-white/[0.04] text-right text-plant-100">
                   {r.segs.map((g, i) => (
-                    <tr key={g.id} className={cn('cursor-pointer', i === sel && 'bg-signal-liquid/[0.06]')} onClick={() => s.set({ sel: i })}>
+                    <tr key={g.id} className={cn('cursor-pointer', i === sel && 'bg-signal-brand/[0.06]')} onClick={() => s.set({ sel: i })}>
                       <td className="py-1 pr-2 text-left">{i + 1}</td>
                       <td className="pr-2">{nf(g.w, 3)}</td>
                       <td className="pr-2">{nf(g.Re, 0)}</td>

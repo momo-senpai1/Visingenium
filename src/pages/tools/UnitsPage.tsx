@@ -30,7 +30,7 @@ export default function UnitsPage() {
             type="button"
             aria-pressed={x.id === qid}
             onClick={() => (setQid(x.id), setFrom(x.units[1]?.id ?? x.units[0]!.id))}
-            className={cn('block w-full rounded px-2 py-1 text-left text-[12px]', x.id === qid ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.04]')}
+            className={cn('block w-full rounded px-2 py-1 text-left text-[12px]', x.id === qid ? 'bg-plant-100 text-plant-900' : 'text-plant-200 hover:bg-white/[0.04]')}
           >
             {t(x.label)}
           </button>
@@ -59,7 +59,7 @@ export default function UnitsPage() {
                   if (v !== null) setText(String(Number(convert(v, fromU, u).toPrecision(8))));
                   setFrom(u.id);
                 }}
-                className={cn('cursor-pointer hover:bg-white/[0.03]', u.id === fromU.id && 'text-signal-liquid')}
+                className={cn('cursor-pointer hover:bg-white/[0.03]', u.id === fromU.id && 'text-signal-brand')}
               >
                 <td className="w-48 py-1.5 pr-3 text-plant-400">{u.label}</td>
                 <td className="py-1.5 text-right font-mono text-plant-100">{v === null ? '—' : show(convert(v, fromU, u))}</td>

@@ -736,7 +736,7 @@ function Results() {
             type="button"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={cn('rounded px-2.5 py-1 text-[11px] transition-colors', tab === id ? 'bg-signal-vapor/15 text-signal-vapor' : 'text-plant-300 hover:bg-white/[0.04]')}
+            className={cn('rounded px-2.5 py-1 text-[11px] transition-colors', tab === id ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}
           >
             {t(l)}
           </button>

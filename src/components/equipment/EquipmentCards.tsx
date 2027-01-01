@@ -38,7 +38,7 @@ export function EquipmentCard({ e, compact = false }: { e: Equipment; compact?: 
         <Link
           route={e.tryIt.route}
           query={e.tryIt.query}
-          className="mt-auto self-start text-[11px] text-signal-liquid hover:underline"
+          className="mt-auto self-start text-[11px] text-signal-brand hover:underline"
         >
           {tr(e.tryIt.label)}
         </Link>

@@ -199,7 +199,7 @@ export default function HumidAirPage() {
                 type="button"
                 aria-pressed={s.mode === m.id}
                 onClick={() => s.set({ mode: m.id })}
-                className={cn('block w-full rounded px-2 py-1 text-left text-[11px]', s.mode === m.id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:bg-white/[0.04]')}
+                className={cn('block w-full rounded px-2 py-1 text-left text-[11px]', s.mode === m.id ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}
               >
                 {t(m.label)}
               </button>

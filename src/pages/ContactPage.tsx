@@ -10,7 +10,7 @@ export default function ContactPage() {
       <section className="glass p-5">
         <ContactForm />
       </section>
-      <Link route="home" className="text-sm text-signal-liquid hover:underline">
+      <Link route="home" className="text-sm text-signal-brand hover:underline">
         {t('Back to the start page')}
       </Link>
     </div>

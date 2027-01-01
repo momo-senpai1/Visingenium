@@ -25,7 +25,7 @@ export default {
         accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
         // Control-room signal palette
         plant: Object.fromEntries([950, 900, 850, 800, 700, 600, 500, 400, 300, 200, 100].map((k) => [k, v(`plant-${k}`)])),
-        signal: { liquid: v('sig-liquid'), vapor: v('sig-vapor'), heat: v('sig-heat'), alarm: v('sig-alarm'), ok: v('sig-ok') },
+        signal: { brand: v('sig-brand'), liquid: v('sig-liquid'), vapor: v('sig-vapor'), heat: v('sig-heat'), alarm: v('sig-alarm'), ok: v('sig-ok') },
         // flips to dark ink in light mode, so white/[x] overlays and hairlines work in both themes
         white: v('white'),
       },

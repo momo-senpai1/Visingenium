@@ -15,7 +15,7 @@ import { LANGS, t, useLang } from '@/i18n';
 const tab = (active: boolean) =>
   cn(
     'inline-block whitespace-nowrap rounded px-2.5 py-1 text-[11px] transition-colors',
-    active ? 'bg-signal-liquid/15 text-signal-liquid shadow-[inset_0_0_0_1px_rgb(var(--sig-liquid)/0.35)]' : 'text-plant-300 hover:bg-white/[0.04] hover:text-plant-100',
+    active ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04] hover:text-plant-100',
   );
 
 /** Dropdown state: closes on a click outside or Escape (not on mouse-leave, which fired in the gap below the button). */
@@ -52,7 +52,7 @@ function Group({ g, route }: { g: NavGroup; route: Route }) {
                 route={i.route}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className={cn('block min-w-0 flex-1 rounded px-2.5 py-1.5 text-left text-[11px]', i.route === route ? 'text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.05]')}
+                className={cn('block min-w-0 flex-1 rounded px-2.5 py-1.5 text-left text-[11px]', i.route === route ? 'bg-plant-100 text-plant-900' : 'text-plant-200 hover:bg-white/[0.05]')}
               >
                 {t(i.label)}
               </Link>
@@ -135,7 +135,7 @@ function SectionMenu({ section }: { section: Section }) {
               route={s.home}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className={cn('block w-full rounded px-2.5 py-1.5 text-left text-[11px]', s.id === section ? 'text-signal-liquid' : 'text-plant-200 hover:bg-white/[0.05]')}
+              className={cn('block w-full rounded px-2.5 py-1.5 text-left text-[11px]', s.id === section ? 'bg-plant-100 text-plant-900' : 'text-plant-200 hover:bg-white/[0.05]')}
             >
               {t(s.label)}
             </Link>
@@ -159,7 +159,7 @@ function LangSwitch() {
           title={l.name}
           aria-pressed={lang === l.id}
           onClick={() => setLang(l.id)}
-          className={cn('rounded-sm px-1.5 py-0.5 font-mono text-[10px] transition-colors', lang === l.id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-400 hover:text-plant-100')}
+          className={cn('rounded-sm px-1.5 py-0.5 font-mono text-[10px] transition-colors', lang === l.id ? 'bg-plant-100 text-plant-900' : 'text-plant-400 hover:text-plant-100')}
         >
           {l.label}
           {l.beta && <sup className="ml-px text-[7px] text-signal-heat">β</sup>}

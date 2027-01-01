@@ -111,7 +111,7 @@ export default function TrussPage() {
                   type="button"
                   aria-pressed={tool === tl}
                   onClick={() => setTool(tl)}
-                  className={cn('rounded px-2 py-0.5 text-[11px]', tool === tl ? 'bg-signal-heat/15 text-signal-heat' : 'text-plant-300 hover:bg-white/[0.04]')}
+                  className={cn('rounded px-2 py-0.5 text-[11px]', tool === tl ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}
                 >
                   {t({ select: 'Select / move', node: 'Add node', bar: 'Add bar', force: 'Add force', delete: 'Delete' }[tl])}
                 </button>
@@ -359,7 +359,7 @@ function LoadsCard({
                         step={0.05}
                         value={l.u}
                         onChange={(e) => setLoad(l.id, { u: Number(e.target.value) })}
-                        className="w-16 accent-[rgb(var(--sig-alarm))]"
+                        className="w-16 accent-[rgb(var(--sig-brand))]"
                       />
                       {nf(l.u, 2)}
                     </label>

@@ -254,9 +254,9 @@ export default function CyclesPage() {
         <Card title="Cycle">
           <div className="grid grid-cols-1 gap-1">
             {KINDS.map((k) => (
-              <button key={k.id} type="button" aria-pressed={s.kind === k.id} onClick={() => s.set({ kind: k.id })} className={cn('rounded border px-2 py-1 text-left', s.kind === k.id ? 'border-signal-liquid/50 bg-signal-liquid/10' : 'border-white/[0.06] hover:bg-white/[0.03]')}>
-                <span className="block text-[12px] text-plant-100">{t(k.label)}</span>
-                <span className="block text-[10px] text-plant-500">{t(k.sub)}</span>
+              <button key={k.id} type="button" aria-pressed={s.kind === k.id} onClick={() => s.set({ kind: k.id })} className={cn('rounded border px-2 py-1 text-left', s.kind === k.id ? 'border-plant-100 bg-plant-100 text-plant-900' : 'border-white/[0.06] text-plant-100 hover:bg-white/[0.03]')}>
+                <span className="block text-[12px]">{t(k.label)}</span>
+                <span className="block text-[10px] opacity-70">{t(k.sub)}</span>
               </button>
             ))}
           </div>
@@ -279,7 +279,7 @@ export default function CyclesPage() {
                 <NumRow label={t('Turbine efficiency η_T')} value={s.retaT} onChange={(v) => s.set({ retaT: v })} />
                 <NumRow label={t('Pump efficiency η_P')} value={s.retaP} onChange={(v) => s.set({ retaP: v })} />
                 <NumRow label={t('Flue gas temperature')} unit="°C" value={s.rTsrc} onChange={(v) => s.set({ rTsrc: v })} />
-                <Link route="steam" className="text-[11px] text-signal-liquid hover:underline">
+                <Link route="steam" className="text-[11px] text-signal-brand hover:underline">
                   {t('Look up a state in the steam table')}
                 </Link>
               </>

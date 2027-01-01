@@ -46,7 +46,7 @@ export function BalanceResults() {
             onClick={() => setTab(tb.id)}
             className={cn(
               'flex items-center gap-1.5 rounded px-2.5 py-1 text-[11px] transition-colors',
-              tab === tb.id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:bg-white/[0.04]',
+              tab === tb.id ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]',
             )}
           >
             {t(tb.label)}

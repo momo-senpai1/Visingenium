@@ -101,7 +101,7 @@ export function SiteSearch() {
           {!hits.length && <li className="px-2 py-2 text-[12px] text-plant-400">{t('No results.')}</li>}
           {hits.map((h, i) => (
             <li key={h.key}>
-              <Link route={h.route} onClick={close} onMouseEnter={() => setAt(i)} className={cn('block w-full rounded px-2 py-1.5 text-left', i === at && 'bg-signal-liquid/15')}>
+              <Link route={h.route} onClick={close} onMouseEnter={() => setAt(i)} className={cn('block w-full rounded px-2 py-1.5 text-left', i === at && 'bg-white/[0.08]')}>
                 <span className="block text-[12px] text-plant-100">{h.title}</span>
                 <span className="block text-[10px] text-plant-400">{h.sub}</span>
               </Link>

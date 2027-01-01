@@ -85,7 +85,7 @@ export default function StressPage() {
               <ParamSlider label="Normal stress" symbol="σ_z" unit="MPa" value={s.sz} min={-200} max={200} step={1} digits={0} onChange={(sz) => s.set({ sz })} />
               <ParamSlider label="Shear stress" symbol="τ_xz" unit="MPa" value={s.txz} min={-150} max={150} step={1} digits={0} onChange={(txz) => s.set({ txz })} />
               <ParamSlider label="Rotation of the element" symbol="φ" unit="°" value={s.phi} min={0} max={180} step={0.5} onChange={(phi) => s.set({ phi })} />
-              <button type="button" className="text-[11px] text-signal-liquid hover:underline" onClick={() => s.set({ phi: Math.round((((m.phi % 180) + 180) % 180) * 10) / 10 })}>
+              <button type="button" className="text-[11px] text-signal-brand hover:underline" onClick={() => s.set({ phi: Math.round((((m.phi % 180) + 180) % 180) * 10) / 10 })}>
                 {t('Turn to the principal directions')} (φ* = {nf(m.phi, 1)}°)
               </button>
             </div>
