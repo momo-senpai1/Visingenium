@@ -86,6 +86,7 @@ export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
       items: [
         { route: 'mech-kinematics', label: 'Particle kinematics' },
         { route: 'mech-rigid', label: 'Rigid-body kinematics' },
+        { route: 'mech-fall', label: 'Falling ball' },
         { route: 'mech-kinetics', label: 'Kinetics & rolling' },
         { route: 'mech-impact', label: 'Impact' },
         { route: 'mech-vibration', label: 'Vibrations' },
@@ -107,7 +108,17 @@ export const NAV: Record<Section, (NavItem | NavGroup)[]> = {
     { route: 'mixtures', label: 'Mixtures' },
     { route: 'humidair', label: 'Humid air (h,x)' },
   ],
-  fluid: [{ route: 'pipe', label: 'Pipe flow & Bernoulli' }],
+  fluid: [
+    { route: 'pipe', label: 'Pipe flow & Bernoulli' },
+    { route: 'bubbles', label: 'Bubbles & spheres' },
+  ],
+  chemistry: [
+    { route: 'chem-reaction', label: 'Reaction & amounts' },
+    { route: 'chem-redox', label: 'Redox equations' },
+    { route: 'chem-acid', label: 'Acids & bases' },
+    { route: 'chem-cell', label: 'Galvanic cell' },
+    { route: 'chem-electrolysis', label: 'Electrolysis' },
+  ],
   tools: [
     { route: 'pilot-plant', label: 'Pilot plant' },
     { route: 'formulas', label: 'Formula collection' },
@@ -123,6 +134,7 @@ export const SECTIONS: { id: Section; label: string; home: Route }[] = [
   { id: 'control', label: 'Control Engineering', home: 'control-sim' },
   { id: 'thermo', label: 'Thermodynamics', home: 'cycles' },
   { id: 'fluid', label: 'Fluid Mechanics', home: 'pipe' },
+  { id: 'chemistry', label: 'Chemistry', home: 'chem-reaction' },
   { id: 'tools', label: 'Tools', home: 'pilot-plant' },
 ];
 

@@ -17,7 +17,7 @@ export interface Env {
   c: (name: string, a?: number) => string;
 }
 export type Scene = (ctx: CanvasRenderingContext2D, e: Env) => void;
-export type SceneId = 'smoke' | 'separation' | 'heat' | 'circuits' | 'mechanics' | 'control' | 'thermo' | 'fluid';
+export type SceneId = 'smoke' | 'separation' | 'heat' | 'circuits' | 'mechanics' | 'control' | 'thermo' | 'fluid' | 'chemistry';
 
 // ---------------------------------------------------------------- helpers
 
@@ -828,11 +828,66 @@ export const fluid: Scene = (ctx, e) => {
   text(ctx, 'w₁A₁ = w₂A₂   p + ρw²/2 = const', w * 0.04, h * 0.12, e.c('--plant-100', 0.8), 12);
 };
 
+// ---------------------------------------------------------------- chemistry: a galvanic cell
+
+export const chemistry: Scene = (ctx, e) => {
+  const { w, h, t } = e;
+  const line = e.c('--plant-300', 0.8);
+  const glass = (x: number, metal: string) => {
+    ctx.fillStyle = e.c('--sig-liquid', 0.16);
+    ctx.fillRect(x, h * 0.55, w * 0.26, h * 0.3);
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, h * 0.42);
+    ctx.lineTo(x, h * 0.85);
+    ctx.lineTo(x + w * 0.26, h * 0.85);
+    ctx.lineTo(x + w * 0.26, h * 0.42);
+    ctx.stroke();
+    ctx.fillStyle = metal;
+    ctx.fillRect(x + w * 0.1, h * 0.32, w * 0.05, h * 0.45);
+  };
+  const a = w * 0.16;
+  const b = w * 0.58;
+  glass(a, e.c('--plant-400', 0.9));
+  glass(b, e.c('--sig-heat', 0.9));
+  // salt bridge and wire
+  ctx.strokeStyle = e.c('--plant-500', 0.9);
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(a + w * 0.21, h * 0.68);
+  ctx.lineTo(a + w * 0.21, h * 0.48);
+  ctx.lineTo(b + w * 0.05, h * 0.48);
+  ctx.lineTo(b + w * 0.05, h * 0.68);
+  ctx.stroke();
+  const x0 = a + w * 0.125;
+  const x1 = b + w * 0.125;
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0, h * 0.32);
+  ctx.lineTo(x0, h * 0.2);
+  ctx.lineTo(x1, h * 0.2);
+  ctx.lineTo(x1, h * 0.32);
+  ctx.stroke();
+  const L = x1 - x0 + h * 0.24;
+  ctx.fillStyle = e.c('--sig-heat', 1);
+  for (let k = 0; k < 9; k++) {
+    const s = ((k / 9 + t * 0.07) % 1) * L;
+    const up = h * 0.12;
+    const [x, y] = s < up ? [x0, h * 0.32 - s] : s < L - up ? [x0 + s - up, h * 0.2] : [x1, h * 0.2 + s - (L - up)];
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, 7);
+    ctx.fill();
+  }
+  text(ctx, 'Zn → Zn²⁺ + 2 e⁻', w * 0.04, h * 0.12, e.c('--plant-100', 0.8), 12);
+};
+
 const withLabels =
   (scene: Scene): Scene =>
   (ctx, e) => {
     showLabels = e.labels !== false;
     scene(ctx, e);
   };
-const RAW = { smoke, separation, heat, circuits, mechanics, control, thermo, fluid };
+const RAW = { smoke, separation, heat, circuits, mechanics, control, thermo, fluid, chemistry };
 export const SCENES = Object.fromEntries(Object.entries(RAW).map(([id, s]) => [id, withLabels(s)])) as Record<SceneId, Scene>;

@@ -178,6 +178,34 @@ export const MODULE_TEXT: Partial<Record<Route, { short: string; info: string }>
     short: 'Collisions',
     info: 'Two bodies collide. Enter masses, speeds and restitution. You get final speeds and energy loss.',
   },
+  'mech-fall': {
+    short: 'Drop and throw a ball',
+    info: 'A ball falls or is thrown, with or without air. Choose height, size, mass and bounce. You see forces, speed and energy over time.',
+  },
+  'bubbles': {
+    short: 'Rising and sinking',
+    info: 'An air bubble or a sphere in a liquid. Choose size, liquid and depth. You get its final speed and how a bubble grows on its way up.',
+  },
+  'chem-reaction': {
+    short: 'Balance and calculate',
+    info: 'Enter a reaction or only two substances. The equation is balanced, and you see which substance runs out and how much is formed.',
+  },
+  'chem-redox': {
+    short: 'Follow the electrons',
+    info: 'Choose or type two half reactions. You get oxidation numbers, the balanced equation in acid or base, and its voltage.',
+  },
+  'chem-acid': {
+    short: 'pH and titration',
+    info: 'Mix an acid with a base. You get what is left, the pH and the whole titration curve with its equivalence points.',
+  },
+  'chem-cell': {
+    short: 'Voltage from metals',
+    info: 'Combine two half cells and change the concentrations. You see the electrons flow and the voltage by the Nernst equation.',
+  },
+  'chem-electrolysis': {
+    short: 'Split with current',
+    info: 'Choose electrolyte, current and time. You see what forms at each electrode, and mass or gas volume by Faraday.',
+  },
   'mech-vibration': {
     short: 'Springs and damping',
     info: 'A mass on spring and damper. Change damping and excitation to see motion and resonance.',

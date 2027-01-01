@@ -7,7 +7,7 @@ import type { ReportParts } from '@/components/report/exportReport';
 import { t } from '@/i18n';
 import { captureFlow, download, fileName, pageBackground } from '@/lib/captureFlow';
 import { captureOptions } from '@/lib/captureStyles';
-import { myPenLink, useMyPenTicket, type MyPenResult } from '@/lib/toMyPen';
+import { IN_MYPEN, myPenLink, useMyPenTicket, type MyPenResult } from '@/lib/toMyPen';
 import { cn } from '@/lib/utils';
 
 /**
@@ -111,7 +111,8 @@ export function ExportMenu({
             <img src={`${import.meta.env.BASE_URL}mypen.png`} alt="" className="h-4 w-4 rounded-[4px]" /> {t('Send to myPen')}
           </button>
         )}
-        <button
+        {/* the app has no downloads: there the result goes onto the page */}
+        {!IN_MYPEN && <button
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}
@@ -122,7 +123,7 @@ export function ExportMenu({
           className={cn('flex items-center gap-1.5 rounded border border-white/[0.1] bg-plant-900 px-2 py-1 text-[11px] text-plant-200 shadow hover:text-signal-vapor', busy && 'opacity-70')}
         >
           {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />} {t('Export')}
-        </button>
+        </button>}
       </div>
       {open && (
         <div role="menu" className="glass absolute right-0 top-full mt-1 min-w-[220px] !bg-plant-900 p-1 shadow-lg">

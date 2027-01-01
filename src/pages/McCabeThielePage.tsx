@@ -1,7 +1,8 @@
 import { TopicLayout } from '@/components/TopicLayout';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { EquipmentPanel } from '@/components/equipment/EquipmentCards';
 import { ParamSlider } from '@/components/ParamSlider';
+import { SendToMyPen } from '@/components/SendToMyPen';
 import { Segmented } from '@/components/ui/segmented';
 import { DesignDiagram, DesignLegend, FULL, type Window } from '@/components/workbench/DesignDiagram';
 import { GillilandChart, GillilandLegend } from '@/components/workbench/GillilandChart';
@@ -9,7 +10,11 @@ import { Hint, Field, Kpi, Notice, Panel, Select, Toggle } from '@/components/wo
 import { solveDesign, type CalcTarget } from '@/engine/mtDesign';
 import { getSystem, SYSTEM_OPTIONS, type SystemId } from '@/engine/vle/systems';
 import { num } from '@/lib/route';
+import { myPenResult } from '@/lib/toMyPen';
 import { cn, fmt } from '@/lib/utils';
+import { t } from '@/i18n';
+
+const TowerScene = lazy(() => import('@/components/three/TowerScene'));
 
 const DEFAULTS = {
   system: 'artificial' as SystemId,
@@ -72,6 +77,7 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
   );
 
   const sc = r.shortcut;
+  const tower = useMemo(() => r.stages.map((q) => ({ n: q.stage, x: q.x, y: q.y, isFeed: q.isFeed })), [r]);
   const last = r.stages.at(-1);
   const win =
     focus === 'top'
@@ -184,6 +190,20 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
 
         {/* ---------------- results ---------------- */}
         <div className="min-w-0 space-y-2">
+          <SendToMyPen
+            result={() => {
+              if (!r.ok) return null;
+              const curve = Array.from({ length: 101 }, (_, i) => ({ x: i / 100, y: sys.y(i / 100) }));
+              // from x_D on the diagonal down the staircase
+              const steps = [{ x: r.xD, y: r.xD }, ...r.stages.flatMap((q, i) => [{ x: q.x, y: q.y }, { x: q.x, y: r.stages[i + 1]?.y ?? q.x }])];
+              return myPenResult(
+                'McCabe–Thiele',
+                [{ x: 'x', y: 'y', series: [{ name: t('Equilibrium'), data: curve }, { name: 'y = x', data: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }, { name: t('Stages'), data: steps }] }],
+                [['n', 'x', 'y'], ...r.stages.map((q) => [String(q.stage) + (q.isFeed ? ` (${t('Feed')})` : ''), fmt(q.x, 4), fmt(q.y, 4)])],
+                [`N = ${fmt(r.N, 2)}, v = ${fmt(s.v, 2)}, q = ${fmt(s.q, 2)}`, `x_F = ${fmt(s.xF, 3)}, x_D = ${fmt(r.xD, 4)}, x_B = ${fmt(r.xB, 4)}`],
+              );
+            }}
+          />
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
             <Kpi label="Stages N" value={r.ok ? fmt(r.N, 2) : '—'} tone={r.ok ? 'default' : 'muted'} sub={r.ok ? `${Math.ceil(r.N - 1e-9)} real stages` : 'no staircase'} />
             <Kpi label="Feed stage" value={r.ok ? String(r.feedStage) : '—'} tone={r.ok ? 'default' : 'muted'} sub={s.feedOn ? 'set by hand' : 'optimal'} />
@@ -300,6 +320,14 @@ export default function McCabeThielePage({ params }: { params: URLSearchParams }
               </Panel>
             </div>
           </div>
+
+          {r.ok && r.stages.length > 0 && (
+            <Panel title="Column in 3D">
+          <Suspense fallback={<p className="py-8 text-center text-[11px] text-plant-500">…</p>}>
+            <TowerScene stages={tower} xD={r.xD} xB={r.xB} />
+          </Suspense>
+            </Panel>
+          )}
 
           <Panel title="Where the model stops">
             <ul className="grid gap-x-6 gap-y-1 text-[11px] leading-relaxed text-plant-400 md:grid-cols-2">

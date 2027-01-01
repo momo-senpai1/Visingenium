@@ -1,13 +1,17 @@
 import { TopicLayout } from '@/components/TopicLayout';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
+import { SendToMyPen } from '@/components/SendToMyPen';
 import { VIZ } from '@/components/analysis/vizTokens';
 import { Card, Diagram, ListEditor, MECH, newId, nf, Num, NumRow, safeStorage } from '@/components/mechanics/common';
 import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { solveShaft, torqueFromPower, type ShaftSegment } from '@/engine/mechanics/torsion';
 import { t } from '@/i18n';
+import { myPenResult } from '@/lib/toMyPen';
+
+const ShaftScene = lazy(() => import('@/components/three/ShaftScene'));
 
 interface ShaftState {
   segments: ShaftSegment[];
@@ -95,6 +99,22 @@ export default function TorsionPage() {
       </aside>
 
       <div className="min-w-0 space-y-2">
+        <SendToMyPen
+          result={() =>
+            r.ok
+              ? myPenResult(
+                  t('Shaft'),
+                  [
+                    { x: 'x [m]', y: 'M_t [Nm]', series: [{ name: 'M_t', data: steps.map((p) => ({ x: p.x, y: p.T })) }] },
+                    { x: 'x [m]', y: 'τ [MPa]', series: [{ name: 'τ', data: steps.map((p) => ({ x: p.x, y: p.tau })) }] },
+                    { x: 'x [m]', y: 'φ [°]', series: [{ name: 'φ', data: twist.map((p) => ({ x: p.x, y: p.phi })) }] },
+                  ],
+                  [[t('Segment'), 'D/d [mm]', 'M_t [Nm]', 'τ [MPa]', 'φ [°]'], ...r.segs.map((g, i) => [String(i + 1), `${nf(st.segments[i]!.D, 1)}/${nf(st.segments[i]!.d, 1)}`, nf(g.T, 1), nf(g.tau, 1), nf((g.phi * 180) / Math.PI, 3)])],
+                  [`τ_max = ${nf(tauMax, 1)} MPa`],
+                )
+              : null
+          }
+        />
         <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           <Kpi label={t('Reaction left')} value={nf(r.TA, 1)} unit="Nm" />
           <Kpi label={t('Reaction right')} value={st.rightFixed ? nf(r.TB, 1) : '–'} unit={st.rightFixed ? 'Nm' : undefined} />
@@ -106,6 +126,13 @@ export default function TorsionPage() {
         <Card title="Shaft">
           <ShaftDrawing />
         </Card>
+        {r.ok && (
+          <Card title="Shaft in 3D">
+          <Suspense fallback={<p className="py-8 text-center text-[11px] text-plant-500">…</p>}>
+            <ShaftScene segments={st.segments} torques={st.torques} r={r} rightFixed={st.rightFixed} />
+          </Suspense>
+          </Card>
+        )}
         {r.ok && (
           <div className="grid gap-2 lg:grid-cols-2">
             <Card title="Torque and stress">

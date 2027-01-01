@@ -60,6 +60,12 @@ const AREAS: Area[] = [
     lead: 'Pipe flow and Bernoulli lab: diameter, roughness and flow rate adjustable, Reynolds number and the switch between laminar and turbulent profile live, pressure loss and cavitation at constrictions.',
   },
   {
+    title: 'Chemistry',
+    id: 'chemistry',
+    scene: 'chemistry',
+    lead: 'Balanced equations with amounts, redox reactions with their electrons, acids and bases with titration curves, galvanic cells and electrolysis, each with the way it was calculated.',
+  },
+  {
     title: 'Tools',
     id: 'tools',
     scene: 'smoke',
@@ -146,17 +152,17 @@ export default function HomePage() {
       {/* a scroll-reveal wrapper never fired here: the footer is at the very end of the page */}
       <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-[11px] text-plant-500">
         <span>© 2026 Visingenium</span>
-        <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+        <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-brand hover:underline">
           {t('Apache License 2.0')}
         </a>
-        <a href={`${import.meta.env.BASE_URL}third-party-licenses.txt`} target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+        <a href={`${import.meta.env.BASE_URL}third-party-licenses.txt`} target="_blank" rel="noreferrer" className="text-plant-400 underline-offset-2 hover:text-signal-brand hover:underline">
           {t('Third-party licenses')}
         </a>
         <span>{t('No cookies. Your work stays in your browser.')}</span>
-        <Link route="about" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+        <Link route="about" className="text-plant-400 underline-offset-2 hover:text-signal-brand hover:underline">
           {t('About')}
         </Link>
-        <Link route="privacy" className="text-plant-400 underline-offset-2 hover:text-signal-liquid hover:underline">
+        <Link route="privacy" className="text-plant-400 underline-offset-2 hover:text-signal-brand hover:underline">
           {t('Privacy')}
         </Link>
       </footer>

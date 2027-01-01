@@ -5,6 +5,7 @@ import { ROUTE_EVENT } from '@/lib/route';
 import { takeTicket } from '@/lib/toMyPen';
 import { sharedExamples } from '@/examples';
 import { decodeSheet, downloadSheet, encodeSheet, parseSheet, useSheets, type SheetApp } from '@/store/sheetsStore';
+import { IN_MYPEN } from '@/lib/toMyPen';
 
 /** "My sheets": save the current sheet under a name, reopen, delete, export and import as a file. */
 export function SheetManager({ app, current, apply }: { app: SheetApp; current: () => unknown; apply: (payload: unknown) => boolean }) {
@@ -86,9 +87,11 @@ export function SheetManager({ app, current, apply }: { app: SheetApp; current: 
               <button type="button" aria-label={`${t('Open')} ${s.name}`} onClick={() => flash(apply(s.payload) ? t('Opened "{name}".', { name: s.name }) : t('This sheet is damaged and cannot be opened.'))} className={btn}>
                 <FolderOpen className="h-3 w-3" />
               </button>
-              <button type="button" aria-label={`${t('Export')} ${s.name}`} onClick={() => downloadSheet(app, s.name, s.payload)} className={btn}>
-                <Download className="h-3 w-3" />
-              </button>
+              {!IN_MYPEN && (
+                <button type="button" aria-label={`${t('Export')} ${s.name}`} onClick={() => downloadSheet(app, s.name, s.payload)} className={btn}>
+                  <Download className="h-3 w-3" />
+                </button>
+              )}
               <button type="button" aria-label={`${t('Delete')} ${s.name}`} onClick={() => remove(app, s.name)} className={`${btn} hover:text-signal-alarm`}>
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -97,15 +100,20 @@ export function SheetManager({ app, current, apply }: { app: SheetApp; current: 
         </ul>
       )}
       <div className="flex gap-1">
-        <button type="button" onClick={() => downloadSheet(app, name.trim() || 'sheet', current())} className="flex flex-1 items-center justify-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[10px] text-plant-300 hover:text-signal-vapor">
-          <Download className="h-3 w-3" /> {t('Export file')}
-        </button>
+        {/* the app has neither downloads nor a file chooser */}
+        {!IN_MYPEN && (
+          <button type="button" onClick={() => downloadSheet(app, name.trim() || 'sheet', current())} className="flex flex-1 items-center justify-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[10px] text-plant-300 hover:text-signal-vapor">
+            <Download className="h-3 w-3" /> {t('Export file')}
+          </button>
+        )}
         <button type="button" onClick={() => void share()} className="flex flex-1 items-center justify-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[10px] text-plant-300 hover:text-signal-vapor">
           <Link2 className="h-3 w-3" /> {t('Share link')}
         </button>
-        <button type="button" onClick={() => file.current?.click()} className="flex flex-1 items-center justify-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[10px] text-plant-300 hover:text-signal-vapor">
-          <Upload className="h-3 w-3" /> {t('Import file')}
-        </button>
+        {!IN_MYPEN && (
+          <button type="button" onClick={() => file.current?.click()} className="flex flex-1 items-center justify-center gap-1 rounded border border-white/[0.08] px-2 py-1 text-[10px] text-plant-300 hover:text-signal-vapor">
+            <Upload className="h-3 w-3" /> {t('Import file')}
+          </button>
+        )}
         <input
           ref={file}
           type="file"
