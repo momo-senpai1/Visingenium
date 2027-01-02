@@ -3,6 +3,7 @@ import { DE_HEAT } from './de-heat';
 import { DE_MECH } from './de-mechanics';
 import { DE_PILOT } from './de-pilot';
 import { DE_MODULES } from './de-modules';
+import { DE_CHEM } from './de-chemistry';
 
 export const DE: Record<string, string> = {
   // PDF report
@@ -19,6 +20,7 @@ export const DE: Record<string, string> = {
   'Nu over Re': 'Nu über Re',
   'Nu over Ra': 'Nu über Ra',
   // Engineering Mechanics 1–3 explainers (entries below win on duplicates)
+  ...DE_CHEM,
   ...DE_MODULES, // first, so existing translations win
   ...DE_MECH,
   ...DE_HEAT,

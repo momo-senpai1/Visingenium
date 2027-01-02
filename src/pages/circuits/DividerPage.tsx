@@ -74,7 +74,7 @@ export default function DividerPage() {
                   <ParamSlider label="Right top" symbol="R₃" unit="Ω" value={s.B3} min={100} max={5000} step={10} digits={0} onChange={(B3) => s.set({ B3 })} />
                   <ParamSlider label="Right bottom (sensor)" symbol="R₄" unit="Ω" value={s.B4} min={100} max={5000} step={10} digits={0} onChange={(B4) => s.set({ B4 })} />
                   <ParamSlider label="Meter resistance" symbol="R_g" unit="Ω" value={s.Rg} min={1} max={5000} step={1} digits={0} onChange={(Rg) => s.set({ Rg })} />
-                  <button type="button" onClick={() => s.set({ B4: (s.B2 * s.B3) / s.B1 })} className="text-[11px] text-signal-liquid hover:underline">
+                  <button type="button" onClick={() => s.set({ B4: (s.B2 * s.B3) / s.B1 })} className="text-[11px] text-signal-brand hover:underline">
                     {t('Balance the bridge (R₄ = R₂R₃/R₁)')}
                   </button>
                 </>

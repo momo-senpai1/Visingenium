@@ -139,7 +139,7 @@ export const flowsheetSheet = z.object({
         id,
         type: z.enum(['feed', 'mixer', 'splitter', 'heater', 'cooler', 'pump', 'valve', 'distillation', 'batch', 'flash', 'evaporator', 'absorber', 'extractor', 'evaptrain', 'crystallizer', 'dryer']),
         position: pos,
-        data: z.object({ tag: z.string().max(40), label: z.string().max(80), params: unitParams, state: z.object({ topProduct: conditions.nullable(), bottomProduct: conditions.nullable() }) }),
+        data: z.object({ tag: z.string().max(40), label: z.string().max(80), params: unitParams, state: z.object({ topProduct: conditions.nullable().default(null), bottomProduct: conditions.nullable().default(null) }) }),
       }),
     )
     .max(500),

@@ -41,7 +41,7 @@ export function StepTutor({ steps, final, resetKey }: { steps: TutorStep[]; fina
             ['tutor', 'Step by step (tutor)', ListOrdered],
           ] as const
         ).map(([m, l, Icon]) => (
-          <button key={m} type="button" aria-pressed={mode === m} onClick={() => (setMode(m), setShown(0))} className={cn('flex items-center gap-1 rounded-sm px-2 py-0.5', mode === m ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:text-plant-100')}>
+          <button key={m} type="button" aria-pressed={mode === m} onClick={() => (setMode(m), setShown(0))} className={cn('flex items-center gap-1 rounded-sm px-2 py-0.5', mode === m ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:text-plant-100')}>
             <Icon className="h-3 w-3" /> {t(l)}
           </button>
         ))}

@@ -89,10 +89,10 @@ export default function ExtractionPage({ params }: { params: URLSearchParams }) 
             aria-pressed={tool === t.id}
             className={cn(
               'flex items-center gap-2 rounded-md border px-3 py-1.5 text-[11px] transition-colors',
-              tool === t.id ? 'border-signal-liquid/50 bg-signal-liquid/10 text-signal-liquid' : 'border-white/[0.07] text-plant-300 hover:text-plant-100',
+              tool === t.id ? 'border-plant-100 bg-plant-100 text-plant-900' : 'border-white/[0.07] text-plant-300 hover:text-plant-100',
             )}
           >
-            <span className="font-mono text-[9px] text-plant-500">{i + 1}</span>
+            <span className="font-mono text-[9px] opacity-70">{i + 1}</span>
             {t.label}
           </button>
         ))}

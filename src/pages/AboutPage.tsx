@@ -30,7 +30,7 @@ export default function AboutPage() {
         <Link route="contact" className="inline-block rounded-full bg-plant-100 px-5 py-2 text-sm font-semibold text-plant-950">
           {t('Contact')}
         </Link>
-        <Link route="home" className="text-sm text-signal-liquid hover:underline">
+        <Link route="home" className="text-sm text-signal-brand hover:underline">
           {t('Back to the start page')}
         </Link>
       </div>

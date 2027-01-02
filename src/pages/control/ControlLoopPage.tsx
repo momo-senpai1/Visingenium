@@ -277,7 +277,7 @@ export default function ControlLoopPage() {
             <button
               type="button"
               onClick={() => set({ ...loop, forward: [...loop.forward, { id: newId('b'), name: `G${loop.forward.length + 1}`, spec: { kind: 'PT1', K: 1, T: 1 } }] })}
-              className="flex items-center gap-1 text-[11px] text-signal-heat hover:underline"
+              className="flex items-center gap-1 text-[11px] text-signal-brand hover:underline"
             >
               <Plus className="h-3 w-3" /> {t('Add block')}
             </button>
@@ -292,7 +292,7 @@ export default function ControlLoopPage() {
             <button
               type="button"
               onClick={() => set({ ...loop, feedback: [...loop.feedback, { id: newId('h'), name: `H${loop.feedback.length + 1}`, spec: { kind: 'PT1', K: 1, T: 0.1 } }] })}
-              className="flex items-center gap-1 text-[11px] text-signal-heat hover:underline"
+              className="flex items-center gap-1 text-[11px] text-signal-brand hover:underline"
             >
               <Plus className="h-3 w-3" /> {t('Add block')}
             </button>

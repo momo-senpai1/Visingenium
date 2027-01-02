@@ -1,5 +1,6 @@
 /** Flowsheet: process simulation or balance task (loaded on demand). */
 
+import { useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { AnalysisDock } from '@/components/analysis/AnalysisDock';
 import { BalanceCanvas } from '@/components/balance/BalanceGraph';
@@ -14,6 +15,8 @@ import { t } from '@/i18n';
 import { useBalance } from '@/store/balanceStore';
 
 export default function FlowsheetPage() {
+  // a shared sheet is a simulation, also when a balance task was open last
+  useState(() => new URLSearchParams(window.location.search).has('sheet') && useBalance.getState().setMode('sim'));
   return (
     <ReactFlowProvider>
       <Flowsheet />

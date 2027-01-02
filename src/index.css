@@ -18,6 +18,8 @@
     --plant-200: 218 225 234;
     --plant-100: 245 247 250;
     --white: 255 255 255;
+    /* red of the logo, for links, sliders and marked rows; lighter on black, slightly darker on white so that small text stays readable */
+    --sig-brand: 255 92 58;
     --sig-liquid: 45 212 191;
     --sig-vapor: 251 191 36;
     --sig-heat: 249 115 22;
@@ -51,6 +53,7 @@
     --plant-200: 30 40 54;
     --plant-100: 5 10 20;
     --white: 15 23 42;
+    --sig-brand: 198 32 0;
     --sig-liquid: 13 148 136;
     --sig-vapor: 180 83 9;
     --sig-heat: 194 65 12;

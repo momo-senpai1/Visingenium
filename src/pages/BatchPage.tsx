@@ -138,7 +138,7 @@ export default function BatchPage({ params }: { params: URLSearchParams }) {
                   className={cn(
                     'w-full rounded-md border px-2.5 py-1.5 text-left text-[11px] transition-colors',
                     s.mode === m.id
-                      ? 'border-signal-liquid/50 bg-signal-liquid/10 text-signal-liquid'
+                      ? 'border-plant-100 bg-plant-100 text-plant-900'
                       : 'border-white/[0.07] text-plant-300 hover:border-white/15 hover:text-plant-100',
                   )}
                 >

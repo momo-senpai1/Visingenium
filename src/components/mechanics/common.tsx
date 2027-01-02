@@ -115,7 +115,7 @@ export function ListEditor<T extends { id: string }>({
           </button>
         </div>
       ))}
-      <button type="button" onClick={onAdd} className="flex items-center gap-1 pt-0.5 text-[11px] text-signal-heat hover:underline">
+      <button type="button" onClick={onAdd} className="flex items-center gap-1 pt-0.5 text-[11px] text-signal-brand hover:underline">
         <Plus className="h-3 w-3" /> {addLabel}
       </button>
     </div>

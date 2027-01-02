@@ -31,13 +31,13 @@ export function AnimSettingsPanel() {
             c.seek(Number(e.target.value));
             setNow(Number(e.target.value));
           }}
-          className="mt-1 w-full accent-[rgb(var(--sig-liquid))]"
+          className="mt-1 w-full accent-[rgb(var(--sig-brand))]"
         />
       </label>
       <div className="flex items-center gap-1">
         <span className="mr-1">{t('Speed')}</span>
         {[0.25, 0.5, 1, 2].map((s) => (
-          <button key={s} type="button" aria-pressed={c.speed === s} onClick={() => c.setSpeed(s)} className={cn('rounded-full px-2 py-0.5', c.speed === s ? 'bg-signal-liquid/15 text-signal-liquid' : 'hover:bg-white/[0.05]')}>
+          <button key={s} type="button" aria-pressed={c.speed === s} onClick={() => c.setSpeed(s)} className={cn('rounded-full px-2 py-0.5', c.speed === s ? 'bg-plant-100 text-plant-900' : 'hover:bg-white/[0.05]')}>
             {s}×
           </button>
         ))}

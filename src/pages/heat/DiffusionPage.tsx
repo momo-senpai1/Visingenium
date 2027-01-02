@@ -80,7 +80,7 @@ export default function DiffusionPage() {
               <NumRow label={t('Mole fraction y_A at the liquid surface')} value={y0} onChange={(v) => v >= 0 && v < 1 && setY0(v)} />
               <NumRow label={t('Mole fraction y_A at the tube mouth')} value={yL} onChange={(v) => v >= 0 && v < 1 && setYL(v)} />
               {A === 'H2O' && (
-                <button type="button" className="text-[11px] text-signal-heat hover:underline" onClick={() => setY0(Math.round((psatWater(TC) / p) * 1e4) / 1e4)}>
+                <button type="button" className="text-[11px] text-signal-brand hover:underline" onClick={() => setY0(Math.round((psatWater(TC) / p) * 1e4) / 1e4)}>
                   {t('y_A = p_sat(T)/p for water ({v})', { v: nf(psatWater(TC) / p, 4) })}
                 </button>
               )}

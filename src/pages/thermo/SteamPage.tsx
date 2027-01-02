@@ -56,7 +56,7 @@ export default function SteamPage() {
         <Card title="State of water / steam">
           <div className="mb-2 grid grid-cols-2 gap-1">
             {MODES.map((m) => (
-              <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} className={cn('rounded px-2 py-1 text-[11px]', mode === m.id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:bg-white/[0.04]')}>
+              <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} className={cn('rounded px-2 py-1 text-[11px]', mode === m.id ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}>
                 {t(m.label)}
               </button>
             ))}

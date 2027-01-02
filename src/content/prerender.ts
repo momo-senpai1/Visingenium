@@ -18,7 +18,7 @@ const UL = (items: string[]) => `<ul class="mt-3 space-y-1.5 text-plant-300">${i
 
 function body(route: Route, base: string): string {
   const { heading, description } = pageMeta(route);
-  const a = (r: Route, label: string) => `<a class="text-signal-liquid hover:underline" href="${esc(base + path(r))}">${esc(label)}</a>`;
+  const a = (r: Route, label: string) => `<a class="text-signal-brand hover:underline" href="${esc(base + path(r))}">${esc(label)}</a>`;
   const out: string[] = [];
   const topic = topicOf(route);
   if (topic) out.push(`<p class="text-plant-400">${a('home', 'Visingenium')} / ${esc(topic.section.label)}</p>`);

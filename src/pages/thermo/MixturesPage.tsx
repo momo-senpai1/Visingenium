@@ -75,7 +75,7 @@ export default function MixturesPage() {
             ['gas', 'Ideal gas mixture'],
           ] as const
         ).map(([id, l]) => (
-          <button key={id} role="tab" type="button" aria-selected={s.tab === id} onClick={() => s.set({ tab: id })} className={cn('rounded px-3 py-1 text-[12px]', s.tab === id ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:bg-white/[0.04]')}>
+          <button key={id} role="tab" type="button" aria-selected={s.tab === id} onClick={() => s.set({ tab: id })} className={cn('rounded px-3 py-1 text-[12px]', s.tab === id ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}>
             {t(l)}
           </button>
         ))}
@@ -273,7 +273,7 @@ function GasMix() {
             </tbody>
           </table>
         </div>
-        <button type="button" onClick={() => s.set({ comps: [...s.comps, { name: 'X', n: 1, M: 28, cp: 29 }] })} className="mt-1 flex items-center gap-1 text-[11px] text-signal-heat hover:underline">
+        <button type="button" onClick={() => s.set({ comps: [...s.comps, { name: 'X', n: 1, M: 28, cp: 29 }] })} className="mt-1 flex items-center gap-1 text-[11px] text-signal-brand hover:underline">
           <Plus className="h-3 w-3" /> {t('Add component')}
         </button>
       </Card>

@@ -26,7 +26,7 @@ export default function FormulasPage() {
         </label>
         <div className="flex flex-wrap gap-1 text-[11px]">
           {(['all', ...SUBJECTS] as const).map((s) => (
-            <button key={s} type="button" aria-pressed={subject === s} onClick={() => setSubject(s)} className={cn('rounded px-2 py-1', subject === s ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:bg-white/[0.04]')}>
+            <button key={s} type="button" aria-pressed={subject === s} onClick={() => setSubject(s)} className={cn('rounded px-2 py-1', subject === s ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}>
               {t(s === 'all' ? 'All' : s)}
             </button>
           ))}
@@ -45,7 +45,7 @@ export default function FormulasPage() {
                     <p className="text-[12px] font-medium text-plant-100">{t(f.name)}</p>
                   </div>
                   {f.route && (
-                    <Link route={f.route as Route} className="shrink-0 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-400 hover:text-signal-liquid">
+                    <Link route={f.route as Route} className="shrink-0 rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-plant-400 hover:text-signal-brand">
                       {t('Open the simulator')}
                     </Link>
                   )}

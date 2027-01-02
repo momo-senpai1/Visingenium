@@ -1,13 +1,17 @@
 import { TopicLayout } from '@/components/TopicLayout';
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { Tex } from '@/components/balance/Tex';
 import { Card, Diagram, fieldCls, ListEditor, MECH, newId, nf, Num, NumRow, safeStorage } from '@/components/mechanics/common';
 import { Hint, Kpi, Notice } from '@/components/workbench/controls';
 import { VIZ } from '@/components/analysis/vizTokens';
+import { SendToMyPen } from '@/components/SendToMyPen';
 import { lineResultant, pointComponents, sectionProps, solveBeam, type BeamModel, type LineLoad, type MomentLoad, type PointLoad, type Section, type Support, type SupportType } from '@/engine/mechanics/beam';
 import { t } from '@/i18n';
+import { myPenResult } from '@/lib/toMyPen';
+
+const BeamScene = lazy(() => import('@/components/three/BeamScene'));
 
 interface BeamState {
   L: number;
@@ -204,6 +208,13 @@ export default function BeamPage() {
       </aside>
 
       <div className="min-w-0 space-y-2">
+        <SendToMyPen
+          result={() => {
+            if (!r.ok) return null;
+            const chart = (key: 'N' | 'Q' | 'M' | 'w', y: string, name: string) => ({ x: 'x [m]', y, series: [{ name, data: data.map((p) => ({ x: p.x, y: p[key] })) }] });
+            return myPenResult(t('Beam'), [chart('Q', 'Q [kN]', 'Q'), chart('M', 'M [kNm]', 'M'), chart('w', 'w [mm]', 'w'), chart('N', 'N [kN]', 'N')], [['', t('Largest value'), 'x [m]'], ['M', `${nf(r.max.M.v, 2)} kNm`, nf(r.max.M.x, 2)], ['Q', `${nf(r.max.Q.v, 2)} kN`, nf(r.max.Q.x, 2)], ['N', `${nf(r.max.N.v, 2)} kN`, nf(r.max.N.x, 2)], ['w', `${nf(r.max.w.v * 1000, 2)} mm`, nf(r.max.w.x, 2)]], [`σ_max = ${nf(sigma, 1)} MPa`, `EI = ${nf(model.EI, 0)} kNm²`]);
+          }}
+        />
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
           <Kpi label="System" value={r.error === 'mechanism' ? t('unstable') : r.degree === 0 ? t('determinate') : r.degree > 0 ? t('{n}× indeterminate', { n: r.degree }) : t('unstable')} sub={`r = ${r.r}, g = ${r.g} → n = r − 3 − g = ${r.degree}`} small />
           <Kpi label="max |M|" value={nf(Math.abs(r.max.M.v), 2)} unit="kNm" sub={`x = ${nf(r.max.M.x, 2)} m`} />
@@ -218,6 +229,13 @@ export default function BeamPage() {
         <Card title="System and loads" aside={<span className="text-[10px] text-plant-500">{t('Drag supports and loads along the beam')}</span>}>
           <BeamDrawing r={r} />
         </Card>
+        {r.ok && (
+          <Card title="Beam in 3D">
+          <Suspense fallback={<p className="py-8 text-center text-[11px] text-plant-500">…</p>}>
+            <BeamScene model={model} r={r} section={st.section} />
+          </Suspense>
+          </Card>
+        )}
         {r.ok && (
           <div className="grid gap-2 lg:grid-cols-2">
             <Card title="Internal forces">

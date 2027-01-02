@@ -25,7 +25,8 @@ const CSP = [
 const csp = (): Plugin => ({
   name: 'csp-meta',
   apply: 'build',
-  transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
+  // the STEP reader on cad.html (only in the myPen app, never on the website) is WebAssembly in a worker and builds its functions itself
+  transformIndexHtml: (html, page) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${page.filename.endsWith('cad.html') ? CSP.replace("script-src 'self' https://challenges.cloudflare.com", "script-src 'self' blob: 'unsafe-eval'") : CSP}" />`),
 });
 
 /**
@@ -50,6 +51,10 @@ const thirdPartyLicenses = (): Plugin => ({
       const file = fs.existsSync(e.dir) ? fs.readdirSync(e.dir).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f)) : undefined;
       out.push(`${id} — ${e.license ?? 'see package'}`, '-'.repeat(60));
       out.push(file ? fs.readFileSync(path.join(e.dir, file), 'utf8').trim() : '(no license file shipped with the package)', '', '');
+      if (e.name === 'occt-import-js') {
+        out.push('Open CASCADE Technology, inside occt-import-js — LGPL-2.1 with the exception below', 'Sources: https://github.com/kovacsv/occt-import-js and https://github.com/Open-Cascade-SAS/OCCT. The library lies unchanged beside the app as occt-import-js-*.wasm and can be replaced.', '-'.repeat(60));
+        out.push(fs.readFileSync(path.join(e.dir, 'dist/license.occt.txt'), 'utf8').trim(), '', '');
+      }
     }
     this.emitFile({ type: 'asset', fileName: 'third-party-licenses.txt', source: out.join('\n') });
   },
@@ -86,14 +91,19 @@ const prerender = (): Plugin => ({
 });
 
 // GitHub Pages serves the site from /<repo>/ — the deploy workflow passes it in VITE_BASE.
+// Inside the myPen app the site is one page without prerendered copies, built into dist-mypen.
+const inMyPen = process.env.VITE_IN_MYPEN === '1';
 const base = process.env.VITE_BASE ? `${process.env.VITE_BASE.replace(/\/$/, '')}/` : '/';
 
 export default defineConfig({
   base,
   // the custom JSX runtime (src/lib/mathjsx) is app code: a root-relative path keeps Vite from pre-bundling it as a dependency
-  plugins: [react({ jsxImportSource: '/src/lib/mathjsx' }), csp(), thirdPartyLicenses(), spaFallback(), prerender()],
+  plugins: [react({ jsxImportSource: '/src/lib/mathjsx' }), csp(), thirdPartyLicenses(), ...(inMyPen ? [] : [spaFallback(), prerender()])],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   build: {
+    outDir: inMyPen ? 'dist-mypen' : 'dist',
+    // the page for CAD files exists only in the app
+    ...(inMyPen && { rollupOptions: { input: ['index.html', 'cad.html'] } }),
     // jsPDF (loaded only for the PDF export) is the largest chunk
     chunkSizeWarningLimit: 600,
   },

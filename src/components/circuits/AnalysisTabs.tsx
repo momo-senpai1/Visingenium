@@ -90,7 +90,7 @@ export function SimplifyTab() {
               ['thevenin', 'Thévenin / Norton'],
             ] as const
           ).map(([m, l]) => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn('rounded-sm px-2 py-0.5', mode === m ? 'bg-signal-vapor/15 text-signal-vapor' : 'hover:text-plant-100')}>
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn('rounded-sm px-2 py-0.5', mode === m ? 'bg-plant-100 text-plant-900' : 'hover:text-plant-100')}>
               {t(l)}
             </button>
           ))}

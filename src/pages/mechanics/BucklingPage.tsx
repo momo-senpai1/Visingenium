@@ -1,15 +1,20 @@
 /** TM 2: stability — Euler buckling, the four Euler cases, slenderness and the Euler hyperbola. */
 
+import { lazy, Suspense } from 'react';
 import { Tex } from '@/components/balance/Tex';
 import { EeLayout, Idea, useAnimTime } from '@/components/ee/common';
 import { LineChartBox } from '@/components/heat/charts';
 import { Card, nf } from '@/components/mechanics/common';
 import { Arrow, Caption, Label, paramStore, TM } from '@/components/mechanics/tm';
 import { ParamSlider } from '@/components/ParamSlider';
+import { SendToMyPen } from '@/components/SendToMyPen';
 import { Segmented } from '@/components/ui/segmented';
 import { Kpi, Notice } from '@/components/workbench/controls';
 import { t } from '@/i18n';
 import { BETA, bucklingMode, euler, type EulerCase } from '@/engine/mechanics/elasto';
+import { myPenResult } from '@/lib/toMyPen';
+
+const ColumnScene = lazy(() => import('@/components/three/ColumnScene'));
 
 const useBuck = paramStore('tm-buckling', { c: '2' as '1' | '2' | '3' | '4', l: 2, shape: 'circle' as 'circle' | 'rect', d: 40, bw: 30, bh: 50, E: 210, sp: 200, load: 80 });
 
@@ -111,6 +116,11 @@ export default function BucklingPage() {
         </>
       }
     >
+      <SendToMyPen
+        result={() =>
+          myPenResult(t('Buckling'), [{ x: 'λ', y: 'σ_K [MPa]', series: [{ name: 'σ_K', data: hyper.filter((p) => p.x >= r.lambdaP) }] }], [[t('Quantity'), t('Value')], [t('Case'), `${c}, β = ${nf(BETA[c], 2)}`], ['F_K', `${nf(r.Fk / 1000, 2)} kN`], ['l_K', `${nf(r.lk / 1000, 2)} m`], ['λ', nf(r.lambda, 0)], ['σ_K', `${nf(r.sigmaK, 1)} MPa`], ['F', `${nf(F / 1000, 2)} kN`]], [t(CASE_TEXT[c]), ...(r.valid ? [] : ['λ < λ_P'])])
+        }
+      />
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <Kpi label="Buckling load F_K" value={nf(r.Fk / 1000, 2)} unit="kN" />
         <Kpi label="Buckling length l_K" value={nf(r.lk / 1000, 2)} unit="m" />
@@ -119,6 +129,11 @@ export default function BucklingPage() {
         <Kpi label="Applied load" value={nf(F / 1000, 2)} unit="kN" sub={s.load >= 100 ? t('buckled') : `${t('safety')} ${nf(100 / Math.max(s.load, 1e-9), 2)}`} />
       </div>
       {!r.valid && <Notice tone="warning">{t('λ < λ_P: the column is too stocky for Euler. The real buckling load is lower (inelastic buckling, e.g. Tetmajer); the Euler value is not safe here.')}</Notice>}
+      <Card title="Strut in 3D">
+          <Suspense fallback={<p className="py-8 text-center text-[11px] text-plant-500">…</p>}>
+            <ColumnScene c={c} l={s.l} shape={s.shape} d={s.d} bw={s.bw} bh={s.bh} load={s.load} F={F} Fk={r.Fk} />
+          </Suspense>
+      </Card>
       <div className="grid gap-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="The four Euler cases">
           <svg viewBox="0 0 560 320" className="mx-auto h-auto w-full max-w-[820px]" role="img" aria-label={t('The four Euler cases')}>

@@ -1,11 +1,13 @@
 import { AlertTriangle, CheckCircle2, Gauge, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { COMPONENTS } from '@/engine/components';
 import { cn, fmt, kToC } from '@/lib/utils';
 import { useFlowsheet, type UnitNode } from '@/store/flowsheetStore';
 import { buildMcCabeThiele, buildStageTable, buildTxy } from './chartData';
 import { McCabeThieleChart, McCabeThieleLegend } from './McCabeThieleChart';
 import { TxyChart, TxyLegend, type TxyMarker } from './TxyChart';
+
+const TowerScene = lazy(() => import('@/components/three/TowerScene'));
 
 function refluxBadge(ratio: number) {
   // heuristic: optimum reflux typically 1.2–1.5 × Rmin
@@ -50,6 +52,9 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
   const system = useFlowsheet((st) => st.system);
   const txy = useMemo(() => buildTxy(system, P), [system, P]);
   const stages = useMemo(() => (c ? buildStageTable(c, system, P) : []), [c, system, P]);
+
+  // a partial condenser stands beside the column and is no tray
+  const tower = useMemo(() => stages.filter((r) => r.section !== 'Partial condenser').map((r) => ({ n: r.stage, x: r.x, y: r.y, T: r.T, isFeed: r.stage === c?.feedStage })), [stages, c]);
 
   const sys = `${COMPONENTS[system.A].name} / ${COMPONENTS[system.B].name}`;
   const { refluxRatio: R, condenserType = 'total' } = node.data.params;
@@ -116,14 +121,14 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
 
           <div className="min-w-0">
             <div role="tablist" className="flex gap-1 border-b border-white/[0.06]">
-              {['McCabe–Thiele', 'T–x–y', 'Stage table'].map((l, k) => (
+              {['McCabe–Thiele', 'T–x–y', 'Stage table', '3D'].map((l, k) => (
                 <button
                   key={l}
                   role="tab"
                   type="button"
                   aria-selected={tab === k}
                   onClick={() => setTab(k)}
-                  className={cn('-mb-px border-b-2 px-3 py-1.5 text-[11px]', tab === k ? 'border-signal-liquid text-signal-liquid' : 'border-transparent text-plant-400 hover:text-plant-200')}
+                  className={cn('-mb-px border-b-2 px-3 py-1.5 text-[11px]', tab === k ? 'border-plant-100 text-plant-100' : 'border-transparent text-plant-400 hover:text-plant-200')}
                 >
                   {l}
                 </button>
@@ -157,6 +162,13 @@ export default function ColumnAnalysisPanel({ node, onClose }: { node: UnitNode;
                   />
                 </div>
 
+              </div>
+            )}
+            {tab === 3 && (
+              <div className="mt-3">
+                <Suspense fallback={null}>
+                  <TowerScene stages={tower} xD={c.xD} xB={c.xB} />
+                </Suspense>
               </div>
             )}
             {tab === 2 && (

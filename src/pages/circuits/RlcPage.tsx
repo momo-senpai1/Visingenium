@@ -61,7 +61,7 @@ export default function RlcPage() {
               <ParamSlider label="Inductance" symbol="L" unit="mH" value={s.L} min={1} max={1000} step={1} digits={0} onChange={(v) => s.set({ L: v })} />
               <ParamSlider label="Capacitance" symbol="C" unit="µF" value={s.C} min={0.1} max={100} step={0.1} onChange={(v) => s.set({ C: v })} />
               <ParamSlider label="Frequency" symbol="f" unit="Hz" value={s.f} min={1} max={5000} step={1} digits={0} onChange={(f) => s.set({ f })} />
-              <button type="button" onClick={() => s.set({ f: Math.round(r.f0 * 10) / 10 })} className="text-[11px] text-signal-liquid hover:underline">
+              <button type="button" onClick={() => s.set({ f: Math.round(r.f0 * 10) / 10 })} className="text-[11px] text-signal-brand hover:underline">
                 {t('Tune to resonance')} (f₀ = {nf(r.f0, 1)} Hz)
               </button>
             </div>

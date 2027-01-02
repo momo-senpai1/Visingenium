@@ -7,6 +7,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { pageMeta } from '@/content/pages';
 import { routePath, SECTION_OF, SITE, useRoute, type Route } from '@/lib/route';
 import { t, useLang } from '@/i18n';
+import { IN_MYPEN } from '@/lib/toMyPen';
 
 const FlowsheetPage = lazy(() => import('@/pages/FlowsheetPage'));
 const McCabeThielePage = lazy(() => import('@/pages/McCabeThielePage'));
@@ -77,6 +78,16 @@ const MECH_PAGES: Partial<Record<Route, LazyExoticComponent<ComponentType>>> = {
   'mech-kinetics': lazy(() => import('@/pages/mechanics/KineticsPage')),
   'mech-impact': lazy(() => import('@/pages/mechanics/ImpactPage')),
   'mech-vibration': lazy(() => import('@/pages/mechanics/VibrationPage')),
+  'mech-fall': lazy(() => import('@/pages/mechanics/FallPage')),
+};
+/** chemistry pages, and bubbles in a liquid */
+const MORE_PAGES: Partial<Record<Route, LazyExoticComponent<ComponentType>>> = {
+  bubbles: lazy(() => import('@/pages/fluid/BubblePage')),
+  'chem-reaction': lazy(() => import('@/pages/chemistry/ReactionPage')),
+  'chem-redox': lazy(() => import('@/pages/chemistry/RedoxPage')),
+  'chem-acid': lazy(() => import('@/pages/chemistry/AcidPage')),
+  'chem-cell': lazy(() => import('@/pages/chemistry/CellPage')),
+  'chem-electrolysis': lazy(() => import('@/pages/chemistry/ElectrolysisPage')),
 };
 
 /** pages with their own side panels: the sidebar starts closed there to leave room */
@@ -121,9 +132,9 @@ export default function App() {
           ) : (
             <Suspense fallback={<div className="glass flex-1 animate-pulse" aria-busy="true" />}>
               <main key={route} className="relative min-h-0 flex-1 overflow-y-auto">
-                {EE_PAGES[route] || MECH_PAGES[route] ? (
+                {EE_PAGES[route] || MECH_PAGES[route] || MORE_PAGES[route] ? (
                   (() => {
-                    const Page = (EE_PAGES[route] ?? MECH_PAGES[route])!;
+                    const Page = (EE_PAGES[route] ?? MECH_PAGES[route] ?? MORE_PAGES[route])!;
                     return <Page />;
                   })()
                 ) : route === 'mccabe-thiele' ? (
@@ -209,7 +220,8 @@ export default function App() {
         </ErrorBoundary>
         </div>
         </div>
-        <Analytics />
+        {/* inside the myPen app there is no network and nothing is counted */}
+        {!IN_MYPEN && <Analytics />}
       </div>
   );
 }

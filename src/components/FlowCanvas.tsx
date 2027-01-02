@@ -1,5 +1,6 @@
 import { ExportMenu } from '@/components/ExportMenu';
 import { flowsheetReport } from '@/components/report/FlowsheetReport';
+import { flowsheetForMyPen } from '@/lib/flowsheetForMyPen';
 import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, useReactFlow } from '@xyflow/react';
 import { useCallback, type DragEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -129,7 +130,7 @@ export function FlowCanvas() {
         />
       </ReactFlow>
       {/* corner registration marks */}
-      <ExportMenu title={t('Flowsheet')} resultsSelector={RESULTS} prepare={openColumnAnalysis} resultsAvailable={hasColumn} report={flowsheetReport} />
+      <ExportMenu title={t('Flowsheet')} resultsSelector={RESULTS} prepare={openColumnAnalysis} resultsAvailable={hasColumn} report={flowsheetReport} forMyPen={flowsheetForMyPen} />
     </div>
   );
 }

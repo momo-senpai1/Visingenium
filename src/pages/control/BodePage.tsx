@@ -273,7 +273,7 @@ export default function BodePage() {
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => set([...factors, { id: newId('f'), kind: 'pole', v: 1 }])} className="flex items-center gap-1 text-[11px] text-signal-heat hover:underline">
+            <button type="button" onClick={() => set([...factors, { id: newId('f'), kind: 'pole', v: 1 }])} className="flex items-center gap-1 text-[11px] text-signal-brand hover:underline">
               <Plus className="h-3 w-3" /> {t('Add factor')}
             </button>
           </div>

@@ -362,7 +362,7 @@ function AnalysisBar() {
             type="button"
             aria-pressed={a.mode === m}
             onClick={() => setA({ mode: m })}
-            className={cn('rounded-sm px-2 py-0.5', a.mode === m ? 'bg-signal-vapor/15 text-signal-vapor' : 'text-plant-300 hover:text-plant-100')}
+            className={cn('rounded-sm px-2 py-0.5', a.mode === m ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:text-plant-100')}
           >
             {t(m === 'dc' ? 'DC operating point' : m === 'tran' ? 'Transient' : 'AC / Bode')}
           </button>
@@ -569,7 +569,7 @@ export function CircuitResults() {
             type="button"
             aria-selected={tab === tb.id}
             onClick={() => setTab(tb.id)}
-            className={cn('rounded px-2.5 py-1 text-[11px] transition-colors', tab === tb.id ? 'bg-signal-vapor/15 text-signal-vapor' : 'text-plant-300 hover:bg-white/[0.04]')}
+            className={cn('rounded px-2.5 py-1 text-[11px] transition-colors', tab === tb.id ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}
           >
             {t(tb.label)}
           </button>
@@ -659,7 +659,7 @@ function Scope() {
             key={c.id}
             type="button"
             onClick={() => setExtra(extra.includes(c.id) ? extra.filter((i) => i !== c.id) : [...extra, c.id])}
-            className={cn('rounded border px-1.5 py-0.5', extra.includes(c.id) ? 'border-signal-vapor/50 text-signal-vapor' : 'border-white/[0.08] hover:text-plant-100')}
+            className={cn('rounded border px-1.5 py-0.5', extra.includes(c.id) ? 'border-plant-100 bg-plant-100 text-plant-900' : 'border-white/[0.08] hover:text-plant-100')}
           >
             {c.name}
           </button>

@@ -74,7 +74,7 @@ export default function VibrationPage() {
             <div className="space-y-3">
               <ParamSlider label="Force amplitude" symbol="F̂" unit="N" value={s.F} min={0} max={50} step={0.5} onChange={(F) => s.set({ F })} />
               <ParamSlider label="Frequency ratio" symbol="η" value={s.eta} min={0} max={3} step={0.01} digits={2} onChange={(eta) => s.set({ eta })} />
-              <button type="button" className="text-[11px] text-signal-liquid hover:underline" onClick={() => s.set({ eta: 1 })}>
+              <button type="button" className="text-[11px] text-signal-brand hover:underline" onClick={() => s.set({ eta: 1 })}>
                 {t('Excite at resonance')}
               </button>
             </div>

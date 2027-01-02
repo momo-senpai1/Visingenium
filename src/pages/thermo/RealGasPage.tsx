@@ -110,7 +110,7 @@ export default function RealGasPage() {
             </p>
             <div className="grid grid-cols-2 gap-1">
               {ALL_EOS.map((e) => (
-                <button key={e} type="button" aria-pressed={eos === e} onClick={() => st.set({ eos: e })} className={cn('rounded px-2 py-1 text-[11px]', eos === e ? 'bg-signal-liquid/15 text-signal-liquid' : 'text-plant-300 hover:bg-white/[0.04]')}>
+                <button key={e} type="button" aria-pressed={eos === e} onClick={() => st.set({ eos: e })} className={cn('rounded px-2 py-1 text-[11px]', eos === e ? 'bg-plant-100 text-plant-900' : 'text-plant-300 hover:bg-white/[0.04]')}>
                   {t(EOS_LABEL[e])}
                 </button>
               ))}
@@ -178,7 +178,7 @@ export default function RealGasPage() {
               </thead>
               <tbody className="divide-y divide-white/[0.04] text-right text-plant-100">
                 {rows.map((r) => (
-                  <tr key={r.e} className={cn(r.e === eos && 'text-signal-liquid')}>
+                  <tr key={r.e} className={cn(r.e === eos && 'text-signal-brand')}>
                     <td className="py-1 pr-3 text-left font-sans">{t(EOS_LABEL[r.e])}</td>
                     <td className="pr-3">{nf(r.Z, 4)}</td>
                     <td className="pr-3">{nf(r.v, 5)}</td>

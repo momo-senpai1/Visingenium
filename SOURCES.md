@@ -334,6 +334,8 @@ Stated openly so the results are not over-read:
 - Bird, R. B., Stewart, W. E. & Lightfoot, E. N. *Transport Phenomena.* Wiley.
 - Çengel, Y. A. & Boles, M. A. *Thermodynamics: An Engineering Approach.* McGraw-Hill.
 - *CRC Handbook of Chemistry and Physics.* CRC Press.
+- Clift, R., Grace, J. R. & Weber, M. E. (1978). *Bubbles, Drops, and Particles.* Academic Press.
+- *CRC Handbook of Chemistry and Physics.* CRC Press. (standard electrode potentials, acid constants, liquid properties)
 - Dean, J. A. (ed.) (1999). *Lange's Handbook of Chemistry*, 15th ed. McGraw-Hill.
 - Doherty, M. F. & Malone, M. F. (2001). *Conceptual Design of Distillation Systems.* McGraw-Hill.
 - Franklin, G. F., Powell, J. D. & Workman, M. L. (1998). *Digital Control of Dynamic Systems*, 3rd ed. Addison-Wesley.
@@ -354,8 +356,11 @@ Stated openly so the results are not over-read:
 - Prausnitz, J. M., Lichtenthaler, R. N. & de Azevedo, E. G. (1999). *Molecular Thermodynamics of Fluid-Phase Equilibria*, 3rd ed. Prentice Hall.
 - Przemieniecki, J. S. (1968). *Theory of Matrix Structural Analysis.* McGraw-Hill.
 - Randolph, A. D. & Larson, M. A. (1988). *Theory of Particulate Processes*, 2nd ed. Academic Press.
+- Prohaska, T. et al. (2022). *Standard atomic weights of the elements 2021 (IUPAC Technical Report).* Pure Appl. Chem. 94, 573–600.
+- Schiller, L. & Naumann, A. (1933). *Über die grundlegenden Berechnungen bei der Schwerkraftaufbereitung.* Z. VDI 77, 318–320.
 - Schlichting, H. & Gersten, K. *Boundary-Layer Theory.* Springer.
 - Stichlmair, J. G. & Fair, J. R. (1998). *Distillation: Principles and Practice.* Wiley-VCH.
+- Tomiyama, A., Kataoka, I., Zun, I. & Sakaguchi, T. (1998). *Drag Coefficients of Single Bubbles under Normal and Micro Gravity Conditions.* JSME Int. J. B 41, 472–479.
 - Treybal, R. E. (1980). *Mass-Transfer Operations*, 3rd ed. McGraw-Hill.
 - Truckenbrodt, E. *Fluidmechanik.* Springer.
 - VDI e. V. (2013). *VDI-Wärmeatlas*, 11th ed. Springer.
