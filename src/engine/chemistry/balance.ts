@@ -52,7 +52,8 @@ export function balanceVector(species: Species[]): number[] | { solutions: numbe
 
 export type BalanceResult = { ok: true; eq: Equation } | { ok: false; reason: 'formula' | 'form' | 'impossible' | 'several' | 'side'; what?: string };
 
-const ARROW = /\s*(?:<=>|<->|-->|->|=>|⇌|→|=)\s*/;
+/** The ways to write the arrow, longer ones before their parts; all become → first. */
+const ARROWS = ['<=>', '<->', '-->', '->', '=>', '⇌', '='];
 const parts = (side: string) => (/\s\+\s/.test(side) ? side.split(/\s+\+\s+/) : side.split(/\+(?=[A-Z([\d])/)).map((p) => p.trim()).filter(Boolean);
 
 /** Species of one side; numbers in front are ignored, because they are worked out. */
@@ -79,7 +80,7 @@ export function balance(left: Species[], right: Species[]): BalanceResult {
 }
 
 export function balanceText(text: string): BalanceResult {
-  const sides = text.split(ARROW);
+  const sides = ARROWS.reduce((s, a) => s.replaceAll(a, '→'), text).split('→').map((s) => s.trim());
   if (sides.length !== 2) return { ok: false, reason: 'form' };
   const [l, r] = sides.map(parseSide) as [ReturnType<typeof parseSide>, ReturnType<typeof parseSide>];
   if ('bad' in l) return { ok: false, reason: 'formula', what: l.bad };

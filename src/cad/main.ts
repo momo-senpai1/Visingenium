@@ -44,7 +44,7 @@ const say = (text: string, bad = false) => {
 
 async function load(): Promise<Model> {
   const kind = q.get('kind');
-  const got = await fetch(q.get('file') ?? '/model');
+  const got = await fetch('/model');
   if (!got.ok) throw new Error(w('The file could not be opened.', 'Die Datei konnte nicht geöffnet werden.'));
   const file = await got.arrayBuffer();
   if (kind === 'packed') {

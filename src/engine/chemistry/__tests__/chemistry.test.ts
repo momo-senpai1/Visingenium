@@ -203,3 +203,16 @@ describe('electrochemistry', () => {
     expect(U.agno3).toBeCloseTo(E('O2/H2O') - E('Ag^+/Ag'), 2);
   });
 });
+
+describe('reaction arrow', () => {
+  it.each(['->', '-->', '=>', '=', '<=>', '<->', '⇌', '→'])('reads %s with and without spaces', (a) => {
+    const want = balanceText('H2 + O2 → H2O');
+    expect(want.ok).toBe(true);
+    expect(balanceText(`H2 + O2 ${a} H2O`)).toEqual(want);
+    expect(balanceText(`H2+O2${a}H2O`)).toEqual(want);
+  });
+  it('wants exactly one arrow', () => {
+    expect(balanceText('H2 + O2')).toMatchObject({ ok: false, reason: 'form' });
+    expect(balanceText('H2 -> O2 -> H2O')).toMatchObject({ ok: false, reason: 'form' });
+  });
+});
